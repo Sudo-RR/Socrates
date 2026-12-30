@@ -27,7 +27,19 @@ function shape(obj, keys) {
 function range(n, a, b) {
   return Number.isSafeInteger(n) && n >= a && n <= b;
 }
-export function compile(module, spec, proposal) {
+export function equipment(site = "rail") {
+  if (site === "rail") return structuredClone(inventory);
+  if (site === "fixed")
+    return {
+      distance_mm: [990],
+      separation_um: [248],
+      slit_um: [40],
+      pitch_um: [50],
+    };
+  throw Error("Unknown instrument");
+}
+export function compile(module, spec, proposal, site = "rail") {
+  const inventory = equipment(site);
   shape(spec, [
     "version",
     "objective",
@@ -95,6 +107,7 @@ export function compile(module, spec, proposal) {
     add("analyse-" + i, ["detector"], i);
   });
   return {
+    site,
     source: proposal === undefined ? "local-search" : "external",
     setup,
     steps,
@@ -105,10 +118,10 @@ export function campaign(
   module,
   input,
   proposal,
-  { dark = 0, validFor = input.budget_detected } = {},
+  { site = "rail", dark = 0, validFor = input.budget_detected } = {},
 ) {
   const spec = structuredClone(input),
-    plan = compile(module, spec, proposal),
+    plan = compile(module, spec, proposal, site),
     lab = new Lab(devices);
   const r = new WebAssembly.Instance(module).exports;
   const { setup, cap } = plan;
@@ -125,7 +138,8 @@ export function campaign(
         seed = spec.seed + i;
       switch (s.id.split("-")[0]) {
         case "mount":
-          ok(r.mount(...Object.values(setup)));
+          if (site === "fixed") ok(r.mount_fixed());
+          else ok(r.mount(...Object.values(setup)));
           break;
         case "calibrate":
           ok(r.calibrate(dark, validFor));
