@@ -1,3 +1,4 @@
+import { initPanels, refresh } from "./panels.js";
 import bytes from "./engine.wasm";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -247,6 +248,7 @@ function bench() {
   new ResizeObserver(() => {
     const w = stage.clientWidth,
       h = stage.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h);
     let half = Math.max(7.4, (3.6 * w) / h);
     Object.assign(camera, {
@@ -319,10 +321,20 @@ function configure() {
     return x;
   });
   const [w, l, d, a] = values;
+  rust.configure(...values, delta, 42, 1);
+  const control = Array.from({ length: rust.metric(3) }, (_, i) =>
+    rust.probability(i),
+  );
   blocked = rust.configure(...values, delta, 42, $("mode").selectedIndex);
   n = rust.metric(3);
   expected = Array.from({ length: n }, (_, i) => rust.probability(i));
   color = "hsl(" + Math.max(0, Math.min(274, (650 - w) * 1.16)) + ",100%,65%)";
+  refresh(
+    design,
+    { control, current: expected },
+    rust.metric(0),
+    $("mode").selectedIndex,
+  );
   updateBench(w, l, d, a);
   $("sampling").textContent = rust.metric(1).toFixed(3);
   $("coverage").textContent = rust.metric(2).toFixed(2);
@@ -468,5 +480,6 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+initPanels();
 configure();
 requestAnimationFrame(frame);

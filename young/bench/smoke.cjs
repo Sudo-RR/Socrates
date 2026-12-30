@@ -31,6 +31,16 @@ const chromium = require("@sparticuz/chromium"),
       { timeout: 20000 },
     );
     await p.screenshot({ path: "/tmp/view.png", fullPage: true });
+    await p.click('[aria-controls="theory"]');
+    assert.match(await p.innerText("#substitution"), /2.120/);
+    await p.screenshot({ path: "/tmp/theory.png", fullPage: true });
+    await p.click('[aria-controls="proof"]');
+    assert.equal(await p.locator("#claims details").count(), 6);
+    await p.selectOption("#preset", { label: "At tolerance" });
+    assert.match(await p.innerText("#ineq1"), /FAIL/);
+    await p.selectOption("#preset", { label: "Too far" });
+    assert.match(await p.innerText("#ineq2"), /FAIL/);
+    await p.click('[aria-controls="stage"]');
     await p.click("#top");
     await p.click("#home");
     for (let label of ["Too close", "At tolerance", "Too far", "Ready"]) {
@@ -40,6 +50,10 @@ const chromium = require("@sparticuz/chromium"),
     await p.setViewportSize({ width: 390, height: 850 });
     await p.waitForTimeout(300);
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    for (const id of ["theory", "proof"]) {
+      await p.click('[aria-controls="' + id + '"]');
+      assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    }
     assert.equal(errors.length, 0);
     assert.equal(await p.locator("#stage canvas").count(), 1);
   } finally {
