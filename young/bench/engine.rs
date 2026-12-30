@@ -181,3 +181,131 @@ mod tests {
         assert_eq!((0..300).map(|i| count(i)).sum::<u32>(), 10000);
     }
 }
+
+// Virtual devices for the automated campaign. A fresh Wasm instance owns a bench.
+#[derive(Default)]
+struct Instruments {
+    distance: u32,
+    separation: u32,
+    aperture: u32,
+    pitch: u32,
+    wavelength: u32,
+    remaining: u32,
+    armed: bool,
+}
+thread_local! {static DEVICES:RefCell<Instruments>=RefCell::default();}
+#[no_mangle]
+pub extern "C" fn mount(l: u32, d: u32, a: u32, p: u32) -> u32 {
+    DEVICES.with(|dev| {
+        *dev.borrow_mut() = Instruments::default();
+        if !(100..=4000).contains(&l)
+            || !(100..=800).contains(&d)
+            || !(5..=90).contains(&a)
+            || !matches!(p, 25 | 50 | 100 | 125 | 200 | 250)
+        {
+            return 0;
+        }
+        *dev.borrow_mut() = Instruments {
+            distance: l,
+            separation: d,
+            aperture: a,
+            pitch: p,
+            ..Default::default()
+        };
+        1
+    })
+}
+#[no_mangle]
+pub extern "C" fn calibrate(dark_counts: u32, valid_for: u32) -> u32 {
+    DEVICES.with(|dev| {
+        let mut s = dev.borrow_mut();
+        s.armed = false;
+        s.remaining = 0;
+        if s.pitch == 0 || dark_counts > 2 || valid_for == 0 || valid_for > 100000 {
+            return 0;
+        }
+        s.remaining = valid_for;
+        1
+    })
+}
+#[no_mangle]
+pub extern "C" fn tune(w: u32, seed: u32) -> u32 {
+    DEVICES.with(|dev| {
+        let mut s = dev.borrow_mut();
+        s.wavelength = w;
+        s.armed = s.remaining > 0
+            && configure(
+                w,
+                s.distance,
+                s.separation,
+                s.aperture,
+                s.pitch,
+                20,
+                seed,
+                0,
+            ) == 0;
+        s.armed as u32
+    })
+}
+#[no_mangle]
+pub extern "C" fn expose(n: u32) -> u32 {
+    DEVICES.with(|dev| {
+        let mut s = dev.borrow_mut();
+        if !s.armed || n == 0 || n > s.remaining {
+            return 0;
+        }
+        s.remaining -= n;
+        for _ in 0..n {
+            if hit() < 0 {
+                return 0;
+            }
+        }
+        1
+    })
+}
+#[no_mangle]
+pub extern "C" fn disarm() {
+    DEVICES.with(|dev| *dev.borrow_mut() = Instruments::default())
+}
+
+// Estimate spatial frequency from counts alone over 5..60 cycles per detector.
+// No optical prediction enters the scan. Report mm per cycle.
+#[no_mangle]
+pub extern "C" fn estimate_mm() -> f64 {
+    LAB.with(|lab| {
+        let b = lab.borrow();
+        if b.bins.iter().all(|&x| x == 0) {
+            return 0.;
+        }
+        let mut best = (0., 0.);
+        for k in 50..=600.min(b.bins.len() * 5) {
+            let cycles = k as f64 / 10.;
+            let (mut x, mut y) = (0., 0.);
+            for (j, &n) in b.bins.iter().enumerate() {
+                let (sin, cos) = (2. * PI * cycles * j as f64 / b.bins.len() as f64).sin_cos();
+                x += cos * n as f64;
+                y += sin * n as f64;
+            }
+            let power = x * x + y * y;
+            if power > best.0 {
+                best = (power, 30. / cycles);
+            }
+        }
+        best.1
+    })
+}
+#[test]
+fn device_interlocks() {
+    disarm();
+    assert_eq!(expose(1), 0);
+    assert_eq!(mount(990, 248, 40, 100), 1);
+    assert_eq!(calibrate(3, 10000), 0);
+    assert_eq!(tune(531, 42), 0);
+    assert_eq!(calibrate(0, 10000), 1);
+    assert_eq!(tune(531, 42), 1);
+    assert_eq!(expose(10000), 1);
+    assert_eq!(expose(1), 0);
+    assert!((estimate_mm() - metric(0)).abs() < 0.1);
+    disarm();
+    assert_eq!(expose(1), 0);
+}

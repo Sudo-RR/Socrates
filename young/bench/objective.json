@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "objective": "fringe-spacing-vs-wavelength",
+  "wavelengths_nm": [450, 532, 650],
+  "budget_detected": 15000,
+  "batch": 500,
+  "minimum_peak_counts": 90,
+  "seed": 42
+}

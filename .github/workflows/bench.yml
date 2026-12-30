@@ -17,6 +17,7 @@ jobs:
       - run: rustc --edition=2021 --test engine.rs -o /tmp/young-tests && /tmp/young-tests
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - run: node --test campaign.test.mjs
       - run: npm test
       - uses: actions/upload-artifact@v4
         with:

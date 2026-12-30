@@ -1,3 +1,6 @@
+import { campaign } from "./campaign.mjs";
+import objective from "./objective.json";
+let measured = null;
 import { initPanels, refresh } from "./panels.js";
 import bytes from "./engine.wasm";
 import * as T from "three";
@@ -308,6 +311,7 @@ try {
     "3D unavailable · Enable WebGL 2. Detector simulation still works.";
 }
 function configure() {
+  measured = null;
   active = false;
   total = 0;
   part = 0;
@@ -354,6 +358,7 @@ function configure() {
   draw();
 }
 function counts() {
+  if (measured) return measured;
   return expected.map((_, i) => rust.count(i));
 }
 function draw() {
@@ -483,3 +488,120 @@ function frame(now) {
 initPanels();
 configure();
 requestAnimationFrame(frame);
+$("objective").value = JSON.stringify(objective, null, 2);
+let session, timer;
+function lock(busy) {
+  for(const id of ["rate","target"])$(id).closest("label,div").hidden=true;
+  for (const el of document.querySelectorAll(
+    "aside input,aside select,#reset,#run,#save",
+  ))
+    el.disabled = true;
+  for (const id of ["objective", "proposal", "launch"]) $(id).disabled = busy;
+  for (const id of ["cancel", "fault"]) $(id).hidden = !busy;
+  for (const id of ["manual", "trace"]) $(id).hidden = busy;
+}
+function stepCampaign() {
+  const { lab, job, trace } = session;
+  lab.advance();
+  const { plan } = trace(),
+    c = job.current;
+  if (c && !c.n) {
+    const a = plan.setup;
+    $("preset").selectedIndex = 4;
+    $("mode").selectedIndex = 0;
+    [
+      c.w,
+      a.distance_mm,
+      a.separation_um,
+      a.slit_um,
+      pitches.indexOf(a.pitch_um),
+    ].forEach((v, i) => ($(fields[i][0]).value = v));
+    configure();
+    design.events = plan.cap;
+    draw();
+  }
+  if (c?.bins) {
+    measured = c.bins;
+    total = c.n;
+    ink.fillStyle = "#030808";
+    ink.fillRect(0, 0, 1200, 190);
+    ink.fillStyle = color;
+    ink.globalAlpha = 0.73;
+    measured.forEach((v, i) => {
+      for (let k = 0; k < v; k++)
+        ink.fillRect(
+          ((i + 0.5) * 1200) / n - 1,
+          4 + ((k * 0.618034 + i * 0.317) % 1) * 180,
+          2.6,
+          2.6,
+        );
+    });
+    ink.globalAlpha = 1;
+    draw();
+  }
+  const running = job.status === "running";
+  lock(running);
+  const event = job.events.at(-1);
+  $("state").textContent = [
+    event.reason ||
+      (running ? job.graph.find((s) => s.status !== "done").id : job.status),
+    job.spent + " / " + job.budget + " detections",
+    plan.source,
+    "rail " + plan.setup.distance_mm + " mm",
+  ].join("   ·   ");
+  $("results").replaceChildren(
+    ...job.results.map((r) => {
+      const el = document.createElement("div");
+      el.style.cssText =
+        "flex:1;min-width:165px;padding:12px;background:#10272b;border-radius:8px";
+      const label = document.createElement("small");
+      label.textContent = r.w + " nm · " + r.n + " hits · " + r.reason;
+      const value = document.createElement("h2");
+      value.textContent = r.estimated_mm.toFixed(3) + " mm";
+      el.append(label, value, "Model " + r.expected_mm.toFixed(3) + " mm");
+      return el;
+    }),
+  );
+  $("log").textContent = job.events.map((e) => JSON.stringify(e)).join("\n");
+  if (running) timer = setTimeout(stepCampaign, 160);
+}
+$("launch").onclick = () => {
+  try {
+    const proposal = $("proposal").value.trim();
+    session = campaign(
+      new WebAssembly.Module(bytes),
+      JSON.parse($("objective").value),
+      proposal ? JSON.parse(proposal) : undefined,
+    );
+  } catch (e) {
+    $("state").textContent = "Rejected · " + e.message;
+    return;
+  }
+  active = false;
+  configure();
+  stepCampaign();
+};
+$("cancel").onclick = () => {
+  clearTimeout(timer);
+  session.lab.stop("sweep");
+  stepCampaign();
+};
+$("fault").onclick = () => (session.lab.devices.get("detector").online = false);
+$("manual").onclick = () => {
+  for(const id of ["rate","target"])$(id).closest("label,div").hidden=false;
+  for (const el of document.querySelectorAll("aside input,aside select,#reset"))
+    el.disabled = false;
+  $("manual").hidden = true;
+  configure();
+};
+$("trace").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(session.trace(), null, 2)], {
+      type: "application/json",
+    }),
+  );
+  a.download = "campaign.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
