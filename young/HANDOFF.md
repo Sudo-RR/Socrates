@@ -1,5 +1,6 @@
-# Generation request for Aristotle
+# Stage 1 · Young design compiler
 
+This is the specification layer of a virtual Experiment-as-Code lab. Compile one wavelength and its tolerance box per call. The host selects equipment and retains the stricter campaign policy. Never infer verification of that policy, host code, execution, orchestration or physics from this task. Return a buildable library with reproducible proof artifacts tied to the returned source. Stop after V1–V6.
 Generate a dependency-free Rust 2021 library and formally verify its public entry point. Supply the source, exact formal claims, assumptions, verification results and any unresolved obligations. Keep all checks, even if a proof times out. No hardware, filesystem, network, floating point, unsafe code or external dependencies.
 
 ## Experiment

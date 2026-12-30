@@ -3,7 +3,7 @@
 1. **Theory.** Assume the paraxial period F = wL/d. The [Physlib theorem](theory/Optics.lean) uses Wavelength and real apparatus dimensions. It proves a conditional implication, not the optical law.
 2. **Design.** Choose four pixels per period and five periods across the detector. These thresholds belong to the physicist. Independent closed intervals define a conservative uncertainty box. In the specified units nm × mm = µm², so integer products need no scale factor.
 3. **Experiment as Code.** The JSON design supplies two endpoints per interval. The compiler must preserve both endpoints in a fixed four-operation plan. The Python runner remains a mock.
-4. **Verification.** Submit only [HANDOFF.md](HANDOFF.md). Keep acceptance tests independent. Record the submitted revision, returned code revision, Aristotle run ID, credits used and proof evidence. Never commit credentials.
+4. **Verification.** For stage 1 submit only [HANDOFF.md](HANDOFF.md). Keep acceptance tests independent. Record the submitted revision, returned code revision, Aristotle run ID, credits used and proof evidence. Never commit credentials.
 
 | ID | Check against returned formal statement | Status |
 |---|---|---|
@@ -30,4 +30,18 @@ cargo test --offline --manifest-path "$CRATE/Cargo.toml" --test young_acceptance
 cargo test --offline --release --manifest-path "$CRATE/Cargo.toml" --test young_acceptance
 ```
 
-Require all 15 tests to pass in both profiles and all six claims to have reviewed evidence against the same implementation. The interface-only CI check compiles tests without executing placeholder functions. Passing tests alone cannot establish any universal claim. Keep the mock label until integration is independently checked.
+Require all 21 tests to pass in both profiles and all six claims to have reviewed evidence against the same implementation. The interface-only CI check compiles tests without executing placeholder functions. Passing tests alone cannot establish any universal claim. Keep the mock label until integration is independently checked.
+
+## Campaign verification queue
+
+Run `python3 package_inputs.py` from young/ to produce three isolated archives in a new directory. No network access or automatic submissions. Keep the test files private to the review process. Record the Git commit, archive digest, returned revision, run ID, balance change and evidence per property.
+
+| Order | Sole input | Independent tests | Claims | Status |
+|---|---|---|---|---|
+| 1 | HANDOFF.md | generated above | V1–V6 | Pending |
+| 2 | EXECUTION.md | execution_tests.rs | E1–E4 | Pending |
+| 3 | ORCHESTRATION.md | dispatch_tests.rs | O1–O4 | Pending |
+
+Start with stage 1 only after explicit authorization. Check the remaining free balance and billing settings before each subsequent decision. No automatic continuation. For later stages use the same acceptance commands with the corresponding Rust test file copied to the fresh young_acceptance.rs path instead of generating it. Reject extra dependencies, changed signatures, weakened claims and unreviewed assumptions. Missing evidence remains pending.
+
+Before replacing the mock gate, compare returned Rust decisions to campaign traces. The host separately enforces stronger sampling and coverage filters, device availability, locking, calibration resets and state updates. The proposed functions are new Rust policy components. Proofs for them do not cover the existing JavaScript, the entire Rust simulator, the host integration or physical validity.

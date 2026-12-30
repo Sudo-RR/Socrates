@@ -19,6 +19,12 @@ def vectors():
         ("partial_pixel", dict(width_um=[2001]*2)),
         ("reverse", dict(distance_mm=[201,200])),
         ("no_events", dict(events=0)),
+        ("pitch_hi", dict(pitch_um=[100,101])),
+        ("separation_hi", dict(separation_um=[250,251])),
+        ("distance_hi", dict(distance_mm=[200,201])),
+        ("zero_slit", dict(slit_um=0)),
+        ("excess_width", dict(width_um=[2000,1000001])),
+        ("zero_distance", dict(distance_mm=[0,200])),
         ("limit", dict(events=1000001)),
         ("u32_max", dict(wave_nm=[4294967295]*2, distance_mm=[4294967295]*2)),
     ]:
