@@ -1,0 +1,7 @@
+{
+  "name": "young-virtual-bench",
+  "private": true,
+  "scripts": {"build":"sh build.sh","test":"node smoke.cjs"},
+  "dependencies": {"three":"0.175.0"},
+  "devDependencies": {"esbuild":"0.25.0","@sparticuz/chromium":"133.0.0","playwright-core":"1.51.1","prettier":"3.5.3"}
+}

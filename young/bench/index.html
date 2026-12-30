@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physical Discovery Lab · Young’s double slit</title>
+<style>
+*{box-sizing:border-box}body{background:#080e15;color:#edf4f9;font:14px/1.5 system-ui;margin:0;--mint:#69e6c3;--line:#273340;--muted:#9aacc0}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:16px 4%;border-bottom:1px solid var(--line)}header b{font-size:17px;letter-spacing:-.4px}header svg{vertical-align:middle;margin-right:12px}
+main{max-width:1600px;padding:24px 4%;margin:auto}
+h1{font-size:clamp(26px,3vw,42px);letter-spacing:-1.5px;font-weight:550;margin:2px 0 16px}
+h2{margin:0;font-size:16px;font-weight:550}
+small,.tag,output,.mono{font:12px/1.6 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small,footer,.sub{color:var(--muted)}.tag{letter-spacing:1.5px;color:var(--mint);font-size:11px}
+button,select{font:inherit;color:inherit;background:#15202d;border:1px solid #344353;padding:8px 12px;border-radius:7px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
+#run{background:var(--mint);color:#0a2923;border:none;font-weight:650;min-width:132px}
+.grid{grid-template-rows:auto 1fr;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+section,aside,details{background:#0f1822;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+#stage{height:clamp(320px,29vw,470px);position:relative;background:radial-gradient(ellipse at 53% 45%,#223747,#0a121c 73%)}
+#stage canvas{display:block;touch-action:none;cursor:grab}
+#stage nav,#stage .hud{position:absolute;left:18px;right:18px;z-index:1}
+#stage nav{top:15px}#stage .hud{bottom:12px;pointer-events:none}
+#stage button{font-size:12px;background:#0b1522dd;padding:6px 10px}
+.pin{position:absolute;pointer-events:none;color:#d6e8f8;white-space:nowrap;font:11px monospace;transform:translate(-50%,-100%);text-shadow:0 1px 4px black}
+.pin:after{display:block;height:20px;width:1px;background:#a4c6db99;content:'';margin:4px auto 0}
+aside{grid-row:span 2;padding:20px}
+label{display:block;margin:15px 0 0}output{color:var(--mint)}
+input{width:100%;margin:9px 0 0;accent-color:var(--mint);height:5px;cursor:pointer}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.stats{display:flex;gap:14px;justify-content:space-between}.stats b{display:block;font-size:22px;font-weight:500}
+#gate{padding:12px;border-radius:7px;margin:16px 0;font-size:13px}
+#read{padding:16px 20px}#plot{width:100%;height:167px;display:block;margin:12px 0 4px}
+progress{width:100%;height:5px;accent-color:var(--mint)}details{margin-top:14px;padding:14px 18px;color:#c2d1dd}summary{cursor:pointer;color:white}a{color:var(--mint)}footer{padding-top:16px;font-size:12px}
+@media(max-width:930px){.grid{display:flex;flex-direction:column}aside{order:3}#stage{height:320px}.pin{font-size:10px}main{padding:16px 3%}#stage .hud{font-size:10px}#plot{height:140px}}
+</style>
+<header><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#69e6c3" stroke-width="1.8"><path d="M1 14Q7 -8 17 14T33 14M1 14Q7 36 17 14T33 14"/><circle cx="17" cy="14" r="12"/></svg>Physical Discovery Lab</b><small>RUST / WASM &nbsp; · &nbsp; SIMULATION ONLY</small></header>
+<main><div class="tag">01 &nbsp; / &nbsp; QUANTUM OPTICS</div>
+<div class="row"><h1>Young’s double slit</h1><div style="display:flex;gap:8px"><button id="reset">Reset</button><button id="run">▶ Start run</button></div></div>
+<div class="grid">
+<section id="stage"><nav><span class="tag">OPTICAL BENCH</span><div><button id="waves">Wavefronts</button> <button id="top">Top</button> <button id="home">3D</button></div></nav>
+<small class="hud">Drag to orbit · Scroll to zoom · Geometry exaggerated</small></section>
+<aside><div class="row"><h2>Apparatus</h2><select id="preset" aria-label="Design preset"><option>Ready</option><option>Too close</option><option>At tolerance</option><option>Too far</option><option disabled>Custom</option></select></div>
+<label class="row">Illumination<select id="mode"><option>Two · coherent</option><option>One slit</option><option>Two · incoherent</option></select></label>
+<div id="fields"></div><hr>
+<div class="row"><h2>Geometry checks</h2><small>Worst case</small></div>
+<div class="stats"><div><b id="sampling"></b><small>Pixels / fringe ≥ 4</small></div><div><b id="coverage"></b><small>Periods ≥ 5</small></div></div>
+<div id="gate">Loading instrument model…</div>
+<div class="row"><span>Coherent spacing</span><output id="spacing"></output></div>
+<hr><div class="row"><span>Photon target</span><select id="target" aria-label="Photon target"><option>1000</option><option selected>10000</option><option>50000</option></select></div>
+<label class="row">Acquisition rate<select id="rate"><option value="250">250 / s</option><option value="2000" selected>2k / s</option><option value="10000">10k / s</option></select></label>
+</aside>
+<section id="read"><div class="row"><h2>Detector <small> &nbsp; 30 mm</small></h2><output id="total"></output></div>
+<progress id="progress" value="0" max="10000"></progress><canvas id="plot" aria-label="Photon hits above measured counts and theoretical expectation"></canvas>
+<div class="row"><small><span style="color:#69e6c3">▥</span> Counts &nbsp; <span style="color:#ffca78">━</span> Expected &nbsp; · &nbsp; ±15 mm</small><button id="save">Export run ↓</button></div></section></div>
+<details><summary>Physics, tolerances &amp; verification status</summary>
+<p>Coherent paraxial far-field model. For detector position y, u = πy/(λL). The probability density is proportional to sinc²(au) cos²(du), where sinc(z) = sin(z)/z. Spacing F = λL/d. Rust integrates across each pixel and samples conditional on detection. Heights are illustrative jitter. One open slit and two incoherent slits share the same normalized envelope because we condition on detection. The gate checks geometry for the coherent experiment in all modes. The gold line gives predicted counts at the target before starting, then at the current exposure, rescaled with the bars.</p>
+<p>Controls set lower endpoints. Upper endpoints add 2 nm to wavelength, 4 µm to separation, 6 µm to pitch and 100 µm to width. Distance adds 20 mm in Ready and Custom, 10 mm otherwise. The bench compresses distances and magnifies slits. Wavefronts are schematic. Changing the design resets the run.</p>
+<p><a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/theory/Optics.lean">Lean theorem</a> covers conditional sampling and geometric coverage. It does not guarantee visibility or establish the diffraction law. The Rust simulation and mock gate are unverified. Aristotle protocol pending. No physical hardware connected.</p></details>
+<footer>Independent reference · Seed 42 <span>Protocol status &nbsp; / &nbsp; Unverified mock</span></footer>
+</main><script>/*BUNDLE*/</script></html>
