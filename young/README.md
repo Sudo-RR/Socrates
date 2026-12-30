@@ -6,7 +6,9 @@ Run from this directory with Python 3.10+ and no dependencies.
 python3 -m unittest -v
 python3 lab.py cases/ready.json --seed 42 --out run.json
 python3 lab.py cases/edge.json
-lean theory/Design.lean
+lake update
+lake exe cache get Physlib.Optics.Wavelength
+lake build Young
 ```
 
 The edge case deliberately exits 1. Exit 0 means a completed reference preview, 1 means rejection before simulation, 2 means invalid input or preview failure. Use a fresh output path and check the exit code. The JSON record contains the input, seed, worst-case ratios and, on acceptance, a detector histogram. Counts are conditional on hitting the active detector. The local preview never controls real instruments.
@@ -19,7 +21,7 @@ Each interval is closed. The two tests use opposite extrema of F. The edge fixtu
 
 ## Evidence and handoff
 
-The [Lean file](theory/Design.lean) covers monotonic propagation of the two integer inequalities. It uses Std alone. No derivation of diffraction, Physlib integration or correspondence proof for Rust is claimed. The checks in lab.py use exact fractions and are independent of the intended Rust implementation.
+The [Lean file](theory/Design.lean) covers monotonic propagation of the two integer inequalities. It uses Std alone. [Optics.lean](theory/Optics.lean) uses Physlib’s Wavelength to extend the integer certificate to continuous real apparatus values inside the tolerance box. It assumes the wavelength value is expressed in nm. It does not derive diffraction or verify Rust. Lean requires elan and network access on first build. The checks in lab.py use exact fractions and are independent of the intended Rust implementation.
 
 Submit only [HANDOFF.md](HANDOFF.md) as the generation request. Keep the original Rust and available proof evidence together. Compare the returned formal statements against each numbered requirement, run the same fixtures on Rust and check the operation arguments before connecting any runtime. Require a separate review for missing or conditional proofs. CI makes no Aristotle calls.
 
