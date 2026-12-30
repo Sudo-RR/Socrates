@@ -1,0 +1,24 @@
+name: Bench
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: young/bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --test engine.rs -o /tmp/young-tests && /tmp/young-tests
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: young-lab
+          path: young/bench/young-lab.html

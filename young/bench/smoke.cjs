@@ -1,0 +1,48 @@
+const chromium = require("@sparticuz/chromium"),
+  pw = require("playwright-core"),
+  assert = require("node:assert");
+(async () => {
+  const b = await pw.chromium.launch({
+    args: chromium.args,
+    executablePath: await chromium.executablePath(),
+    headless: true,
+  });
+  try {
+    let p = await b.newPage({ viewport: { width: 1360, height: 920 } }),
+      errors = [];
+    p.on("pageerror", (e) => {
+      console.error(e);
+      errors.push(e);
+    });
+    p.on("console", (e) => {
+      if (e.type() === "error") console.error(e.text());
+    });
+    await p.goto("file://" + process.cwd() + "/young-lab.html");
+    await p.waitForTimeout(500);
+    console.log(await p.locator(".hud").innerText());
+    await p.selectOption("#mode", { index: 1 });
+    await p.selectOption("#mode", { index: 2 });
+    await p.selectOption("#mode", { index: 0 });
+    await p.selectOption("#rate", "10000");
+    await p.click("#run");
+    await p.waitForFunction(
+      () => document.querySelector("progress").value === 10000,
+      null,
+      { timeout: 20000 },
+    );
+    await p.screenshot({ path: "/tmp/view.png", fullPage: true });
+    await p.click("#top");
+    await p.click("#home");
+    for (let label of ["Too close", "At tolerance", "Too far", "Ready"]) {
+      await p.selectOption("#preset", { label });
+      assert.equal(await p.isDisabled("#run"), label !== "Ready");
+    }
+    await p.setViewportSize({ width: 390, height: 850 });
+    await p.waitForTimeout(300);
+    assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    assert.equal(errors.length, 0);
+    assert.equal(await p.locator("#stage canvas").count(), 1);
+  } finally {
+    await b.close();
+  }
+})();
