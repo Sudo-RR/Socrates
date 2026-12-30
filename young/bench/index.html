@@ -56,6 +56,16 @@ progress{width:100%;height:5px;accent-color:var(--mint)}details{margin-top:14px;
 <button aria-controls="theory" aria-pressed="false">Theory</button>
 <button aria-controls="proof" aria-pressed="false">Verification</button>
 </nav>
+<section id="campaign" style="padding:16px;margin-bottom:16px">
+<div class="row"><div><span class="tag">EXPERIMENT AS CODE &nbsp; / &nbsp; LOCAL PLANNER</span><h2>Fringe spacing across wavelengths</h2></div>
+<div class="row"><button id="launch" style="background:#69e6c3;color:#102027">Run campaign</button><button id="cancel" hidden>Stop</button><button id="fault" hidden>Disconnect detector</button><button id="manual" hidden>Manual mode</button><button id="trace" hidden>Export trace ↓</button></div></div>
+<p id="state" role="status">450 · 532 · 650 nm &nbsp; / &nbsp; 15,000 detections available. Acquisition adapts to peak counts.</p>
+<div class="row" id="results"></div>
+<details><summary>Inspect or edit experiment</summary>
+<label>Portable objective<textarea style="width:100%;background:#08171e;color:#cdf;padding:10px" rows="10" id="objective"></textarea></label>
+<label>Optional external setup JSON · leave blank for local search<textarea style="width:100%;background:#08171e;color:#cdf;padding:10px" id="proposal" placeholder='{"distance_mm":750,"separation_um":248,"slit_um":40,"pitch_um":100}'></textarea></label>
+<pre id="log" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+</section>
 <div class="grid">
 <section class="sheet" id="theory" hidden>
 <div class="row"><span class="tag">MODEL / FRAUNHOFER</span><small>Detector plane · ±15 mm</small></div>
@@ -96,5 +106,5 @@ progress{width:100%;height:5px;accent-color:var(--mint)}details{margin-top:14px;
 <p>Coherent paraxial far-field model. For detector position y, u = πy/(λL). The probability density is proportional to sinc²(au) cos²(du), where sinc(z) = sin(z)/z. Spacing F = λL/d. Rust integrates across each pixel and samples conditional on detection. Heights are illustrative jitter. One open slit and two incoherent slits share the same normalized envelope because we condition on detection. The gate checks geometry for the coherent experiment in all modes. The gold line gives predicted counts at the target before starting, then at the current exposure, rescaled with the bars.</p>
 <p>Controls set lower endpoints. Upper endpoints add 2 nm to wavelength, 4 µm to separation, 6 µm to pitch and 100 µm to width. Distance adds 20 mm in Ready and Custom, 10 mm otherwise. The bench compresses distances and magnifies slits. Wavefronts are schematic. Changing the design resets the run.</p>
 <p><a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/theory/Optics.lean">Lean theorem</a> covers conditional sampling and geometric coverage. It does not guarantee visibility or establish the diffraction law. The Rust simulation and mock gate are unverified. Aristotle protocol pending. No physical hardware connected.</p></details>
-<footer>Independent reference · Seed 42 <span>Protocol status &nbsp; / &nbsp; Unverified mock</span></footer>
+<footer>Manual seed 42 · Campaign seeds in trace <span>Protocol status &nbsp; / &nbsp; Unverified mock</span></footer>
 </main><script>/*BUNDLE*/</script></html>

@@ -47,6 +47,16 @@ const chromium = require("@sparticuz/chromium"),
       await p.selectOption("#preset", { label });
       assert.equal(await p.isDisabled("#run"), label !== "Ready");
     }
+    await p.click("#launch");
+    await p.click("#fault");
+    await p.waitForSelector("#manual");
+    assert.match(await p.innerText("#state"), /Offline/);
+    await p.click("#launch");
+    await p.waitForSelector("#manual");
+    assert.equal(await p.locator("#results div").count(), 3);
+    await p.screenshot({ path: "/tmp/campaign.png", fullPage: true });
+    await p.click("#manual");
+    assert.equal(await p.isDisabled("#run"), false);
     await p.setViewportSize({ width: 390, height: 850 });
     await p.waitForTimeout(300);
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));

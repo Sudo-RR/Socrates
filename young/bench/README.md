@@ -8,6 +8,7 @@ npm ci --ignore-scripts
 rustc --edition=2021 --test engine.rs -o /tmp/young-tests
 /tmp/young-tests
 npm run build
+node --test campaign.test.mjs
 npm test
 ```
 
