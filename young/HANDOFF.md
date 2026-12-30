@@ -4,6 +4,28 @@ Generate a dependency-free Rust 2021 library and formally verify its public entr
 
 ## Experiment
 
+Provide a Cargo library named young_protocol with no build script. Include the entire public surface below at the crate root. Replace the interface-only Plan placeholder and all unimplemented bodies with the actual verified code. No extra way to construct or mutate Plan.
+
+```rust
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct Range { pub lo: u32, pub hi: u32 }
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct Design {
+    pub wave_nm: Range, pub distance_mm: Range, pub separation_um: Range,
+    pub pitch_um: Range, pub width_um: Range, pub slit_um: u32, pub events: u32,
+}
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub enum Op {
+    Source(Range), Slits(u32, Range), Detector(Range, Range, Range), Acquire(u32),
+}
+pub struct Plan { _private: () }
+impl Plan {
+    pub fn design(&self) -> &Design { unimplemented!() }
+    pub fn operations(&self) -> [Op; 4] { unimplemented!() }
+}
+pub fn compile(_d: Design) -> Option<Plan> { unimplemented!() }
+```
+
 Young's double slit under a stipulated paraxial far-field model with coherent illumination. The predicted fringe period in micrometres is wavelength_nm × distance_mm / separation_um. A run requires at least four pixels per period and a detector spanning at least five geometric periods. These are design thresholds. Contrast, photon statistics and model validity are outside the claims.
 
 ## Interface
@@ -26,6 +48,10 @@ The simulator uses lower endpoints as its reference settings. Both bounds must s
 3. Return Some exactly when all conditions hold. Prove both directions, including that admissible experiments succeed. Otherwise return None without emitting a plan.
 4. Every returned plan preserves the input and the exact operation sequence above. No panic, wraparound, overflow or division by zero on any input. Validate bounds before products and widen to u64 before multiplication.
 5. Report each proof separately. Identify any trusted assumptions and distinguish verified properties from tests. Include how to reproduce or inspect evidence. Do not assume input validity.
+
+## Evidence requested
+
+Label the domain and rejection proof V1, sampling V2, coverage V3, acceptance of every admissible input V4, plan fidelity including both accessors V5 and total arithmetic safety V6. For each, give the exact statement, status and evidence identifier. Timeouts and missing proofs remain unresolved. No changes to the physical thresholds or narrowing of the u32 domain.
 
 ## Acceptance examples
 
