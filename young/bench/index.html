@@ -30,11 +30,53 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #read{padding:16px 20px}#plot{width:100%;height:167px;display:block;margin:12px 0 4px}
 progress{width:100%;height:5px;accent-color:var(--mint)}details{margin-top:14px;padding:14px 18px;color:#c2d1dd}summary{cursor:pointer;color:white}a{color:var(--mint)}footer{padding-top:16px;font-size:12px}
 @media(max-width:930px){.grid{display:flex;flex-direction:column}aside{order:3}#stage{height:320px}.pin{font-size:10px}main{padding:16px 3%}#stage .hud{font-size:10px}#plot{height:140px}}
+
+.views{justify-content:flex-start;margin-bottom:14px;gap:6px}
+.views button{font-size:13px;background:none;color:var(--muted);border-color:transparent}
+.views button[aria-pressed=true]{color:var(--mint);background:#122b2b;border-color:#23554c}
+.sheet{padding:20px;min-width:0;background:linear-gradient(135deg,#12212e,#0d151f)}
+.sheet p{margin:8px 0;color:#b6c9d8;font-size:13px}
+.sheet h2{font:24px Georgia;margin:8px 0}
+.sheet .formula{font:22px Georgia;color:#fff;margin:12px 0}
+.sheet canvas{display:block;width:100%;height:118px;background:#08121c;border-radius:7px}
+.sheet summary{font-size:13px}
+.sheet details{margin:6px 0;padding:8px 12px}
+.sheet summary span{float:right;font:11px monospace;color:#ffca78}
+.sheet output{display:block;overflow-wrap:anywhere}
+.sheet [data-fail=true]{color:#ffc189}
+.sheet a{font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:540px){.views button{padding:7px}.sheet{padding:14px}.sheet .formula{font-size:18px}}
 </style>
 <header><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#69e6c3" stroke-width="1.8"><path d="M1 14Q7 -8 17 14T33 14M1 14Q7 36 17 14T33 14"/><circle cx="17" cy="14" r="12"/></svg>Physical Discovery Lab</b><small>RUST / WASM &nbsp; · &nbsp; SIMULATION ONLY</small></header>
 <main><div class="tag">01 &nbsp; / &nbsp; QUANTUM OPTICS</div>
 <div class="row"><h1>Young’s double slit</h1><div style="display:flex;gap:8px"><button id="reset">Reset</button><button id="run">▶ Start run</button></div></div>
+<nav class="views" aria-label="Laboratory views">
+<button aria-controls="stage" aria-pressed="true">3D bench</button>
+<button aria-controls="theory" aria-pressed="false">Theory</button>
+<button aria-controls="proof" aria-pressed="false">Verification</button>
+</nav>
 <div class="grid">
+<section class="sheet" id="theory" hidden>
+<div class="row"><span class="tag">MODEL / FRAUNHOFER</span><small>Detector plane · ±15 mm</small></div>
+<h2 id="phenomenon"></h2>
+<div class="formula" id="law"></div>
+<canvas id="curve" aria-label="Calculated detector probabilities and single-slit reference"></canvas>
+<div class="row"><small style="color:#69e6c3">━ Pixel probabilities</small><small>┄ Single-slit envelope</small></div>
+<p id="explain"></p>
+<output id="substitution"></output>
+<p>u = πy/(λL). Both curves have unit peak for comparison. The detector below uses integrated pixel probabilities.</p>
+</section>
+<section class="sheet" id="proof" hidden>
+<div class="row"><span class="tag">LEAN / CONDITIONAL THEOREM</span><a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/theory/Optics.lean" target="_blank" rel="noopener">Young.robust_design ↗</a></div>
+<p>Assume F = λL/d. If both inequalities hold, every setting inside the tolerance box has F ≥ 4p and 5F ≤ W. Shown values use nm × mm = µm².</p>
+<output id="ineq1"></output><output id="ineq2"></output>
+<hr style="margin:12px 0">
+<div class="row"><h2>Aristotle</h2><small>0 / 6 confirmed · No run</small></div>
+<div id="claims"></div>
+<p>Local mock only. Expand a claim to inspect its scope. This offline page never submits a run.</p>
+<a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/REVIEW.md" target="_blank" rel="noopener">Review protocol ↗</a>
+</section>
 <section id="stage"><nav><span class="tag">OPTICAL BENCH</span><div><button id="waves">Wavefronts</button> <button id="top">Top</button> <button id="home">3D</button></div></nav>
 <small class="hud">Drag to orbit · Scroll to zoom · Geometry exaggerated</small></section>
 <aside><div class="row"><h2>Apparatus</h2><select id="preset" aria-label="Design preset"><option>Ready</option><option>Too close</option><option>At tolerance</option><option>Too far</option><option disabled>Custom</option></select></div>
