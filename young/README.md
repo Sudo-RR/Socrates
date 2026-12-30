@@ -30,3 +30,18 @@ Architecture inspired by [Experiment-as-Code Labs](https://arxiv.org/abs/2605.04
 ## Interactive preview
 
 Run `python3 preview.py` here and open the generated `preview.html` offline. Switch among four designs. Only the passing fixture generates a histogram. The display uses the Python counts and adds illustrative vertical jitter.
+
+## Experiment-as-Code v1
+
+Run from young/ with a fresh record path.
+
+```sh
+python3 eac.py --mock cases/ready.json --out ready-run.json
+python3 eac.py --mock cases/edge.json --out edge-run.json
+```
+
+The [JSON Schema](design.schema.json) describes the design fields. The runtime additionally requires literal integers, unique keys, ordered intervals, separate slits and a whole number of reference pixels. The experiment type, operation order and thresholds are fixed in v1.
+
+The Python reference checks the design before the first instrument call. Failed sampling or coverage produces a rejection record with zero operations (exit 1). Invalid input, simulation errors and existing output paths give exit 2. Success (exit 0) records the original design, seed, check results, operation arguments and histogram. Replay with the same Python version, design and seed. Counts are conditional on detector hits.
+
+The [instrument interface](eac.py) separates execution from the CPU bench. The four ordered operations match [the Rust request](HANDOFF.md). The test adapter compares the complete operation list with the expected arguments before dispatch. This checks data consistency only. No Rust compiler, proof authentication or hardware dispatch is included. Every run is labelled unverified-mock and requires an explicit mock flag.
