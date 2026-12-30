@@ -22,4 +22,6 @@ jobs:
           sudo apt-get install -y elan
           cd young
           elan toolchain install "$(cat lean-toolchain)"
-          lean theory/Design.lean
+          lake update
+          lake exe cache get Physlib.Optics.Wavelength
+          lake build Young
