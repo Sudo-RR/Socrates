@@ -48,3 +48,15 @@ Require measured calibration data, hardware interlocks, uncertainty estimates, c
 From young/bench after building, choose a fresh checkpoint path. Run `node resume.mjs run.json 10 7 < objective.json` and then `node resume.mjs run.json`. The first process disconnects the detector at tick seven. The second verifies and replays the recorded prefix before continuing. A file holds one campaign and requires a single writer and the same build. Use a different path for a new run.
 
 The fixed station has a separate Rust mount entry point and immutable geometry. Both adapters share the same optical simulator. Replacement restarts the sweep with a fresh calibration, preserving the interrupted trace and charging the lost exposure against the original budget. A second fault or insufficient remaining budget stops the run. Never replay commands against physical devices.
+
+### External planner evaluation implemented
+
+In young/bench run `node agent.mjs objective.json`. Read one JSON line describing the requested measurement and advertised inventory. Write one setup object per line to stdin. The lab replies with a rejection and updated capabilities or a terminal report. Three attempts maximum. Only setup values cross the boundary. An agent cannot replace the objective, command a device or change the budget. The local benchmark is simulated separately for comparison.
+
+[Recorded exercise](../young/bench/challenge-result.json) uses proposals supplied by Codex during development. This is an open-book integration test. The changed inventory is withheld from the initial protocol message but visible in source. Replay from young/bench with
+
+```sh
+node evaluate.mjs '{"distance_mm":750,"separation_um":248,"slit_um":40,"pitch_um":100}' '{"distance_mm":990,"separation_um":248,"slit_um":40,"pitch_um":50}' < objective.json
+```
+
+The original setup failed before acquisition. The revised proposal and baseline converged on the only available geometry. Both exhausted 15,000 detections and missed the peak threshold at all three wavelengths. Completion means acquisition ended. This single fixture cannot rank agents or establish scientific accuracy.
