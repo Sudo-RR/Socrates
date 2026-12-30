@@ -40,6 +40,9 @@ export function recoverable(module, input) {
   }
   return {
     advance,
+    get current() {
+      return current;
+    },
     snapshot,
     get status() {
       return current.job.status;
