@@ -55,6 +55,27 @@ const chromium = require("@sparticuz/chromium"),
     await p.waitForSelector("#manual");
     assert.equal(await p.locator("#results div").count(), 3);
     await p.screenshot({ path: "/tmp/campaign.png", fullPage: true });
+    await p.locator("summary").filter({ hasText: "Review paired" }).click();
+    await p.click("#example");
+    assert.match(await p.innerText("#verdict"), /spacing-discrepancy/);
+    await p.setInputFiles("#observations", {
+      name: "incomplete.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
+    await p.waitForFunction(() => document.querySelector("#verdict").textContent.includes("Missing provenance"));
+    await p.setInputFiles("#observations", "synthetic-pairs.json");
+    await p.waitForFunction(() => document.querySelector("#verdict").textContent.includes("weak-control-separation"));
+    await p.selectOption("#strategy", "recover");
+    await p.click("#launch");
+    await p.click("#fault");
+    await p.waitForSelector("#manual");
+    assert.match(await p.innerText("#state"), /fixed station/);
+    await p.selectOption("#strategy", "agent");
+    await p.click("#launch");
+    await p.waitForSelector("#manual");
+    assert.match(await p.innerText("#results"), /Target missed/);
+    await p.screenshot({ path: "/tmp/agent.png", fullPage: true });
     await p.click("#manual");
     assert.equal(await p.isDisabled("#run"), false);
     await p.setViewportSize({ width: 390, height: 850 });

@@ -22,7 +22,7 @@ Open young-lab.html offline in a WebGL 2 browser. The generated file embeds Thre
 
 ## Scope
 
-Rust owns input bounds, the mock geometric checks, slit transmission model, propagation, pixel quadrature, seeded sampling and counts. The UI supplies bounded integer settings, schedules hits and renders data. It does not load arbitrary files. Both comparison modes use the same geometry gate as the coherent reference. The fixed screen is 30 mm wide at its lower endpoint. The detector readout is one dimensional. Its vertical jitter and the moving wavefronts are schematic. The wavefront speed carries no physical units. Frame rate can limit acquisition speed.
+Rust owns input bounds, the mock geometric checks, slit transmission model, propagation, pixel quadrature, seeded sampling and counts. The UI supplies bounded integer settings, schedules hits and renders data. The evidence panel accepts local JSON observation files up to 1 MB. Both comparison modes use the same geometry gate as the coherent reference. The fixed screen is 30 mm wide at its lower endpoint. The detector readout is one dimensional. Its vertical jitter and the moving wavefronts are schematic. The wavefront speed carries no physical units. Frame rate can limit acquisition speed.
 
 The integer thresholds follow the [handoff](../HANDOFF.md). This educational simulator is independent of the future Rust protocol compiler. It does not execute a verified plan. No Aristotle calls, hardware controls or proof claims.
 
