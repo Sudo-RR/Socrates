@@ -11,3 +11,11 @@ Open young-lab.html from the Bench workflow artifact or [build locally](young/be
 The default planner is deterministic. The CLI accepts external proposals. No AI service runs automatically. All observations are synthetic. Formal verification of the implementation remains pending.
 
 The [manual optics reference](young/README.md), [harmonic oscillator](oscillator.py) and [dataset workflow](main.py) remain separate examples.
+
+## Demonstration sequence
+
+1. Run **Single station**. The default sweep stops each exposure when the detector peak reaches its target. Open **Review paired observations** and test the synthetic controls to see two warnings at 650 nm.
+2. Choose **Automatic failover**, start a campaign and disconnect the detector after the first batch. The lab retains spent detections and recalibrates a fixed station if sufficient budget remains.
+3. Choose **Replay planner challenge**. The initial proposal is incompatible with the changed inventory. The revision runs to completion but misses all three peak targets. Export its trace to inspect the attempts.
+
+The [implementation notes](eac/PLAN.md) include the live JSON Lines interface for an external planner, a restart exercise and the offline evidence format. The browser replays recorded proposals locally.

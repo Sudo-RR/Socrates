@@ -309,3 +309,9 @@ fn device_interlocks() {
     disarm();
     assert_eq!(expose(1), 0);
 }
+
+// Fixed imaging station. The controller cannot change its optics.
+#[no_mangle]
+pub extern "C" fn mount_fixed() -> u32 {
+    mount(990, 248, 40, 50)
+}

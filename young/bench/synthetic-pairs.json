@@ -1,0 +1,112 @@
+{
+  "origin": "synthetic",
+  "calibration": {
+    "id": "demo",
+    "pitch_um": 100,
+    "pitch_sd_um": 0.3,
+    "start_ms": 1000,
+    "end_ms": 2000,
+    "dark_counts": 1
+  },
+  "records": [
+    {
+      "source": "fixture-450--1",
+      "time_ms": 1549,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 450,
+      "spacing_px": 13.5,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.12,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-450-0",
+      "time_ms": 1550,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 450,
+      "spacing_px": 13.6,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.12,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-450-1",
+      "time_ms": 1551,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 450,
+      "spacing_px": 13.7,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.12,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-532--1",
+      "time_ms": 1631,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 532,
+      "spacing_px": 16.0,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.12,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-532-0",
+      "time_ms": 1632,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 532,
+      "spacing_px": 16.1,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.12,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-532-1",
+      "time_ms": 1633,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 532,
+      "spacing_px": 16.200000000000003,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.12,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-650--1",
+      "time_ms": 1749,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 650,
+      "spacing_px": 20.9,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.72,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-650-0",
+      "time_ms": 1750,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 650,
+      "spacing_px": 21.0,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.72,
+      "pair_detections": 1500
+    },
+    {
+      "source": "fixture-650-1",
+      "time_ms": 1751,
+      "calibration": "demo",
+      "interlock_ok": true,
+      "w": 650,
+      "spacing_px": 21.1,
+      "visibility": 0.7,
+      "single_slit_visibility": 0.72,
+      "pair_detections": 1500
+    }
+  ]
+}

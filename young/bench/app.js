@@ -1,3 +1,8 @@
+import { recoverable } from "./recovery.mjs";
+import { evaluate } from "./challenge.mjs";
+import { review } from "./evidence.mjs";
+import fixture from "./synthetic-pairs.json";
+import recorded from "./challenge-result.json";
 import { campaign } from "./campaign.mjs";
 import objective from "./objective.json";
 let measured = null;
@@ -489,20 +494,87 @@ initPanels();
 configure();
 requestAnimationFrame(frame);
 $("objective").value = JSON.stringify(objective, null, 2);
-let session, timer;
+let session,
+  timer,
+  backup,
+  report,
+  disconnect = false;
+$("strategy").onchange = () => {
+  const mode = $("strategy").value;
+  $("policy").textContent = {
+    single: "Use a proposed setup or local search",
+    recover: "Disconnect the detector to switch stations",
+    agent: "Recorded proposals · fixed objective · no AI call",
+  }[mode];
+  $("proposal").disabled = mode !== "single";
+  $("objective").disabled = mode === "agent";
+};
+function inspect(data) {
+  const { spec, plan } = session.trace();
+  const result = review(spec, plan.setup, data);
+  $("verdict").textContent = [
+    result.origin + " · provenance unverified",
+    ...result.rows.map(
+      (x) =>
+        x.w +
+        " nm   " +
+        x.measured_mm.toFixed(3) +
+        " ± " +
+        x.u_mm.toFixed(3) +
+        " mm   " +
+        (x.flags.join(", ") || "No screening flags"),
+    ),
+  ].join("\n");
+}
+$("example").onclick = () => {
+  try {
+    inspect(fixture);
+  } catch (e) {
+    $("verdict").textContent = e.message;
+  }
+};
+$("observations").onchange = async (e) => {
+  const f = e.target.files[0],
+    target = session;
+  if (!f) return;
+  try {
+    if (f.size > 1000000) throw Error("File exceeds 1 MB");
+    const data = JSON.parse(await f.text());
+    if (session === target) inspect(data);
+  } catch (err) {
+    $("verdict").textContent = err.message;
+  }
+  e.target.value = "";
+};
 function lock(busy) {
-  for(const id of ["rate","target"])$(id).closest("label,div").hidden=true;
+  for (const id of ["rate", "target"]) $(id).closest("label,div").hidden = true;
   for (const el of document.querySelectorAll(
     "aside input,aside select,#reset,#run,#save",
   ))
     el.disabled = true;
-  for (const id of ["objective", "proposal", "launch"]) $(id).disabled = busy;
+  for (const id of [
+    "strategy",
+    "objective",
+    "proposal",
+    "launch",
+    "observations",
+    "example",
+  ])
+    $(id).disabled = busy;
+  if (!busy) $("strategy").onchange();
   for (const id of ["cancel", "fault"]) $(id).hidden = !busy;
   for (const id of ["manual", "trace"]) $(id).hidden = busy;
 }
 function stepCampaign() {
-  const { lab, job, trace } = session;
-  lab.advance();
+  if (backup && ["running", "queued"].includes(backup.status)) {
+    backup.advance(disconnect);
+    disconnect = false;
+    if (session !== backup.current) {
+      session = backup.current;
+      configure();
+    }
+  } else if (!backup) session.lab.advance();
+  const { job, trace } = session;
   const { plan } = trace(),
     c = job.current;
   if (c && !c.n) {
@@ -539,14 +611,37 @@ function stepCampaign() {
     ink.globalAlpha = 1;
     draw();
   }
-  const running = job.status === "running";
+  const running = ["running", "queued"].includes(job.status);
+  const rec = backup?.snapshot();
+  $("phases").replaceChildren(
+    ...job.graph.map((s) => {
+      const el = document.createElement("span");
+      el.style.cssText =
+        "padding:5px 7px;border-radius:4px;font-size:11px;background:" +
+        ({ done: "#14554c", running: "#845710", aborted: "#873c39" }[
+          s.status
+        ] || "#1d2c38");
+      el.textContent = s.id;
+      el.title = s.status;
+      return el;
+    }),
+  );
   lock(running);
   const event = job.events.at(-1);
   $("state").textContent = [
-    event.reason ||
+    event?.reason ||
       (running ? job.graph.find((s) => s.status !== "done").id : job.status),
-    job.spent + " / " + job.budget + " detections",
-    plan.source,
+    (rec?.spent ?? job.spent) +
+      " / " +
+      (rec?.spec.budget_detected ?? job.budget) +
+      " detections",
+    rec?.prior
+      ? "Detector offline → fixed station · new calibration"
+      : report
+        ? "First proposal rejected → revised setup · baseline " +
+          report.baseline.spent +
+          " hits"
+        : plan.source,
     "rail " + plan.setup.distance_mm + " mm",
   ].join("   ·   ");
   $("results").replaceChildren(
@@ -555,7 +650,13 @@ function stepCampaign() {
       el.style.cssText =
         "flex:1;min-width:165px;padding:12px;background:#10272b;border-radius:8px";
       const label = document.createElement("small");
-      label.textContent = r.w + " nm · " + r.n + " hits · " + r.reason;
+      label.textContent =
+        r.w +
+        " nm · " +
+        r.n +
+        " hits · " +
+        (r.reason === "cap" ? "Target missed" : "Peak reached");
+      if (r.reason === "cap") label.style.color = "#ffc58c";
       const value = document.createElement("h2");
       value.textContent = r.estimated_mm.toFixed(3) + " mm";
       el.append(label, value, "Model " + r.expected_mm.toFixed(3) + " mm");
@@ -567,12 +668,31 @@ function stepCampaign() {
 }
 $("launch").onclick = () => {
   try {
+    const mode = $("strategy").value,
+      module = new WebAssembly.Module(bytes);
+    const spec =
+      mode === "agent" ? recorded.spec : JSON.parse($("objective").value);
     const proposal = $("proposal").value.trim();
-    session = campaign(
-      new WebAssembly.Module(bytes),
-      JSON.parse($("objective").value),
-      proposal ? JSON.parse(proposal) : undefined,
-    );
+    const recovery = mode === "recover" ? recoverable(module, spec) : null;
+    const evaluation =
+      mode === "agent"
+        ? evaluate(
+            module,
+            spec,
+            recorded.attempts.map((x) => x.proposal),
+          )
+        : null;
+    session =
+      recovery?.current ??
+      (evaluation
+        ? campaign(module, spec, evaluation.attempts.at(-1).proposal, {
+            site: "fixed",
+          })
+        : campaign(module, spec, proposal ? JSON.parse(proposal) : undefined));
+    backup = recovery;
+    report = evaluation;
+    disconnect = false;
+    $("verdict").textContent = "";
   } catch (e) {
     $("state").textContent = "Rejected · " + e.message;
     return;
@@ -586,9 +706,13 @@ $("cancel").onclick = () => {
   session.lab.stop("sweep");
   stepCampaign();
 };
-$("fault").onclick = () => (session.lab.devices.get("detector").online = false);
+$("fault").onclick = () => {
+  if (backup) disconnect = true;
+  else session.lab.devices.get("detector").online = false;
+};
 $("manual").onclick = () => {
-  for(const id of ["rate","target"])$(id).closest("label,div").hidden=false;
+  for (const id of ["rate", "target"])
+    $(id).closest("label,div").hidden = false;
   for (const el of document.querySelectorAll("aside input,aside select,#reset"))
     el.disabled = false;
   $("manual").hidden = true;
@@ -597,9 +721,25 @@ $("manual").onclick = () => {
 $("trace").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(session.trace(), null, 2)], {
-      type: "application/json",
-    }),
+    new Blob(
+      [
+        JSON.stringify(
+          backup?.snapshot() ??
+            (report
+              ? {
+                  attempts: report.attempts,
+                  baseline: report.baseline,
+                  actual: session.trace(),
+                }
+              : session.trace()),
+          null,
+          2,
+        ),
+      ],
+      {
+        type: "application/json",
+      },
+    ),
   );
   a.download = "campaign.json";
   a.click();

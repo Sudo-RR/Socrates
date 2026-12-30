@@ -23,7 +23,7 @@ section,aside,details{background:#0f1822;border:1px solid var(--line);border-rad
 .pin:after{display:block;height:20px;width:1px;background:#a4c6db99;content:'';margin:4px auto 0}
 aside{grid-row:span 2;padding:20px}
 label{display:block;margin:15px 0 0}output{color:var(--mint)}
-input{width:100%;margin:9px 0 0;accent-color:var(--mint);height:5px;cursor:pointer}
+input[type=range]{width:100%;margin:9px 0 0;accent-color:var(--mint);height:5px;cursor:pointer}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .stats{display:flex;gap:14px;justify-content:space-between}.stats b{display:block;font-size:22px;font-weight:500}
 #gate{padding:12px;border-radius:7px;margin:16px 0;font-size:13px}
@@ -59,12 +59,18 @@ progress{width:100%;height:5px;accent-color:var(--mint)}details{margin-top:14px;
 <section id="campaign" style="padding:16px;margin-bottom:16px">
 <div class="row"><div><span class="tag">EXPERIMENT AS CODE &nbsp; / &nbsp; LOCAL PLANNER</span><h2>Fringe spacing across wavelengths</h2></div>
 <div class="row"><button id="launch" style="background:#69e6c3;color:#102027">Run campaign</button><button id="cancel" hidden>Stop</button><button id="fault" hidden>Disconnect detector</button><button id="manual" hidden>Manual mode</button><button id="trace" hidden>Export trace ↓</button></div></div>
+<div class="row" style="margin-top:12px"><label>Execution <select id="strategy"><option value="single">Single station</option><option value="recover">Automatic failover</option><option value="agent">Replay planner challenge</option></select></label><small id="policy">Use a proposed setup or local search</small></div>
+<div id="phases" style="display:flex;gap:5px;margin-top:12px;flex-wrap:wrap"></div>
 <p id="state" role="status">450 · 532 · 650 nm &nbsp; / &nbsp; 15,000 detections available. Acquisition adapts to peak counts.</p>
 <div class="row" id="results"></div>
 <details><summary>Inspect or edit experiment</summary>
 <label>Portable objective<textarea style="width:100%;background:#08171e;color:#cdf;padding:10px" rows="10" id="objective"></textarea></label>
 <label>Optional external setup JSON · leave blank for local search<textarea style="width:100%;background:#08171e;color:#cdf;padding:10px" id="proposal" placeholder='{"distance_mm":750,"separation_um":248,"slit_um":40,"pitch_um":100}'></textarea></label>
 <pre id="log" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+<details><summary>Review paired observations</summary>
+<p>Uses the last campaign geometry and its detection budget. Load independent paired records or try the deliberately flawed synthetic example after a default run.</p>
+<div class="row"><button id="example" disabled>Test synthetic controls</button><input type="file" accept=".json" id="observations" aria-label="Paired measurements JSON" disabled style="max-width:100%;min-width:0;height:auto;color:#cef"></div>
+<pre id="verdict" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
 </section>
 <div class="grid">
 <section class="sheet" id="theory" hidden>
