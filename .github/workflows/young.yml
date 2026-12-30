@@ -13,6 +13,17 @@ jobs:
         with:
           name: detector-preview
           path: young/preview.html
+  interface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Type-check independent tests against the handoff signatures only
+        working-directory: young
+        run: |
+          sed -n '/^```rust$/,/^```$/p' HANDOFF.md | sed '1d;$d' > /tmp/interface.rs
+          rustc --edition=2021 --crate-type=lib --crate-name young_protocol /tmp/interface.rs -o /tmp/libyoung_protocol.rlib
+          python3 acceptance.py > /tmp/acceptance.rs
+          rustc --edition=2021 --test --emit=metadata --extern young_protocol=/tmp/libyoung_protocol.rlib /tmp/acceptance.rs
   inequalities:
     runs-on: ubuntu-latest
     steps:
