@@ -1,0 +1,20 @@
+name: Young
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s young -v
+  inequalities:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          cd young
+          elan toolchain install "$(cat lean-toolchain)"
+          lean theory/Design.lean

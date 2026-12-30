@@ -1,0 +1,26 @@
+# Young’s double slit
+
+Run from this directory with Python 3.10+ and no dependencies.
+
+```sh
+python3 -m unittest -v
+python3 lab.py cases/ready.json --seed 42 --out run.json
+python3 lab.py cases/edge.json
+lean theory/Design.lean
+```
+
+The edge case deliberately exits 1. Exit 0 means a completed reference preview, 1 means rejection before simulation, 2 means invalid input or preview failure. Use a fresh output path and check the exit code. The JSON record contains the input, seed, worst-case ratios and, on acceptance, a detector histogram. Counts are conditional on hitting the active detector. The local preview never controls real instruments.
+
+## What the checks mean
+
+Assume coherent illumination, identical rectangular slits, a centred detector and the paraxial far-field model. With wavelength w in nm, distance L in mm and separation d in µm, fringe period F = wL/d in µm. The unit factors cancel. The design requires F ≥ 4p and 5F ≤ W for pitch p and active width W. These are project choices. They do not guarantee five visible fringes. The diffraction envelope can suppress orders.
+
+Each interval is closed. The two tests use opposite extrema of F. The edge fixture passes at the lower endpoints but drops to 3.976 pixels per period at the worst corner. Near fails sampling, far fails coverage and ready passes both. The sampler uses the lower endpoints and draws positions with density proportional to sinc²(πay/(wL)) cos²(πdy/(wL)), with slit width a and detector coordinate y in µm, sinc(z) = sin(z)/z. It bins detections after sampling. It omits dark counts, loss and partial coherence.
+
+## Evidence and handoff
+
+The [Lean file](theory/Design.lean) covers monotonic propagation of the two integer inequalities. It uses Std alone. No derivation of diffraction, Physlib integration or correspondence proof for Rust is claimed. The checks in lab.py use exact fractions and are independent of the intended Rust implementation.
+
+Submit only [HANDOFF.md](HANDOFF.md) as the generation request. Keep the original Rust and available proof evidence together. Compare the returned formal statements against each numbered requirement, run the same fixtures on Rust and check the operation arguments before connecting any runtime. Require a separate review for missing or conditional proofs. CI makes no Aristotle calls.
+
+Architecture inspired by [Experiment-as-Code Labs](https://arxiv.org/abs/2605.04375). This is a standalone prototype.
