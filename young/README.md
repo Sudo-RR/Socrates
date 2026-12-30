@@ -24,3 +24,7 @@ The [Lean file](theory/Design.lean) covers monotonic propagation of the two inte
 Submit only [HANDOFF.md](HANDOFF.md) as the generation request. Keep the original Rust and available proof evidence together. Compare the returned formal statements against each numbered requirement, run the same fixtures on Rust and check the operation arguments before connecting any runtime. Require a separate review for missing or conditional proofs. CI makes no Aristotle calls.
 
 Architecture inspired by [Experiment-as-Code Labs](https://arxiv.org/abs/2605.04375). This is a standalone prototype.
+
+## Interactive preview
+
+Run `python3 preview.py` here and open the generated `preview.html` offline. Switch among four designs. Only the passing fixture generates a histogram. The display uses the Python counts and adds illustrative vertical jitter.

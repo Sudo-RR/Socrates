@@ -8,6 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s young -v
+      - run: cd young && python3 preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detector-preview
+          path: young/preview.html
   inequalities:
     runs-on: ubuntu-latest
     steps:
