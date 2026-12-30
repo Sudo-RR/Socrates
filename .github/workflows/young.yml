@@ -24,6 +24,17 @@ jobs:
           rustc --edition=2021 --crate-type=lib --crate-name young_protocol /tmp/interface.rs -o /tmp/libyoung_protocol.rlib
           python3 acceptance.py > /tmp/acceptance.rs
           rustc --edition=2021 --test --emit=metadata --extern young_protocol=/tmp/libyoung_protocol.rlib /tmp/acceptance.rs
+      - name: Check campaign interfaces and package isolated inputs
+        working-directory: young
+        run: |
+          set -eu
+          for pair in EXECUTION:execution ORCHESTRATION:dispatch; do
+            crate=young_${pair#*:}
+            sed -n '/^```rust$/,/^```$/p' "${pair%:*}.md" | sed '1d;$d' > /tmp/interface.rs
+            rustc --edition=2021 --crate-type=lib --crate-name "$crate" /tmp/interface.rs -o "/tmp/lib$crate.rlib"
+            rustc --edition=2021 --test --emit=metadata --extern "$crate=/tmp/lib$crate.rlib" "${pair#*:}_tests.rs"
+          done
+          python3 package_inputs.py
   inequalities:
     runs-on: ubuntu-latest
     steps:

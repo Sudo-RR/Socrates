@@ -17,6 +17,6 @@ class Acceptance(unittest.TestCase):
 
     def test_emission(self):
         tests = "\n".join(render())
-        self.assertEqual(tests.count("#[test]"), 15)
+        self.assertEqual(tests.count("#[test]"), 21)
         self.assertEqual(tests.count("plan.operations()"), 3)
-        self.assertEqual(tests.count("is_none()"), 12)
+        self.assertEqual(tests.count("is_none()"), 18)
