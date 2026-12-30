@@ -60,3 +60,11 @@ node evaluate.mjs '{"distance_mm":750,"separation_um":248,"slit_um":40,"pitch_um
 ```
 
 The original setup failed before acquisition. The revised proposal and baseline converged on the only available geometry. Both exhausted 15,000 detections and missed the peak threshold at all three wavelengths. Completion means acquisition ended. This single fixture cannot rank agents or establish scientific accuracy.
+
+### Offline evidence review implemented
+
+Run `node review.mjs objective.json reference-setup.json < synthetic-pairs.json` in young/bench. The synthetic fixture deliberately includes a bad control and an offset at 650 nm. Use the same format for independent observations and mark their origin declared-physical. Keep raw acquisitions separately. Each source must identify one independent matched pair with both slits and a single slit, with total detected counts across both exposures. Use milliseconds on one clock and visibility (max − min) / (max + min) over the same preselected window. Report spacing in pixels, measured detector pitch and its standard uncertainty in micrometres.
+
+The reviewer requires three pairs or more per wavelength, unique source identifiers, in-window calibration and a recorded interlock flag. It propagates the standard error of mean pixel spacing and independent pitch uncertainty in quadrature. Pitch uncertainty is shared across observations. Two standard uncertainties and a paired visibility comparison are screening heuristics. No inference about the law follows from passing them. Model uncertainty, geometry errors and correlated drift remain outside this screen.
+
+The software cannot authenticate reported values, independence or interlock operation. There is no connected hardware. Physical deployment requires a named device interface, measured calibration, equipment-side enforcement, authenticated leases and independently acquired records.
