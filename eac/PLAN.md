@@ -42,3 +42,9 @@ Evaluate an external agent against the local baseline under identical measuremen
 ## Milestone 4 · Physical validation
 
 Require measured calibration data, hardware interlocks, uncertainty estimates, controls and independent experimental observations before drawing conclusions about nature. A physical deployment also needs authenticated resource ownership and device-specific recovery procedures.
+
+### Recovery exercise implemented
+
+From young/bench after building, choose a fresh checkpoint path. Run `node resume.mjs run.json 10 7 < objective.json` and then `node resume.mjs run.json`. The first process disconnects the detector at tick seven. The second verifies and replays the recorded prefix before continuing. A file holds one campaign and requires a single writer and the same build. Use a different path for a new run.
+
+The fixed station has a separate Rust mount entry point and immutable geometry. Both adapters share the same optical simulator. Replacement restarts the sweep with a fresh calibration, preserving the interrupted trace and charging the lost exposure against the original budget. A second fault or insufficient remaining budget stops the run. Never replay commands against physical devices.
