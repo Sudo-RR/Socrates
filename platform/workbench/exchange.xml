@@ -1,0 +1,21 @@
+<precice-configuration>
+  <data:scalar name="Watts"/>
+  <mesh name="Contact" dimensions="2">
+    <use-data name="Watts"/>
+  </mesh>
+  <participant name="Heater">
+    <provide-mesh name="Contact"/>
+    <write-data name="Watts" mesh="Contact"/>
+  </participant>
+  <participant name="Body">
+    <receive-mesh name="Contact" from="Heater" api-access="true"/>
+    <read-data name="Watts" mesh="Contact"/>
+  </participant>
+  <m2n:sockets acceptor="Heater" connector="Body" network="lo"/>
+  <coupling-scheme:serial-explicit>
+    <participants first="Heater" second="Body"/>
+    <max-time value="1"/>
+    <time-window-size value="0.1"/>
+    <exchange data="Watts" mesh="Contact" from="Heater" to="Body"/>
+  </coupling-scheme:serial-explicit>
+</precice-configuration>
