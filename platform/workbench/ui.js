@@ -878,6 +878,21 @@ $("acquire").onclick = async () => {
     };
     cursor.oninput();
     wave.append(cursor, reading);
+    button(wave, "Heat grounded load", async () => {
+      const line = document.createElement("p");
+      wave.append(line);
+      line.textContent = "Transferring power…";
+      try {
+        const coupled = await api("electrothermal", data.spec);
+        line.textContent =
+          "Temperature rise " + coupled.rise_K.toPrecision(6) + " K ";
+        button(line, "Export coupled run", () =>
+          save("coupled.json", JSON.stringify(coupled)),
+        );
+      } catch (e) {
+        line.textContent = e.message;
+      }
+    });
     button(wave, "Export acquisition", () =>
       save("scope.json", JSON.stringify(data)),
     );
