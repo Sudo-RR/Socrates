@@ -12,6 +12,22 @@ def design():
         "parameters":{"h":{"power":10},"b":{},"p":{},"v":{"voltage":5},"r":{"tau":.25}}}
 
 class CompositionTests(unittest.TestCase):
+    def test_optical_chain(self):
+        spec = design()
+        graph = spec["graph"]
+        for node,kind,params,src,out,port in [
+            ("j","rms_heater",{"resistance":5},"r","voltage","drive"),
+            ("t","scheduled_body",{},"j","power","power"),
+            ("m","expanding_mirror",{"m_per_K":1e-6},"t","rise","rise"),
+            ("d","fringe_detector",{"wavelength_nm":532},"m","motion","motion")]:
+            graph["nodes"][node]={"component":kind}
+            graph["edges"].append({"from":src,"output":out,"to":node,"input":port})
+            spec["parameters"][node]=params
+        traces=execute(spec)["traces"]
+        rise=.5*(1-.5*(1-math.exp(-4))+.125*(1-math.exp(-8)))
+        self.assertAlmostEqual(traces["t"]["samples"][-1][1],rise,delta=.001)
+        self.assertAlmostEqual(traces["d"]["samples"][-1][1],math.cos(math.tau*rise/.532)**2,delta=.01)
+
     def test_native(self):
         result=execute(design())
         self.assertAlmostEqual(result["traces"]["r"]["samples"][-1][1],5*(1-math.exp(-4)),delta=.015)

@@ -1183,7 +1183,7 @@ const components = {
     "voltage",
     { volts: [0, 5, 0, 5, 0, 5, 0, 5, 0, 5] },
   ],
-  rc_response: ["drive", null, { tau: 0.25 }, ["voltage_source"]],
+  rc_response: ["drive", "voltage", { tau: 0.25 }, ["voltage_source"]],
   heater: [null, "power", { power: 10 }],
   resistive_heater: [
     "voltage",
@@ -1197,8 +1197,21 @@ const components = {
     { resistance: 2.5 },
     ["voltage_schedule"],
   ],
-  scheduled_body: ["power", "rise", {}, ["scheduled_heater"]],
+  scheduled_body: ["power", "rise", {}, ["scheduled_heater", "rms_heater"]],
   thermal_body: ["power", "rise", {}, ["heater", "resistive_heater"]],
+  rms_heater: ["drive", "power", { resistance: 5 }, ["rc_response"]],
+  expanding_mirror: [
+    "rise",
+    "motion",
+    { m_per_K: 2.3e-6 },
+    ["thermal_body", "scheduled_body"],
+  ],
+  fringe_detector: [
+    "motion",
+    "fraction",
+    { wavelength_nm: 532 },
+    ["expanding_mirror"],
+  ],
   temperature_probe: ["rise", null, {}, ["thermal_body", "scheduled_body"]],
 };
 const basket = $("component"),
@@ -1271,6 +1284,8 @@ function drawPlan() {
         field = document.createElement("input");
       label.textContent = {
         voltage: "DC voltage · V",
+        m_per_K: "Expansion · m/K",
+        wavelength_nm: "Wavelength · nm",
         tau: "Time constant · s",
         volts: "10 samples · V",
         power: "Power · W",
