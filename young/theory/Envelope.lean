@@ -50,3 +50,29 @@ theorem detector_exposure_bound {peak t limit : ℝ} (hp : 0 ≤ peak)
 
 end
 end Young
+
+namespace Young
+/-- Virtual rail endpoints, including travel tolerance. -/
+def Mechanical (l d a : ℕ) : Prop :=
+  100 ≤ l ∧ l + 20 ≤ 4000 ∧ 5 ≤ a ∧ a ≤ 90 ∧ a < d ∧ 100 ≤ d ∧ d + 4 ≤ 800
+
+theorem mechanical_admissibility {l d a l' d' : ℕ} (m : Mechanical l d a)
+    (hl : l ≤ l') (hu : l' ≤ l + 20) (hd : d ≤ d') (hv : d' ≤ d + 4) :
+    100 ≤ l' ∧ l' ≤ 4000 ∧ a < d' ∧ d' ≤ 800 := by
+  unfold Mechanical at m
+  omega
+
+/-- Synthetic detector only. k is an attenuation divisor, u is peak input,
+    t is milliseconds. One dose unit gives two charge units. -/
+def EnvelopeOK (u k t : ℕ) : Prop :=
+  1 ≤ u ∧ u ≤ 1000 ∧ (k = 1 ∨ k = 100) ∧ 1 ≤ t ∧ t ≤ 500 ∧
+  4 * u < 2000 * k ∧ 4 * u * t < 50000 * k ∧ 8 * u * t < 30000 * k
+
+theorem charge_bound {u k t : ℕ} (gate : EnvelopeOK u k t) :
+    (8 * (u : ℝ) / k) * t < 30000 := by
+  obtain ⟨_, _, hk, _, _, _, _, h⟩ := gate
+  have pos : 0 < k := by omega
+  rw [div_mul_eq_mul_div]
+  apply (div_lt_iff₀ (by exact_mod_cast pos : (0 : ℝ) < k)).2
+  exact_mod_cast h
+end Young
