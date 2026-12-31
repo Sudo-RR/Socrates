@@ -1,0 +1,57 @@
+<section id="studio" hidden aria-label="Optical design studio">
+<div class="row toolstrip">
+<div class="row"><button id="backEdit">Undo</button><button id="forwardEdit">Redo</button><button id="loadStudy">Open study</button><input id="studyFile" type="file" accept=".json" hidden><button id="saveStudy">Save study</button></div>
+<div class="row"><button id="reviewFile">Review packet ↓</button><button id="sendSweep">Simulate campaign →</button></div>
+</div>
+<div id="studyNotice" role="status"></div>
+<div id="docks">
+<div class="dock" id="settings">
+<section><h2>Measurement objective</h2>
+<p>Measure fringe spacing as wavelength changes at fixed geometry.</p>
+<form id="purpose">
+<label>Wavelengths · nm<input id="sweepWaves" required></label>
+<label>Detection budget<input id="sweepBudget" type="number" min="200" max="100000" required></label>
+<label>Peak count target<input id="sweepPeak" type="number" min="1" max="100000" required></label>
+<button>Apply objective</button>
+</form>
+</section>
+<section><h2>Optical rail</h2><div id="parts"></div>
+<label>Screen distance · mm<select id="railL"></select></label>
+<label>Slit separation · µm<select id="maskD"></select></label>
+<label>Detector pitch · µm<select id="pixelP"></select></label>
+<p>Slit width 40 µm · Screen 30 mm</p>
+<details><summary>External planner proposal</summary>
+<p>Paste four setup fields from the agent protocol. The objective stays fixed.</p>
+<textarea id="agentSetup" rows="6" aria-label="Agent setup JSON"></textarea><button id="applyAgent">Inspect proposal</button></details>
+</section>
+</div>
+<div class="dock" id="models">
+<section id="drawing">
+<div class="row"><h2>Optical path</h2><small>Top view · Schematic</small></div>
+<svg id="railView" viewBox="0 0 620 202" aria-label="Source, double slit and movable detector"></svg>
+<div id="wires"></div>
+<div id="portInfo"></div>
+</section>
+<section><div class="row"><h2>Design space</h2><small id="choices"></small></div>
+<p>Select a cell to inspect the limiting wavelength. Values are the minimum pixels per fringe across the sweep.</p>
+<div class="matrixScroll"><div id="matrix"></div></div>
+<div class="row"><small><span class="swatch"></span>Campaign candidate &nbsp; · &nbsp; Grey fails preview</small><button id="chooseFirst">First compatible</button></div>
+</section>
+<section><div class="row"><h2>Detector prediction</h2><select id="whichWave" aria-label="Comparison wavelength"></select></div>
+<canvas id="pairPlot" width="1120" height="200" aria-label="Normalized detector probabilities for coherent and single slit, same geometry"></canvas>
+<div class="row"><small>−15 mm</small><small><span class="blueText">━ Coherent</span> &nbsp; <span class="sandText">┄ One slit</span></small><small>+15 mm</small></div>
+</section>
+</div>
+<div class="dock" id="assurance">
+<section><div class="row"><h2>Design review</h2><small>Simulation</small></div>
+<div id="verdictDraft"></div>
+<table><thead><tr><th>nm</th><th>F · mm</th><th>px / F</th><th>Periods</th></tr></thead><tbody id="waveRows"></tbody></table>
+<p id="limiting"></p><details><summary>Why these thresholds?</summary><p>Conditional geometry uses ≥4 pixels per fringe and ≥5 periods. The campaign additionally requires ≥8 pixels and 8 to &lt;55 worst-case minimum periods for its estimator. These tests do not guarantee contrast.</p></details>
+</section>
+<section><h2>Proof obligations</h2><p>Young.robust_design · Conditional on F = λL/d. Rust evidence pending.</p>
+<div id="claimList"></div>
+</section>
+<section><h2>Acquisition sequence</h2><p id="allocation"></p><div id="schedule"></div></section>
+</div></div>
+<div class="row toolstrip"><label>Inspector width <input id="dockSize" aria-label="Inspector width" type="range" min="280" max="370" value="302"></label><button id="dockSide">Swap inspectors</button><small>Simulation only · No proof service connected</small></div>
+</section>

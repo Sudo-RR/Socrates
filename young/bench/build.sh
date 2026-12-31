@@ -5,7 +5,21 @@ rustc --edition=2021 --target wasm32-unknown-unknown -O -C strip=symbols --crate
 node_modules/.bin/esbuild app.js --bundle --minify --loader:.wasm=binary --outfile=bundle.js
 python3 - <<'PY'
 from pathlib import Path
-Path("young-lab.html").write_text(Path("index.html").read_text().replace("/*THEME*/",Path("bench.css").read_text()).replace("/*BUNDLE*/",Path("bundle.js").read_text().replace("</script","<\\/script")))
+import json, base64
+css = Path("bench.css").read_text() + "\n" + Path("studio.css").read_text()
+licenses = []
+for family, package, face in [
+    ("Plex", "@fontsource-variable/ibm-plex-sans", "wght"),
+    ("PlexMono", "@fontsource/ibm-plex-mono", "400"),
+]:
+    root = Path("node_modules") / package
+    font = root / "files" / f"{root.name}-latin-{face}-normal.woff2"
+    encoded = base64.b64encode(font.read_bytes()).decode()
+    css = css.replace(f"__{family}__", encoded)
+    licenses.append((root / "LICENSE").read_text())
+lean = {p.name:p.read_text() for p in sorted(Path("../theory").glob("*.lean"))}
+Path("young-lab.html").write_text(Path("index.html").read_text().replace("<!--STUDIO-->",Path("studio.html").read_text()).replace("/*LEAN*/",json.dumps(lean).replace("<",r"\u003c")).replace("/*THEME*/",css).replace("/*BUNDLE*/",Path("bundle.js").read_text().replace("</script","<\\/script")))
 with Path("young-lab.html").open("a") as f:
+    f.write("\n<!-- IBM Plex\n"+"\n".join(licenses)+"\n-->")
     f.write("\n<!-- Three.js\n"+Path("node_modules/three/LICENSE").read_text()+"\n-->")
 PY

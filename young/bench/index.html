@@ -1,11 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Physical Discovery Lab · Young’s double slit</title>
 <style>/*THEME*/</style>
-<header><div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16h10M13 1v8m0 4v6m0 4v8"/><path d="M17 7q4 4 0 8m0 2q4 4 0 8M21 4q7 7 0 14m0-4q7 7 0 14M26 2q10 9 0 18m0-8q10 9 0 18" stroke="#de5022"/></svg>Physical Discovery Lab</div>
-<nav id="work" aria-label="Workspace"><button id="benchTab" aria-pressed="true">Workbench</button><button id="reviewTab" aria-pressed="false">Design review</button><button id="campaignTab" aria-pressed="false">Campaigns</button></nav>
+<header><div class="brand"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg>Physical Discovery Lab</div>
+<nav id="work" aria-label="Workspace"><button id="benchTab" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M9 13h12"/></svg>Workbench</button><button id="studioTab" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M2 3h7v7H2zM15 14h7v7h-7zM9 7h9v7M5 10v8h10"/></svg>Studio</button><button id="reviewTab" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6m-6 5 2 2 4-4"/></svg>Design review</button><button id="campaignTab" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h8M4 19h8M16 10l6 5-6 5z"/></svg>Campaigns</button></nav>
 <small>Simulation only</small></header>
-<main><div class="row" id="heading"><h1>Young’s double slit</h1><div class="row" id="actions"><button id="reset">Reset</button><button id="run">Start run</button></div></div>
+<script type="application/json" id="sources">/*LEAN*/</script><main><div class="row" id="heading"><h1>Young’s double slit</h1><button id="usd"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export USD</button><div class="row" id="actions"><button id="reset"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset</button><button id="run">Start run</button></div></div>
 
+<!--STUDIO-->
 <section id="trials" hidden>
 <div><h2>Will the exposure pass?</h2><p>Choose a proposed experiment to inspect its geometry, instrument limits and simulated detector response.</p>
 <div id="attempts"></div></div>
@@ -57,19 +58,37 @@
 <a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/REVIEW.md" target="_blank" rel="noopener">Review protocol ↗</a>
 </section>
 <section id="stage"><nav><span class="tag">Optical bench</span><div><button id="waves">Wavefronts</button> <button id="top">Top</button> <button id="home">3D</button></div></nav>
-<small class="hud">Drag to orbit · Scroll to zoom · Schematic</small></section>
+<small class="hud">Drag to orbit · Scroll to zoom · Schematic · False colour</small></section>
 
-<section id="read"><div class="row"><h2>Detector <small id="displayMode">Predicted</small></h2><output id="total"></output></div>
+<section id="read"><div class="row"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Detector <small id="displayMode">Predicted</small></h2><output id="total"></output></div>
 <progress id="progress" value="0" max="10000"></progress><canvas id="plot" aria-label="Photon hits above measured counts and theoretical expectation"></canvas>
-<div id="axis"><span>−15</span><span>−10</span><span>−5</span><span>0 mm</span><span>5</span><span>10</span><span>15</span></div><div class="row"><small><span style="color:#69e6c3">▥</span> Counts &nbsp; <span style="color:#ffca78">━</span> Expected</small><button id="save">Export run ↓</button></div></section></div><aside><div class="row"><h2>Apparatus</h2><select id="preset" aria-label="Design preset"><option>Ready</option><option>Too close</option><option>At tolerance</option><option>Too far</option><option disabled>Custom</option></select></div>
+<div id="axis"><span>−15</span><span>−10</span><span>−5</span><span>0 mm</span><span>5</span><span>10</span><span>15</span></div><div class="row"><small><span style="color:#57c6ff">▥</span> Counts &nbsp; <span style="color:#f3c988">━</span> Expected &nbsp; · &nbsp; False colour</small><button id="save">Export JSON</button></div></section><section id="analytics">
+<div><h3>Fringe spacing <small>mm</small></h3><div class="trace"><div><span id="trendHi"></span><span id="trendLo">0</span></div><canvas id="trend"></canvas></div><small>400 – 700 nm · model</small></div>
+<div><h3>Diffraction <small>peak = 1</small></h3><div class="trace"><div><span id="profileHi">1</span><span id="profileLo">0</span></div><canvas id="profile"></canvas></div><small>−15 to +15 mm · one slit</small></div>
+<div><h3>Residuals <small id="err"></small></h3><div class="trace"><div><span id="residHi">+</span><span id="residLo">−</span></div><canvas id="resid"></canvas></div><small id="errcaption">Awaiting acquisition</small></div>
+</section>
+<section id="journal"><h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6 6-6 6m9-1h9"/></svg>Run log <small>Local time</small></h3><div id="events"></div></section>
+</div>
+<div class="rail">
+<section><h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg>Formal verification <small>Lean 4</small></h3>
+<div id="lemmas"></div>
+<small>Conditional theorems · Source view</small>
+<pre id="snippet"></pre><button id="inspectProof">Read proof</button> <button id="obligations">Rust obligations</button>
+<p>Aristotle verification pending</p></section>
+<section><h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7v6H2zM15 14h7v6h-7zM9 7h7v4M15 17H6v-4"/></svg>Data pipeline <small>Simulation</small></h3><div id="pathway"><span>Source</span>→<span>Slits</span>→<span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Detector</span></div><p id="stream"></p>
+<button id="loadRun">Load run JSON</button><input hidden type="file" id="archive" accept=".json"><p role="status" id="loadStatus"></p>
+</section>
+<section><h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM7 10v4m5-7v10m5-7v4"/></svg>Observation preview <small>False colour</small></h3><canvas id="slice"></canvas><small id="origin"></small></section></div>
+<dialog id="reader"><form method="dialog"><button>Close</button></form><h2 id="docTitle"></h2><pre id="content"></pre><canvas hidden id="replay"></canvas></dialog>
+<aside><div class="row"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z"/></svg>Apparatus</h2><select id="preset" aria-label="Design preset"><option>Ready</option><option>Too close</option><option>At tolerance</option><option>Too far</option><option disabled>Custom</option></select></div>
 <label class="row">Illumination<select id="mode"><option>Two · coherent</option><option>One slit</option><option>Two · incoherent</option></select></label>
 <div id="fields"></div><hr>
-<div class="row"><h2>Geometry checks</h2><small>Worst case</small></div>
+<div class="row"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 18 3l3 3L6 21zM8 13l2 2m2-6 2 2"/></svg>Geometry checks</h2><small>Worst case</small></div>
 <div class="stats"><div><b id="sampling"></b><small>Pixels / fringe ≥ 4</small></div><div><b id="coverage"></b><small>Periods ≥ 5</small></div></div>
 <div id="gate">Loading instrument model…</div>
 <div class="row"><span>Coherent spacing</span><output id="spacing"></output></div>
-<hr><div class="row"><span>Photon target</span><select id="target" aria-label="Photon target"><option>1000</option><option selected>10000</option><option>50000</option></select></div>
-<label class="row">Acquisition rate<select id="rate"><option value="250">250 / s</option><option value="2000" selected>2k / s</option><option value="10000">10k / s</option></select></label>
+<hr><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9m5 11V4m6 16v-7m5 7V7"/></svg>Acquisition</h2><div class="row"><span>Target counts</span><select id="target" aria-label="Target counts"><option>1000</option><option selected>10000</option><option>50000</option></select></div>
+<label class="row">Count rate<select id="rate"><option value="250">250 / s</option><option value="2000" selected>2k / s</option><option value="10000">10k / s</option></select></label>
 </aside></div>
 <details><summary>Physics, tolerances &amp; verification status</summary>
 <p>Coherent paraxial far-field model. For detector position y, u = πy/(λL). The probability density is proportional to sinc²(au) cos²(du), where sinc(z) = sin(z)/z. Spacing F = λL/d. Rust integrates across each pixel and samples conditional on detection. Heights are illustrative jitter. One open slit and two incoherent slits share the same normalized envelope because we condition on detection. The gate checks geometry for the coherent experiment in all modes. The gold line gives predicted counts at the target before starting, then at the current exposure, rescaled with the bars.</p>
