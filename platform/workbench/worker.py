@@ -48,6 +48,13 @@ def study(project, mode):
         gmsh.option.setNumber("General.Terminal", 0)
         h, volume = build(project)
         points, cells, faces, groups = mesh(h)
+        coord = points[:, "xyz".index(cfg["support_axis"])]
+        ends = [coord.min(), coord.max()]
+        if cfg["support_side"] == "max":
+            ends.reverse()
+        groups.fill(0)
+        for group, end in enumerate(ends, 1):
+            groups[np.all(abs(coord[faces]-end) < 1e-9, axis=1)] = group
         gmsh.write("part.msh")
     finally:
         gmsh.finalize()
@@ -55,7 +62,7 @@ def study(project, mode):
         name, values = "x_m", points[:, 0]
     else:
         if not {1, 2}.issubset(groups):
-            raise ValueError("Solver requires planar faces at both x extrema")
+            raise ValueError("Solver requires planar faces at both selected extrema")
         name, values = {"elastic": elastic, "thermal": thermal}[mode](points, cells, faces, groups, cfg)
     if not np.isfinite(values).all():
         raise ValueError("Missing or nonfinite nodal solution")
