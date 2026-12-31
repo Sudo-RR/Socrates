@@ -34,10 +34,12 @@ const { chromium } = require("playwright-core"),
     await p.selectOption("#method", "pairs");
     await p.selectOption("#axisB", { label: "filter · ohm" });
     await p.fill("#valuesB", "900,1000");
+    await p.selectOption("#claim", "increasing");
     await p.fill("#gridValues", "4,6");
     await p.fill("#goal", "4.025");
     await click("Evaluate settings");
     await p.getByText(/Closest setting 6 \/ 900/).waitFor();
+    await p.getByText(/Sampled trend · supported · 2 intervals/).waitFor();
     await click("Apply closest");
     const applied = p.waitForRequest((r) => r.url().endsWith("/run"));
     await click("Run simulation");
@@ -85,6 +87,10 @@ const { chromium } = require("playwright-core"),
     await p.locator("#graph canvas").waitFor();
     await click("Mesh");
     await p.locator("#results canvas").waitFor();
+    await click("Duplicate body");
+    await click("Mesh");
+    await p.locator("#results canvas").waitFor();
+    await click("Detach body 2");
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

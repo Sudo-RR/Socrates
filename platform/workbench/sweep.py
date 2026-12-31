@@ -9,7 +9,7 @@ def number(x):
     return x
 
 
-def sweep(spec, simulate):
+def search(spec, simulate):
     if spec["format"] != "lab.sweep/1":
         raise ValueError("Unknown study format")
     project = deepcopy(spec["project"])
@@ -97,9 +97,39 @@ def pairs(spec, simulate, grid, project, steps):
     rows = []
     for y in other:
         params[key] = y
-        study = sweep(dict(spec, method="grid", project=project), simulate)
+        study = search(dict(spec, method="grid", project=project), simulate)
         rows.extend(dict(r, second=y) for r in study["rows"])
     return dict(spec=spec, unit=study["unit"], rows=rows,
                 sequence=[[r["value"], r["second"]] for r in rows],
                 best=min(rows, key=lambda r: r["target_error"]), stop="pair grid complete",
                 origin="synthetic", verification="unverified")
+
+
+def sweep(spec, simulate):
+    claim = spec.get("hypothesis", "none")
+    if claim == "none":
+        return search(spec, simulate)
+    if claim not in ("increasing", "decreasing", "constant"):
+        raise ValueError("Unknown trend hypothesis")
+    margin = number(spec["margin"])
+    if margin < 0:
+        raise ValueError("Use a nonnegative absolute margin")
+    result = search(spec, simulate)
+    checks = []
+    for a, b in zip(result["rows"], result["rows"][1:]):
+        if a.get("second") != b.get("second"):
+            continue
+        changes = [b[k]-a[k] for k in ("coarse", "final")]
+        if claim == "constant":
+            passes = [abs(d) <= margin for d in changes]
+        else:
+            sign = 1 if claim == "increasing" else -1
+            passes = [sign*d > margin for d in changes]
+        verdict = "supported" if all(passes) else "inconclusive" if any(passes) else "contradicted"
+        checks.append(dict(interval=[a["value"], b["value"]], second=a.get("second"),
+                           coarse_delta=changes[0], refined_delta=changes[1], verdict=verdict))
+    statuses = {c["verdict"] for c in checks}
+    verdict = ("contradicted" if "contradicted" in statuses else
+               "supported" if statuses == {"supported"} else "inconclusive")
+    result["hypothesis"] = dict(claim=claim, margin=margin, verdict=verdict, checks=checks)
+    return result

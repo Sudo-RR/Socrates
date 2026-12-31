@@ -49,3 +49,23 @@ with tempfile.TemporaryDirectory() as d:
         assert "intersects" in str(exc)
     else:
         raise AssertionError("Accepted self intersection")
+    bar = dict(part, features=part["features"][:1])
+    pair = dict(bar, mates=[dict(features=bar["features"], axis="y", gap=.01)])
+    result = study(pair, "mesh")
+    assert abs(result["volume_m3"]-8e-5) < 1e-12
+    xyz = np.array(result["surface"]["points"])
+    assert abs(np.ptp(xyz[:,1])-.05) < 1e-6
+    for mode in ["elastic","thermal"]:
+        try:
+            study(pair, mode)
+        except ValueError as exc:
+            assert "Mesh only" in str(exc)
+        else:
+            raise AssertionError("Unsupported assembly solve")
+    pair["mates"][0]["gap"] = 0
+    try:
+        study(pair, "mesh")
+    except ValueError as exc:
+        assert "gaps" in str(exc)
+    else:
+        raise AssertionError("Accepted zero gap")

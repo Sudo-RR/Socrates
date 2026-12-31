@@ -48,6 +48,21 @@ class Study(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sweep(dict(study, second=invalid), lambda p: self.fail("unexpected simulation"))
 
+    def test_hypotheses(self):
+        study = dict(spec, hypothesis="increasing", margin=.01)
+        self.assertEqual(sweep(study, analytic)["hypothesis"]["verdict"], "supported")
+        self.assertEqual(sweep(dict(study, hypothesis="decreasing"), analytic)["hypothesis"]["verdict"], "contradicted")
+        self.assertEqual(sweep(dict(study, hypothesis="constant", margin=1), analytic)["hypothesis"]["verdict"], "supported")
+        def unstable(p):
+            trace = analytic(p)
+            if p["steps"] == 200:
+                trace["samples"]["filter"][0] *= -1
+            return trace
+        self.assertEqual(sweep(study, unstable)["hypothesis"]["verdict"], "inconclusive")
+        pair = dict(study, method="pairs", second=dict(node="filter",parameter="ohm",values=[900,1000]))
+        checks = sweep(pair, analytic)["hypothesis"]["checks"]
+        self.assertEqual([c["second"] for c in checks], [900,900,1000,1000])
+
     def test_invalid(self):
         for values in ([1], [1, 1], [0, False], [1, math.inf], list(range(17))):
             with self.assertRaises(ValueError):

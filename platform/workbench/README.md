@@ -84,3 +84,13 @@ After acquiring the 5 V, 5 Ω grounded load above, enter 0.02 per kelvin and hea
 ### Two-parameter target search
 
 In Sweep select Two parameters. For the default RC project use source V of 4, 5 and filter ohm of 900, 1000. Probe filter with target 3.357 V and tolerance 0.01 V. The best sampled pair is 5 V and 900 Ω. Apply closest edits both parameters. Each slope varies the first setting at fixed second setting. The search evaluates every supplied combination within a shared 16-pair and 500,000-sample budget. It makes no claim of global optimality. Single-axis grids and bisection retain the old format.
+
+### Assemblies and spacing constraints
+
+In Solids use Duplicate body or Attach part with a saved single-body part JSON. The project embeds a snapshot of each added feature list. The first body remains editable. Each following body aligns the two transverse bounding-box centres to the preceding body and sets the positive-axis face gap in metres. The solver recomputes placements on each mesh. Gaps below 10 µm and intersecting bounding boxes are rejected, including some physically disjoint shapes. Supports up to eight bodies. Mesh and export only. Attached parts use the base mesh size. Their material settings do not transfer. Detach the added bodies before using single-body solvers or older editors.
+
+### Testing a sampled hypothesis
+
+Before evaluating a sweep, choose a prediction about the output as the first parameter increases. Adjacent sorted samples must increase or decrease by more than the absolute margin in output units, or stay within that margin for the constant option. Two-parameter studies hold the second setting fixed for each comparison. For bisection, only the sampled points count.
+
+The report compares increments at both time steps. A failing interval at both resolutions contradicts the claim. Otherwise any disagreement is inconclusive. Support requires agreement on every interval. Export evidence for all increments, inputs and resolutions. These deterministic checks cannot establish a law between samples, statistical significance, experimental truth or formal verification. Choose No hypothesis for the previous workflow.
