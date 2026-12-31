@@ -26,6 +26,8 @@ def sweep(spec, simulate):
     target, tolerance = number(spec["target"]), number(spec["tolerance"])
     steps, dt = number(project["steps"]), number(project["dt_s"])
     method = spec.get("method", "grid")
+    if method == "pairs":
+        return pairs(spec, simulate, grid, project, steps)
     if method not in ("grid", "bisect") or (method == "bisect" and len(grid) != 2):
         raise ValueError("Bisection requires two endpoint settings")
     budget = 16 if method == "bisect" else len(grid)
@@ -77,3 +79,27 @@ def sweep(spec, simulate):
             raise ValueError("Nonfinite sensitivity")
     return dict(spec=spec, unit=unit, rows=rows, best=min(rows, key=lambda r: r["target_error"]),
                 sequence=sequence, stop=reason, origin="synthetic", verification="unverified")
+
+
+def pairs(spec, simulate, grid, project, steps):
+    axis = spec["second"]
+    node, key = axis["node"], axis["parameter"]
+    if (node, key) == (spec["node"], spec["parameter"]):
+        raise ValueError("Select two different parameters")
+    params = project["nodes"][node]["parameters"]
+    values = axis["values"]
+    if key not in params or not isinstance(values, list) or not 2 <= len(values) <= 8:
+        raise ValueError("Choose 2–8 secondary settings")
+    other = sorted(set(map(number, values)))
+    count = len(grid)*len(other)
+    if len(other) != len(values) or count > 16 or count*len(project["nodes"])*(3*steps+2) > 500000:
+        raise ValueError("Use distinct settings and at most 16 pairs within the sample budget")
+    rows = []
+    for y in other:
+        params[key] = y
+        study = sweep(dict(spec, method="grid", project=project), simulate)
+        rows.extend(dict(r, second=y) for r in study["rows"])
+    return dict(spec=spec, unit=study["unit"], rows=rows,
+                sequence=[[r["value"], r["second"]] for r in rows],
+                best=min(rows, key=lambda r: r["target_error"]), stop="pair grid complete",
+                origin="synthetic", verification="unverified")

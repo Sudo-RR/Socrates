@@ -695,6 +695,7 @@ $("snapshot").onclick = () => {
 function configureSweep() {
   $("method").value = "grid";
   $("method").onchange = () => {
+    $("pairFields").hidden = $("method").value !== "pairs";
     const grid = $("gridValues");
     const values = grid.value.split(",");
     if ($("method").value === "bisect" && values.length > 2)
@@ -719,9 +720,19 @@ function configureSweep() {
       ? [0.8 * x, x, 1.2 * x].join(", ")
       : "0, 0.1, 0.2";
   };
+  const axisB = $("axisB");
+  axisB.replaceChildren(...Array.from(axis.options, (o) => o.cloneNode(true)));
+  axisB.onchange = () => {
+    const [id, k] = JSON.parse(axisB.value),
+      x = project.nodes[id].parameters[k];
+    $("valuesB").value = x ? [0.8 * x, x, 1.2 * x].join(", ") : "0, 0.1, 0.2";
+  };
   const updateAxis = axis.onchange;
   axis.onchange = () => {
     updateAxis();
+    if (axisB.value === axis.value && axisB.length > 1)
+      axisB.selectedIndex = (axis.selectedIndex + 1) % axisB.length;
+    axisB.onchange();
     $("method").onchange();
   };
   axis.onchange();
@@ -742,7 +753,19 @@ $("evaluate").onclick = async () => {
     const values = $("gridValues")
       .value.split(",")
       .map((v) => (v.trim() ? Number(v) : NaN));
+    let second;
+    if ($("method").value === "pairs") {
+      const [node, parameter] = JSON.parse($("axisB").value);
+      second = {
+        node,
+        parameter,
+        values: $("valuesB")
+          .value.split(",")
+          .map((v) => (v.trim() ? Number(v) : NaN)),
+      };
+    }
     const data = await api("sweep", {
+      second,
       format: "lab.sweep/1",
       project,
       node,
@@ -757,6 +780,7 @@ $("evaluate").onclick = async () => {
     out.textContent =
       "Closest setting " +
       data.best.value +
+      (second ? " / " + data.best.second : "") +
       " · " +
       (data.best.accepted ? "within tolerance" : "target missed") +
       " · " +
@@ -766,10 +790,11 @@ $("evaluate").onclick = async () => {
     const table = document.createElement("table");
     table.innerHTML =
       "<thead><tr><th>Setting</th><th>Final</th><th>Step Δ</th><th>Slope</th><th>In band</th></tr></thead>";
+    if (second) table.querySelector("th").textContent = "Setting A / B";
     for (const r of data.rows) {
       const row = table.insertRow();
       for (const x of [
-        r.value,
+        second ? r.value + " / " + r.second : r.value,
         r.final,
         r.step_delta,
         r.secant,
@@ -787,6 +812,9 @@ $("evaluate").onclick = async () => {
     );
     button(out, "Apply closest", () => {
       project.nodes[node].parameters[parameter] = data.best.value;
+      if (second)
+        project.nodes[second.node].parameters[second.parameter] =
+          data.best.second;
       edit();
       $("design").close();
     });

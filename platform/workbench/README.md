@@ -80,3 +80,7 @@ Start a new solid and choose + extrusion. Drag XY corners with millimetre snappi
 ### Temperature feedback
 
 After acquiring the 5 V, 5 Ω grounded load above, enter 0.02 per kelvin and heat the load. Expect about 0.497525 K. Each iteration reruns ngspice and preCICE with one effective resistance for the entire second. The update multiplies cold resistance by one plus the coefficient times the trapezoidal mean temperature rise. A residual relative to cold resistance above 1e-7 after eight solves fails the run. This is a mean-temperature approximation, unsuitable for resolving fast resistance changes. Leave the field blank for the original one-way transfer.
+
+### Two-parameter target search
+
+In Sweep select Two parameters. For the default RC project use source V of 4, 5 and filter ohm of 900, 1000. Probe filter with target 3.357 V and tolerance 0.01 V. The best sampled pair is 5 V and 900 Ω. Apply closest edits both parameters. Each slope varies the first setting at fixed second setting. The search evaluates every supplied combination within a shared 16-pair and 500,000-sample budget. It makes no claim of global optimality. Single-axis grids and bisection retain the old format.

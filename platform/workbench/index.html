@@ -85,8 +85,14 @@
       >Search<select id="method">
         <option value="grid">Fixed grid</option>
         <option value="bisect">Bisection · two endpoints</option>
+        <option value="pairs">Two parameters · up to 16 pairs</option>
       </select></label
-    ><button id="evaluate">Evaluate settings</button>
+    >
+    <div id="pairFields" hidden>
+      <label>Also vary<select id="axisB"></select></label
+      ><label>Second settings<input id="valuesB" /></label>
+    </div>
+    <button id="evaluate">Evaluate settings</button>
     <section id="ranking" role="status"></section>
   </dialog>
   <dialog id="circuit">
