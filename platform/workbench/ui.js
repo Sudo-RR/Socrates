@@ -683,6 +683,13 @@ $("snapshot").onclick = () => {
   }
 };
 function configureSweep() {
+  $("method").value = "grid";
+  $("method").onchange = () => {
+    const grid = $("gridValues");
+    const values = grid.value.split(",");
+    if ($("method").value === "bisect" && values.length > 2)
+      grid.value = [values[0], values.at(-1)].join(",");
+  };
   const axis = $("axis"),
     probe = $("probe"),
     out = $("ranking");
@@ -701,6 +708,11 @@ function configureSweep() {
     $("gridValues").value = x
       ? [0.8 * x, x, 1.2 * x].join(", ")
       : "0, 0.1, 0.2";
+  };
+  const updateAxis = axis.onchange;
+  axis.onchange = () => {
+    updateAxis();
+    $("method").onchange();
   };
   axis.onchange();
   $("design").showModal();
@@ -728,6 +740,7 @@ $("evaluate").onclick = async () => {
       values,
       probe: $("probe").value,
       target: $("goal").valueAsNumber,
+      method: $("method").value,
       tolerance: $("band").valueAsNumber,
     });
     if (rev !== generationSweep) return;
@@ -737,7 +750,9 @@ $("evaluate").onclick = async () => {
       " · " +
       (data.best.accepted ? "within tolerance" : "target missed") +
       " · " +
-      data.unit;
+      data.unit +
+      " · " +
+      data.stop;
     const table = document.createElement("table");
     table.innerHTML =
       "<thead><tr><th>Setting</th><th>Final</th><th>Step Δ</th><th>Slope</th><th>In band</th></tr></thead>";

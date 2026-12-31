@@ -25,11 +25,15 @@ def sweep(spec, simulate):
         raise ValueError("Duplicate settings")
     target, tolerance = number(spec["target"]), number(spec["tolerance"])
     steps, dt = number(project["steps"]), number(project["dt_s"])
+    method = spec.get("method", "grid")
+    if method not in ("grid", "bisect") or (method == "bisect" and len(grid) != 2):
+        raise ValueError("Bisection requires two endpoint settings")
+    budget = 16 if method == "bisect" else len(grid)
     if tolerance < 0 or type(steps) is not int or not 1 <= steps <= 50000 or (
-            len(grid) * len(project["nodes"]) * (3 * steps + 2) > 500000):
+            budget * len(project["nodes"]) * (3 * steps + 2) > 500000):
         raise ValueError("Invalid acceptance band or study exceeds sample budget")
     rows = []
-    for x in grid:
+    def evaluate(x):
         params[key] = x
         def measure(factor):
             trace = simulate(dict(project, steps=steps*factor, dt_s=dt/factor))
@@ -37,10 +41,39 @@ def sweep(spec, simulate):
         coarse, unit = measure(1)
         fine, _ = measure(2)
         error = abs(fine-target)
-        slope = (fine-rows[-1]["final"])/(x-rows[-1]["value"]) if rows else None
-        if slope is not None and not isfinite(slope):
-            raise ValueError("Nonfinite sensitivity")
         rows.append(dict(value=x, final=fine, coarse=coarse, step_delta=abs(fine-coarse),
-                         target_error=error, accepted=error <= tolerance, secant=slope))
+                         target_error=error, accepted=error <= tolerance, secant=None))
+        return unit
+
+    for x in grid:
+        unit = evaluate(x)
+    reason = "grid complete"
+    if method == "bisect":
+        left, right = rows
+        while True:
+            if any(r["accepted"] for r in rows):
+                reason = "target reached"
+                break
+            if (left["final"] < target) == (right["final"] < target):
+                reason = "target not bracketed"
+                break
+            if len(rows) == budget:
+                reason = "evaluation limit"
+                break
+            mid = (left["value"] + right["value"]) / 2
+            if not left["value"] < mid < right["value"]:
+                reason = "precision limit"
+                break
+            evaluate(mid)
+            if (left["final"] < target) == (rows[-1]["final"] < target):
+                left = rows[-1]
+            else:
+                right = rows[-1]
+    sequence = [r["value"] for r in rows]
+    rows.sort(key=lambda r: r["value"])
+    for a, b in zip(rows, rows[1:]):
+        b["secant"] = (b["final"]-a["final"])/(b["value"]-a["value"])
+        if not isfinite(b["secant"]):
+            raise ValueError("Nonfinite sensitivity")
     return dict(spec=spec, unit=unit, rows=rows, best=min(rows, key=lambda r: r["target_error"]),
-                origin="synthetic", verification="unverified")
+                sequence=sequence, stop=reason, origin="synthetic", verification="unverified")

@@ -27,6 +27,10 @@ const { chromium } = require("playwright-core"),
     await p.fill("#goal", "3.16");
     await click("Evaluate settings");
     await p.getByText(/Closest setting 5 · within tolerance/).waitFor();
+    await p.selectOption("#method", "bisect");
+    await p.fill("#gridValues", "4,6");
+    await click("Evaluate settings");
+    await p.getByText(/target reached/).waitFor();
     await click("Apply closest");
     await click("Projects");
     await p.fill("#projectName", "RC baseline");
