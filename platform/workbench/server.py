@@ -66,6 +66,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.respond((Path(tmp) / "result.json").read_bytes())
                 if self.path == "/experiment":
                     return self.respond(execute([sys.executable, ROOT / "composition.py"], data, tmp))
+                if self.path == "/electrothermal":
+                    return self.respond(execute([sys.executable, ROOT / "electrothermal.py"], data, tmp))
                 if self.path == "/circuit":
                     return self.respond(execute([sys.executable, ROOT / "circuit.py"], data, tmp))
                 if self.path == "/sweep":

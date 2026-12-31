@@ -64,3 +64,7 @@ All runs here produce synthetic, unverified data. Build both Rust binaries with 
 6. Drag signal blocks, move the inspector and store a named copy in Projects. These copies use browser storage on this origin. Save project exports just the signal or solid model. Circuit acquisitions, experiment plans and sweep evidence have separate exports.
 
 The experiment editor supports the current composition registry. Solids, signal feedback and custom circuit networks retain separate formats and cannot yet be wired as arbitrary native solver participants. Layout controls swap or hide side panels. Solid editing uses feature parameters and a rotatable, zoomable result surface. No instrument drivers, proof submission or physical validation are involved.
+
+### Circuit to thermal body
+
+In Circuit lab add a 5 Ω resistor between net 1 and ground, set the existing voltage source to 5 V, probe net 1 for one second, acquire and choose Heat grounded load. With preCICE installed expect 0.5 K. Only the selected grounded resistor contributes. The transfer integrates squared piecewise linear voltage over ten intervals, holding the first sample back to zero. A 5 Ω equivalent heater reproduces the interval energies. The circuit receives no thermal feedback. Export includes the original deck and equivalent plan. Existing acquisitions remain usable independently if this adapter is removed.
