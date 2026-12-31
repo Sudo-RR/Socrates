@@ -28,6 +28,8 @@ def powers(samples, resistance):
 
 
 def transfer(spec):
+    if spec.get("analysis","transient")!="transient":
+        raise ValueError("Power transfer requires transient data")
     probe = spec["probe"]
     loads = [p for p in spec["parts"] if p["kind"] == "R" and {p["a"],p["b"]} == {0,probe}]
     if len(loads) != 1 or spec["seconds"] != 1:
