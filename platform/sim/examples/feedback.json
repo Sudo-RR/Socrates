@@ -1,0 +1,7 @@
+{"format":"lab.sim/1","dt_s":0.1,"steps":300,
+ "nodes":{
+   "controller":{"model":"thermostat","parameters":{"on_V":10,"target_K":4},"inputs":{"rise":"body"}},
+   "heater":{"model":"resistor","parameters":{"ohm":10},"inputs":{"drive":"controller"}},
+   "body":{"model":"thermal","parameters":{"J_per_K":10,"W_per_K":1,"initial":0},"inputs":{"heat":"heater"}},
+   "motion":{"model":"expansion","parameters":{"length_m":0.1,"per_K":0.000023},"inputs":{"rise":"body"}}
+ }}
