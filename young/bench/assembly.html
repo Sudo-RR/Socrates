@@ -1,0 +1,31 @@
+<section id="assembly" hidden>
+<div class="row aBar"><div class="row">
+<select id="presetA" aria-label="Assembly template"><option>Young optical path</option><option>RC filter</option></select>
+<button id="newA">Load template</button><button id="undoA">Undo</button><button id="redoA">Redo</button></div>
+<div class="row"><button id="importA">Open</button><input id="fileA" type="file" accept=".json" hidden><button id="saveA">Save assembly</button><button id="glbA">Export GLB</button><button id="transferA">Send rail to Studio →</button></div></div>
+<div id="msgA" role="status"></div>
+<div id="aGrid">
+<div class="dock"><section><h2>Assembly tree <small id="countA"></small></h2><div id="treeA"></div></section>
+<section><h2>Part library</h2><div id="catalogA"></div></section></div>
+<div class="dock">
+<section class="cadPanel"><div class="row"><h2>3D layout</h2><div class="row"><button id="isoA">Fit 3D</button><button id="topA">Top</button><label>Snap <select id="snapA"><option value="1">1 mm</option><option value="10" selected>10 mm</option><option value="50">50 mm</option></select></label></div></div>
+<div id="viewportA"></div><small>Drag an axis to move · Orbit to inspect · Grid 100 mm · Illustrative geometry</small></section>
+<section><div class="row"><h2>Signal graph</h2><small id="wireState"></small></div>
+<div id="graphScroll"><div id="graphA"></div></div><small>Select an output, then an input. Click a connected input to detach. Drag block labels to arrange.</small>
+<div id="linksA"></div></section>
+<section><div class="row"><h2>Mounting plate · Mesh preparation</h2><button id="geoA">Export Gmsh .geo</button></div>
+<p>Independent four-hole plate · Local XY plane · No loads or material assigned</p>
+<div id="plateRow"><svg id="plateView" aria-label="Plate outline and four bores"></svg><div id="plateA"></div></div><p id="plateNote" role="status"></p></section>
+</div>
+<div class="dock">
+<section><div class="row"><h2>Properties</h2><small id="keyA"></small></div>
+<form id="editA"><label>Part name<input id="labelA" maxlength="40" required></label>
+<div class="row" id="xyzA"></div>
+<button>Apply</button> <button type="button" id="copyA">Duplicate</button> <button type="button" id="deleteA">Remove</button></form>
+<p id="sizeA"></p>
+</section>
+<section><h2>Inspection</h2><label>Measure to<select id="rulerA"></select></label><output id="lengthA"></output><p id="collisionA"></p><small>Centre distance and axis-aligned display envelopes only.</small></section>
+<section><h2>Adapter status</h2><p id="statusA"></p>
+<form id="rcA" hidden><label>Resistance · Ω<input id="ohmA" value="1000" type="number" min="1" max="1000000000" required></label><label>Capacitance · pF<input id="capA" value="2200" type="number" min="1" max="1000000000" required></label><button>Export SPICE</button></form>
+<small>Authoring only · No execution or proof authority</small></section>
+</div></div></section>

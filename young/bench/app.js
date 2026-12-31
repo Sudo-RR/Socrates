@@ -1,3 +1,5 @@
+import { designer } from "./designer.mjs";
+let loadedAssembly = false;
 import { studio } from "./studio.mjs";
 import { station } from "./station.mjs";
 import { recoverable } from "./recovery.mjs";
@@ -596,6 +598,7 @@ function lock(busy) {
   $("benchTab").disabled = busy;
   $("reviewTab").disabled = busy;
   $("studioTab").disabled = busy;
+  $("assemblyTab").disabled = busy;
   for (const id of ["rate", "target"]) $(id).closest("label,div").hidden = true;
   for (const el of document.querySelectorAll(
     "aside input,aside select,#reset,#run,#save",
@@ -899,23 +902,38 @@ function workspace(id) {
     b.setAttribute("aria-pressed", String(b.id === id));
   $("trials").hidden = !review;
   $("campaign").hidden = !campaignView;
-  const editing = id === "studioTab";
+  const assembling = id === "assemblyTab",
+    editing = id === "studioTab";
+  $("assembly").hidden = !assembling;
+  document.querySelector("h1").textContent = assembling
+    ? "Apparatus design"
+    : "Young’s double slit";
+  if (assembling && !loadedAssembly) {
+    designer((l) => {
+      bindRail(l);
+      workspace("studioTab");
+    });
+    loadedAssembly = true;
+  }
   $("studio").hidden = !editing;
-  document.querySelector(".grid").hidden = review || editing;
-  $("actions").hidden = review || editing || campaignView;
+  document.querySelector(".grid").hidden = assembling || review || editing;
+  $("actions").hidden = assembling || review || editing || campaignView;
   if (id === "benchTab" && !$("manual").hidden) $("manual").click();
   frameDirty = true;
 }
 for (const b of $("work").children) b.onclick = () => workspace(b.id);
 $("manual").addEventListener("click", () => workspace("benchTab"));
 
-studio(new WebAssembly.Module(bytes), ({ objective, setup }, finish) => {
-  $("strategy").value = "single";
-  $("strategy").onchange();
-  $("objective").value = JSON.stringify(objective, null, 2);
-  $("proposal").value = JSON.stringify(setup, null, 2);
-  workspace("campaignTab");
-  onStudyEnd = finish;
-  $("launch").click();
-  if (!$("studioTab").disabled) onStudyEnd = null;
-});
+const bindRail = studio(
+  new WebAssembly.Module(bytes),
+  ({ objective, setup }, finish) => {
+    $("strategy").value = "single";
+    $("strategy").onchange();
+    $("objective").value = JSON.stringify(objective, null, 2);
+    $("proposal").value = JSON.stringify(setup, null, 2);
+    workspace("campaignTab");
+    onStudyEnd = finish;
+    $("launch").click();
+    if (!$("studioTab").disabled) onStudyEnd = null;
+  },
+);

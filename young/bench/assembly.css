@@ -1,0 +1,238 @@
+#aGrid {
+  display: grid;
+  grid-template-columns: clamp(190px, 16vw, 290px) minmax(0, 1fr) clamp(
+      257px,
+      21vw,
+      340px
+    );
+  gap: 12px;
+}
+#aGrid .dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.aBar {
+  margin-bottom: 12px;
+}
+#assembly button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+#transferA {
+  background: #1557ad;
+}
+#msgA:not(:empty) {
+  padding: 8px 0 16px;
+  color: #ffcd87;
+}
+#viewportA {
+  height: clamp(320px, 30vw, 580px);
+  background: radial-gradient(ellipse at center, #153354, #071120 80%);
+  margin: 12px 0;
+  overflow: hidden;
+}
+#treeA,
+#catalogA {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  max-height: 390px;
+  overflow: auto;
+}
+#treeA button,
+#catalogA button {
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+}
+#treeA button:before {
+  content: "◇";
+  color: #66c8ff;
+  margin-right: 9px;
+}
+#treeA button[aria-pressed="true"],
+#catalogA button:hover,
+#treeA button:hover {
+  background: #15314e;
+  border-color: #285479;
+}
+#catalogA button {
+  border-bottom-color: var(--line);
+  border-radius: 0;
+  color: #c7dcef;
+}
+#catalogA button:after {
+  content: "+";
+  float: right;
+  color: var(--blue);
+}
+#xyzA {
+  flex-wrap: nowrap;
+}
+#xyzA label {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+#xyzA input {
+  padding: 6px 3px;
+  font-size: 12px;
+}
+#rulerA {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+#lengthA {
+  font-size: 18px;
+}
+#graphScroll {
+  overflow: auto;
+  margin: 12px 0;
+  background:
+    radial-gradient(#28405c 1px, transparent 1px) 0 0 / 16px 16px,
+    #06101d;
+  max-height: 390px;
+}
+#graphA {
+  position: relative;
+  min-height: 168px;
+}
+#graphA > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.aBlock {
+  position: absolute;
+  width: 144px;
+  height: 80px;
+  border-radius: 6px;
+  border: 1px solid #365a7a;
+  background: #0c2137;
+}
+.aBlock.active {
+  border-color: #65c4ff;
+}
+#assembly .aBlock button {
+  border: 0;
+  background: none;
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#assembly .aBlock .aTitle {
+  cursor: grab;
+  touch-action: none;
+  background: #163554;
+  border-radius: 6px 6px 0 0;
+  height: 35px;
+}
+#assembly .aBlock .port {
+  position: absolute;
+  top: 39px;
+  width: 64px;
+  font: 11px var(--mono);
+  color: #86d9ff;
+  padding: 4px;
+}
+#assembly .aBlock .port:hover,
+#assembly .port[aria-pressed="true"] {
+  background: #22568b;
+}
+#assembly .inPort {
+  left: 0;
+}
+#assembly .outPort {
+  right: 0;
+}
+#linksA {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+#linksA button {
+  overflow-wrap: anywhere;
+  color: var(--soft);
+}
+#assembly .dock label:has(#snapA) {
+  margin: 0;
+}
+@media (max-width: 1120px) {
+  #aGrid {
+    grid-template-columns: 195px minmax(0, 1fr);
+  }
+  #aGrid .dock:last-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #work button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 820px) {
+  #aGrid {
+    display: flex;
+    flex-direction: column;
+  }
+  #aGrid .dock:last-child {
+    display: flex;
+  }
+  #aGrid .dock:first-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    order: 2;
+  }
+  #aGrid .dock:first-child section {
+    min-width: 0;
+  }
+  #work {
+    justify-content: start;
+    gap: 3px;
+  }
+  #assembly .row {
+    justify-content: start;
+  }
+}
+#plateRow {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 14px;
+  align-items: center;
+}
+#plateView {
+  display: block;
+  width: 100%;
+  height: 170px;
+  background: #06101d;
+  border-radius: 4px;
+}
+#plateA {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+#plateA label {
+  margin: 0;
+  font-size: 12px;
+}
+#plateA input {
+  margin-bottom: 0;
+}
+@media (max-width: 1050px) {
+  #plateRow {
+    grid-template-columns: 1fr;
+  }
+  #plateA {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#assembly :is(#treeA, #collisionA, #statusA) {
+  overflow-wrap: anywhere;
+}

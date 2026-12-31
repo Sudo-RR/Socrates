@@ -452,4 +452,22 @@ export function studio(module, simulate) {
       );
     });
   render();
+
+  return (l) => {
+    if (dirty)
+      throw Error(
+        "Apply the pending Studio objective before importing the rail",
+      );
+    const next = editStudy(state.value, (d) => {
+      d.setup.distance_mm = l;
+      d.project.links = structuredClone(youngProject.links);
+    });
+    state.commit(next);
+    render();
+    message(
+      "Imported optical path and " +
+        l +
+        " mm distance. Other Studio settings retained.",
+    );
+  };
 }
