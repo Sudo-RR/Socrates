@@ -744,3 +744,189 @@ $("evaluate").onclick = async () => {
     if (rev === generationSweep) out.textContent = e.message;
   }
 };
+
+const parts = [
+  { kind: "V", a: 1, b: 0, value: 1 },
+  { kind: "R", a: 1, b: 2, value: 1000 },
+  { kind: "C", a: 2, b: 0, value: 0.001 },
+];
+const wave = $("wave");
+let acquisition = 0;
+function clearScope() {
+  acquisition++;
+  wave.replaceChildren();
+}
+$("circuit").oninput = () => {
+  clearScope();
+  schematic();
+};
+$("circuits").onclick = () => {
+  $("circuit").showModal();
+  drawCircuit();
+};
+function drawCircuit() {
+  schematic();
+  clearScope();
+  const elements = $("elements");
+  elements.replaceChildren();
+  parts.forEach((part, i) => {
+    const row = document.createElement("div");
+    elements.append(row);
+    const name = part.kind + (i + 1);
+    row.textContent =
+      name + "  " + { V: "─⊕─", R: "─▭─", C: "─┤├─" }[part.kind];
+    for (const key of ["a", "b", "value"]) {
+      const l = document.createElement("label"),
+        input = document.createElement("input");
+      l.textContent =
+        key === "value"
+          ? { V: "V", C: "F", R: "Ω" }[part.kind]
+          : key.toUpperCase();
+      input.type = "number";
+      input.step = key === "value" ? "any" : "1";
+      input.setAttribute("aria-label", name + " " + key);
+      input.value = part[key];
+      input.oninput = () => (part[key] = input.valueAsNumber);
+      l.append(input);
+      row.append(l);
+    }
+    button(row, "Remove", () => {
+      parts.splice(i, 1);
+      drawCircuit();
+    });
+  });
+}
+for (const [kind, value] of Object.entries({ V: 1, R: 1000, C: 0.001 }))
+  button($("addPart"), "+ " + kind, () => {
+    if (parts.length < 32) {
+      parts.push({ kind, value, a: 1, b: 0 });
+      drawCircuit();
+    }
+  });
+$("acquire").onclick = async () => {
+  const token = ++acquisition;
+  wave.textContent = "Running ngspice…";
+  try {
+    const data = await api("circuit", {
+      format: "lab.circuit/1",
+      parts,
+      probe: $("channel").valueAsNumber,
+      seconds: $("duration").valueAsNumber,
+    });
+    if (token !== acquisition) return;
+    const values = data.samples.map((p) => p[1]),
+      lo = Math.min(...values),
+      hi = Math.max(...values);
+    const points = data.samples
+      .map(([t, v]) =>
+        [
+          (600 * t) / data.spec.seconds,
+          158 - (146 * (v - lo)) / (hi - lo || 1),
+        ].join(","),
+      )
+      .join(" ");
+    wave.textContent =
+      "Final " +
+      values.at(-1).toFixed(5) +
+      " V · range " +
+      lo.toPrecision(4) +
+      " to " +
+      hi.toPrecision(4) +
+      " V";
+    wave.insertAdjacentHTML(
+      "beforeend",
+      '<svg viewBox="0 0 600 170"><polyline stroke="#61cfff" fill="none" stroke-width="2" points="' +
+        points +
+        '"/></svg>',
+    );
+    const cursor = document.createElement("input"),
+      reading = document.createElement("output");
+    cursor.type = "range";
+    cursor.min = 0;
+    cursor.max = values.length - 1;
+    cursor.value = 0;
+    cursor.setAttribute("aria-label", "Scope sample");
+    cursor.oninput = () => {
+      const [t, v] = data.samples[cursor.value];
+      reading.textContent =
+        t.toPrecision(5) + " s · " + v.toPrecision(6) + " V";
+    };
+    cursor.oninput();
+    wave.append(cursor, reading);
+    button(wave, "Export acquisition", () =>
+      save("scope.json", JSON.stringify(data)),
+    );
+  } catch (e) {
+    if (token === acquisition) wave.textContent = e.message;
+  }
+};
+
+// Nets are horizontal buses. Each branch occupies its own column.
+function schematic() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const nets = [...new Set(parts.flatMap((p) => [p.a, p.b]))].sort(
+    (a, b) => b - a,
+  );
+  const w = Math.max(340, 100 * parts.length + 60),
+    h = Math.max(70, 100 * nets.length);
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  function shape(tag, attrs, label = "") {
+    const el = document.createElementNS(svg.namespaceURI, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    el.textContent = label;
+    svg.append(el);
+  }
+  const y = (n) => 40 + 100 * nets.indexOf(n);
+  for (const n of nets) {
+    shape(
+      "text",
+      { x: 5, y: y(n) + 5, fill: "#94c9ed" },
+      n === 0 ? "GND" : String(n),
+    );
+    shape("path", { d: "M45 " + y(n) + " H" + (w - 10), stroke: "#467da3" });
+  }
+  parts.forEach(({ kind, a, b }, i) => {
+    const x = 85 + i * 100,
+      m = y(a) + Math.sign(y(b) - y(a)) * 50;
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a === b) return;
+    shape("path", {
+      d:
+        "M" +
+        x +
+        " " +
+        Math.min(y(a), y(b)) +
+        " V" +
+        (m - 16) +
+        " M" +
+        x +
+        " " +
+        (m + 16) +
+        " V" +
+        Math.max(y(a), y(b)),
+      stroke: "#82dcff",
+      fill: "none",
+    });
+    for (const n of [a, b])
+      shape("circle", { cx: x, cy: y(n), r: 4, fill: "#82dcff" });
+    shape("path", {
+      transform: "translate(" + x + " " + m + ")",
+      d: {
+        C: "M0 -16V-4 M-12 -4H12 M-12 4H12 M0 4V16",
+        R: "M0 -16l-7 4 14 6 -14 6 14 6 -14 6 7 4",
+        V: "M0 -16a16 16 0 1 0 0 32a16 16 0 1 0 0 -32",
+      }[kind],
+      fill: "none",
+      stroke: "#b9e7ff",
+      "stroke-width": 2,
+    });
+    if (kind === "V")
+      shape(
+        "text",
+        { x: x - 5, y: m + (y(a) < y(b) ? -2 : 12), fill: "white" },
+        "+",
+      );
+    shape("text", { x: x + 21, y: m + 5, fill: "white" }, kind + (i + 1));
+  });
+  $("schematic").replaceChildren(svg);
+}

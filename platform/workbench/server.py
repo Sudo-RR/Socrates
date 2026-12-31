@@ -64,6 +64,8 @@ class Handler(BaseHTTPRequestHandler):
                                    if spec.get("engine") == "meep" else sys.executable)
                     execute([interpreter, ROOT / "engines.py"], data, tmp)
                     return self.respond((Path(tmp) / "result.json").read_bytes())
+                if self.path == "/circuit":
+                    return self.respond(execute([sys.executable, ROOT / "circuit.py"], data, tmp))
                 if self.path == "/sweep":
                     def simulate(p):
                         return json.loads(execute([BIN], json.dumps(p).encode(), tmp))
