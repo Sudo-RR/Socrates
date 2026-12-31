@@ -1,0 +1,75 @@
+"""All coordinates in metres. The two end groups are planar x extrema."""
+import math
+import gmsh
+import numpy as np
+
+
+def number(v):
+    if type(v) not in (float, int) or not math.isfinite(v) or abs(v) > 10:
+        raise ValueError("Expected a finite dimension within 10 m")
+    return v
+
+
+def build(p):
+    if set(p) != {"format", "size", "features"} or p["format"] != "lab.part/1":
+        raise ValueError("Unknown part format")
+    h = number(p["size"])
+    if not isinstance(p["features"], list) or not 1 <= len(p["features"]) <= 32 or h < 1e-5:
+        raise ValueError("Use 1–32 features and mesh size >= 10 µm")
+    occ = gmsh.model.occ
+    ops = {"add": occ.fuse, "cut": occ.cut, "common": occ.intersect}
+    solids = []
+    for f in p["features"]:
+        dims = {"box": "dx dy dz", "sphere": "radius", "cylinder": "radius height"}[f["shape"]].split()
+        if set(f) != {"shape", "op", "x", "y", "z", *dims}:
+            raise ValueError("Unexpected feature fields")
+        xyz = [number(f[k]) for k in "xyz"]
+        d = [number(f[k]) for k in dims]
+        if min(d) <= 1e-6:
+            raise ValueError("Positive feature dimensions above 1 µm required")
+        if f["shape"] == "box":
+            tag = occ.addBox(*xyz, *d)
+        elif f["shape"] == "sphere":
+            tag = occ.addSphere(*xyz, d[0])
+        else:
+            tag = occ.addCylinder(*xyz, 0, 0, d[1], d[0])
+        if not solids and f["op"] != "add":
+            raise ValueError("First feature must add material")
+        tool = [(3, tag)]
+        solids = ops[f["op"]](solids, tool)[0] if solids else tool
+        if len(solids) != 1 or solids[0][0] != 3:
+            raise ValueError("Each operation must produce one connected solid")
+    occ.synchronize()
+    volume = occ.getMass(*solids[0])
+    bounds = np.array(gmsh.model.getBoundingBox(*solids[0])).reshape(2, 3)
+    if np.prod(np.maximum(1, (bounds[1]-bounds[0])/h)) > 30000:
+        raise ValueError("Mesh budget exceeded. Increase element size.")
+    gmsh.write("part.step")
+    return h, volume
+
+
+def mesh(h):
+    opt = gmsh.option.setNumber
+    opt("Mesh.MeshSizeMin", h)
+    opt("Mesh.MeshSizeMax", h)
+    opt("Mesh.ElementOrder", 1)
+    m = gmsh.model.mesh
+    m.generate(3)
+    tags, points, _ = m.getNodes()
+    if len(tags) > 80000:
+        raise ValueError("Too many nodes")
+    points = points.reshape(-1, 3)
+    idx = {int(k): i for i, k in enumerate(tags)}
+
+    def elements(kind, width):
+        data = m.getElementsByType(kind)[1]
+        return np.array([idx[int(i)] for i in data], dtype=int).reshape(-1, width)
+
+    cells, faces = elements(4, 4), elements(2, 3)
+    if not len(cells) or len(cells) > 200000:
+        raise ValueError("Expected 1–200000 tetrahedra")
+    x = points[:, 0]
+    groups = np.zeros(len(faces), dtype=int)
+    for group, end in enumerate([x.min(), x.max()], 1):
+        groups[np.all(abs(x[faces]-end) < 1e-9, axis=1)] = group
+    return points, cells, faces, groups

@@ -1,0 +1,426 @@
+const $ = (id) => document.getElementById(id);
+const status = (t) => ($("status").textContent = t);
+function safe(fn) {
+  return async () => {
+    try {
+      await fn();
+    } catch (e) {
+      status(e.message);
+    }
+  };
+}
+async function api(path, data) {
+  const r = await fetch(
+    "/" + path,
+    data
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        }
+      : {},
+  );
+  if (!r.ok) throw Error(await r.text());
+  return r.json();
+}
+function button(parent, text, fn, active = false) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = safe(fn);
+  b.classList.toggle("active", active);
+  parent.append(b);
+  return b;
+}
+function field(label, value, fn, options) {
+  const l = document.createElement("label");
+  l.textContent = label;
+  const i = document.createElement(options ? "select" : "input");
+  if (options)
+    for (const v of options) i.add(new Option(v || "Choose source", v));
+  else {
+    i.type = "number";
+    i.step = "any";
+  }
+  i.value = value;
+  i.onchange = () => {
+    if (!options && !Number.isFinite(i.valueAsNumber)) {
+      i.value = value;
+      return;
+    }
+    fn(options ? i.value : i.valueAsNumber);
+    edit();
+  };
+  l.append(i);
+  $("inspector").append(l);
+}
+function save(name, data) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data]));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let project,
+  selected,
+  models,
+  revision = 0,
+  solid = false,
+  trace;
+const lib = $("library"),
+  graph = $("graph"),
+  results = $("results"),
+  actions = $("actions"),
+  panel = $("inspector");
+function edit() {
+  revision++;
+  trace = null;
+  results.textContent = "Run the current design to generate results.";
+  status("Edited · results cleared");
+  draw();
+}
+function draw() {
+  for (const el of [lib, graph, actions, panel]) el.replaceChildren();
+  $("example").hidden = solid;
+  $("signals").classList.toggle("active", !solid);
+  $("solid").classList.toggle("active", solid);
+  $("title").textContent = solid ? "Feature history · metres" : "Signal graph";
+  if (solid) return drawPart();
+  const nodes = project.nodes,
+    ids = Object.keys(nodes);
+  if (!ids.includes(selected)) selected = ids[0];
+  for (const [model, m] of Object.entries(models))
+    button(lib, "+ " + model + " · " + m.output, () => {
+      let i = 1;
+      while (Object.hasOwn(nodes, model + i)) i++;
+      selected = model + i;
+      nodes[selected] = {
+        model,
+        parameters: Object.fromEntries(
+          m.parameters.map((k) => [k, k === "initial" ? 0 : 1]),
+        ),
+        inputs: Object.fromEntries(Object.keys(m.inputs).map((k) => [k, ""])),
+      };
+      edit();
+    });
+  field("Sample period · s", project.dt_s, (v) => (project.dt_s = v));
+  field("Intervals", project.steps, (v) => (project.steps = v));
+  const pos = ids.map((_, i) => [
+    20 + 210 * (i % 3),
+    30 + 124 * Math.floor(i / 3),
+  ]);
+  const box = document.createElement("div");
+  graph.append(box);
+  box.style.width = "630px";
+  box.style.height = Math.ceil(ids.length / 3) * 124 + 20 + "px";
+  let paths = "";
+  ids.forEach((id, i) => {
+    const [x, y] = pos[i],
+      n = nodes[id],
+      m = models[n.model];
+    if (id === selected) {
+      panel.append(document.createTextNode(id + " · " + m.output));
+      for (const k of m.parameters)
+        field(k, n.parameters[k], (v) => (n.parameters[k] = v));
+      for (const [k, u] of Object.entries(m.inputs))
+        field(k + " · " + u, n.inputs[k], (v) => (n.inputs[k] = v), [
+          "",
+          ...ids.filter((j) => models[nodes[j].model].output === u),
+        ]);
+      button(panel, "Remove component", () => {
+        delete nodes[id];
+        for (const a of Object.values(nodes))
+          for (const k in a.inputs) if (a.inputs[k] === id) a.inputs[k] = "";
+        edit();
+      });
+    }
+    for (const src of Object.values(n.inputs)) {
+      const from = pos[ids.indexOf(src)];
+      if (!from) continue;
+      const [a, b] = from;
+      paths +=
+        a < x && b === y
+          ? '<path d="M' + (a + 148) + " " + (b + 31) + " H" + (x - 3) + '"/>'
+          : '<path d="M' +
+            (a + 90) +
+            " " +
+            (b + 62) +
+            " v18 H" +
+            (x + 54) +
+            " V" +
+            (y - 3) +
+            '"/>';
+    }
+    const btn = button(
+      box,
+      id + " · " + m.output,
+      () => {
+        selected = id;
+        draw();
+        if (trace) plot();
+      },
+      id === selected,
+    );
+    btn.title = n.model + " " + JSON.stringify(n.inputs);
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+  });
+  box.insertAdjacentHTML(
+    "afterbegin",
+    '<svg width="100%" height="100%"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#58bfff" d="M0 0L6 3L0 6Z"/></marker></defs><g fill="none" stroke="#58bfff" stroke-width="2" marker-end="url(#tip)">' +
+      paths +
+      "</g></svg>",
+  );
+  button(actions, "Run simulation", async () => {
+    const rev = revision;
+    status("Solving…");
+    const t = await api("run", project);
+    if (rev !== revision) return;
+    trace = t;
+    plot();
+    status("Complete · select a component to inspect its trace");
+  });
+}
+function plot() {
+  const a = trace.samples[selected],
+    lo = a.reduce((m, x) => Math.min(m, x)),
+    hi = a.reduce((m, x) => Math.max(m, x));
+  results.textContent =
+    selected +
+    " · " +
+    trace.bindings[selected].output +
+    " · range " +
+    lo.toPrecision(5) +
+    " – " +
+    hi.toPrecision(5) +
+    " · 0 – " +
+    project.steps * project.dt_s +
+    " s";
+  const pts = a
+    .map((v, i) =>
+      [
+        (600 * i) / (a.length - 1),
+        155 - (145 * (v - lo)) / (hi - lo || 1),
+      ].join(","),
+    )
+    .join(" ");
+  results.insertAdjacentHTML(
+    "beforeend",
+    '<svg viewBox="0 0 600 170"><polyline fill="none" stroke="#61cfff" stroke-width="1.6" points="' +
+      pts +
+      '"/></svg>',
+  );
+  button(results, "Export trace", () =>
+    save("trace.json", JSON.stringify(trace)),
+  );
+}
+function open(p) {
+  if (p.format === "lab.sim/1") {
+    if (Object.keys(p.nodes).length > 256) throw Error("Too many nodes");
+    for (const [id, n] of Object.entries(p.nodes)) {
+      if (
+        !/^[\w.-]{1,64}$/.test(id) ||
+        !Object.hasOwn(models, n.model) ||
+        !n.inputs ||
+        !n.parameters
+      )
+        throw Error("Invalid component");
+    }
+  } else if (
+    p.format !== "lab.part/1" ||
+    !Array.isArray(p.features) ||
+    p.features.length > 32
+  )
+    throw Error("Unknown project");
+  solid = p.format === "lab.part/1";
+  project = p;
+  selected = undefined;
+  edit();
+}
+$("save").onclick = () =>
+  save("project.json", JSON.stringify(project, null, 2));
+$("load").onclick = () => $("file").click();
+$("file").onchange = safe(async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (f.size > 1048576) throw Error("Project too large");
+  open(JSON.parse(await f.text()));
+});
+$("fresh").onclick = () =>
+  open(
+    solid
+      ? { format: "lab.part/1", features: [], size: 0.005 }
+      : { format: "lab.sim/1", nodes: {}, dt_s: 0.01, steps: 100 },
+  );
+$("example").onchange = $("signals").onclick = safe(async () =>
+  open(await api($("example").value)),
+);
+$("solid").onclick = safe(async () => open(await api("part")));
+await safe(async () => {
+  models = await api("catalog");
+  open(await api("feedback"));
+  status("Local kernel ready · select a component to edit");
+})();
+function drawPart() {
+  const fs = project.features;
+  selected = Math.min(selected ?? 0, fs.length - 1);
+  for (const [shape, d] of Object.entries({
+    box: { dx: 0.1, dy: 0.02, dz: 0.02 },
+    cylinder: { radius: 0.004, height: 0.04 },
+    sphere: { radius: 0.005 },
+  })) {
+    button(lib, "+ " + shape, () => {
+      if (fs.length >= 32) throw Error("32 feature limit");
+      selected = fs.length;
+      fs.push({
+        shape,
+        op: fs.length ? "cut" : "add",
+        x: fs.length ? 0.05 : 0,
+        y: 0.01,
+        z: -0.01,
+        ...d,
+      });
+      edit();
+    });
+  }
+  field("Mesh size · m", project.size, (v) => (project.size = v));
+  fs.forEach((f, i) =>
+    button(
+      graph,
+      i + 1 + "  " + f.op + " " + f.shape,
+      () => {
+        selected = i;
+        draw();
+      },
+      selected === i,
+    ),
+  );
+  const f = fs[selected];
+  if (f) {
+    if (selected)
+      field("Operation", f.op, (v) => (f.op = v), ["add", "cut", "common"]);
+    for (const k of Object.keys(f))
+      if (k !== "shape" && k !== "op")
+        field(k + " · m", f[k], (v) => (f[k] = v));
+    button(panel, "Remove feature", () => {
+      fs.splice(selected, 1);
+      if (fs.length) fs[0].op = "add";
+      edit();
+    });
+  }
+  graph.append(document.createElement("hr"));
+  graph.append(
+    "Elmer · 300 K to 350 K along X. CalculiX · fixed left end, 100 N axial load at right. Both require flat end faces. Use Mesh for other shapes.",
+  );
+  for (const [mode, title] of Object.entries({
+    mesh: "Mesh",
+    thermal: "Elmer · heat",
+    elastic: "CalculiX · tension",
+  })) {
+    button(actions, title, async () => {
+      const rev = ++revision;
+      status("Running " + mode + "…");
+      results.replaceChildren();
+      const r = await api(mode, project);
+      if (revision !== rev) return;
+      results.textContent =
+        r.nodes +
+        " nodes · " +
+        r.tetrahedra +
+        " tetrahedra · " +
+        r.volume_m3.toPrecision(5) +
+        " m³";
+      view(r);
+      for (const [name, data] of Object.entries(r.files))
+        button(results, name, () =>
+          save(
+            name,
+            Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
+          ),
+        );
+      status(
+        "Complete · drag to rotate the VTK surface · full volume in field.vtu",
+      );
+    });
+  }
+}
+function view(r) {
+  const canvas = document.createElement("canvas");
+  results.append(canvas);
+  const { points, values, faces } = r.surface,
+    ctx = canvas.getContext("2d");
+  let a = -0.45,
+    b = 0.38,
+    edges = true;
+  const mid = [0, 1, 2].map((i) => {
+    let l = Infinity,
+      h = -Infinity;
+    for (const p of points) {
+      l = Math.min(l, p[i]);
+      h = Math.max(h, p[i]);
+    }
+    return (h + l) / 2;
+  });
+  const coords = points.map((p) => p.map((x, i) => x - mid[i]));
+  const radius = coords.reduce((s, p) => Math.max(s, Math.hypot(...p)), 0);
+  const color = (v) =>
+    "hsl(" + (222 - 191 * v) + " 84% " + (48 + 15 * v) + "%)";
+  const colors = faces.map((ids) =>
+    color(
+      (ids.reduce((s, i) => s + values[i], 0) / 3 - r.low) /
+        (r.high - r.low || 1),
+    ),
+  );
+  function render() {
+    const w = canvas.clientWidth,
+      h = 400,
+      k = (Math.min(w, h - 50) * 0.45) / radius;
+    canvas.width = w * 2;
+    canvas.height = h * 2;
+    ctx.scale(2, 2);
+    const P = coords.map(([x, y, z]) => {
+      const u = x * Math.sin(a) + y * Math.cos(a);
+      return [
+        w / 2 + k * (x * Math.cos(a) - y * Math.sin(a)),
+        172 + k * (u * Math.sin(b) - z * Math.cos(b)),
+        u * Math.cos(b) + z * Math.sin(b),
+      ];
+    });
+    const sorted = faces
+      .map(([i, j, l], idx) => [P[i][2] + P[j][2] + P[l][2], idx])
+      .sort((x, y) => x[0] - y[0]);
+    for (const [, i] of sorted) {
+      ctx.beginPath();
+      for (const j of faces[i]) ctx.lineTo(P[j][0], P[j][1]);
+      ctx.closePath();
+      ctx.fillStyle = colors[i];
+      ctx.fill();
+      ctx.lineWidth = 0.65;
+      ctx.strokeStyle = edges ? "#0d1a3299" : colors[i];
+      ctx.stroke();
+    }
+    for (let i = 0; i < 200; i++) {
+      ctx.fillStyle = color(i / 199);
+      ctx.fillRect(10 + (i * (w - 20)) / 200, 356, w / 200 + 1, 8);
+    }
+    ctx.fillStyle = "#deebfa";
+    ctx.font = "12px monospace";
+    ctx.fillText(r.low.toPrecision(4), 10, 384);
+    ctx.textAlign = "center";
+    ctx.fillText(r.field, w / 2, 384);
+    ctx.textAlign = "right";
+    ctx.fillText(r.high.toPrecision(4), w - 10, 384);
+  }
+  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove = (e) => {
+    if (canvas.hasPointerCapture(e.pointerId)) {
+      a += e.movementX * 0.01;
+      b += e.movementY * 0.01;
+      render();
+    }
+  };
+  button(results, "Toggle edges", () => {
+    edges = !edges;
+    render();
+  });
+  render();
+}

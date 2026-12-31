@@ -1,0 +1,33 @@
+import json
+import os
+import tempfile
+from pathlib import Path
+import sys
+import numpy as np
+import vtk
+from vtk.util.numpy_support import vtk_to_numpy
+from worker import study
+
+part = json.loads(Path("part.json").read_text())
+with tempfile.TemporaryDirectory() as d:
+    os.chdir(d)
+    for mode in sys.argv[1:] or ["mesh"]:
+        result = study(part, mode)
+        assert abs(result["volume_m3"]-4e-5) < 1e-12
+        assert len(result["surface"]["faces"]) > 10
+        r = vtk.vtkXMLUnstructuredGridReader()
+        r.SetFileName("field.vtu")
+        r.Update()
+        grid = r.GetOutput()
+        assert grid.GetNumberOfCells() == result["tetrahedra"]
+        x = vtk_to_numpy(grid.GetPoints().GetData())[:, 0]
+        u = vtk_to_numpy(grid.GetPointData().GetScalars())
+        if mode == "thermal":
+            assert np.max(abs(u-300-500*x)) < 0.002
+        if mode == "elastic":
+            end = u[x > 0.099999].mean()
+            assert abs(end/(100*0.1/(4e-4*2.1e11))-1) < 0.12, end
+        print(mode, result["nodes"], result["low"], result["high"])
+    part["features"].append(dict(shape="cylinder", op="cut", x=.05, y=.01, z=-.01,
+                                  radius=.004, height=.04))
+    assert abs(study(part, "mesh")["volume_m3"]-(4e-5-np.pi*.004**2*.02)) < 1e-12

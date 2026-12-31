@@ -1,0 +1,138 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #deebfa;
+  background: #091422;
+  font: 14px system-ui;
+  color-scheme: dark;
+}
+header,
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 13px 20px;
+  border-bottom: 1px solid #253850;
+}
+header b {
+  font-size: 17px;
+  margin-right: 24px;
+}
+small,
+h2,
+footer {
+  font: 12px monospace;
+  color: #93b6da;
+  letter-spacing: 0.06em;
+}
+small,
+#actions {
+  margin-left: auto;
+}
+button,
+input,
+select {
+  background: #12253a;
+  color: inherit;
+  padding: 8px 10px;
+  border: 1px solid #304964;
+  border-radius: 4px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+button.active {
+  border-color: #6dd4ff;
+  color: #8adfff;
+}
+#actions button {
+  background: #1263aa;
+  margin-left: 5px;
+}
+main {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 238px;
+  min-height: 72vh;
+}
+aside,
+article {
+  padding: 15px;
+  border-right: 1px solid #263950;
+  min-width: 0;
+}
+h2 {
+  text-transform: uppercase;
+  margin: 0 0 15px;
+}
+aside button,
+aside select,
+aside input {
+  width: 100%;
+  margin: 5px 0 12px;
+  text-align: left;
+}
+label {
+  display: block;
+  color: #a5c0db;
+}
+#graph {
+  overflow: auto;
+  background: radial-gradient(#243753 1px, transparent 1px) 0 0/18px 18px;
+  border: 1px solid #233850;
+  margin-bottom: 20px;
+  min-height: 230px;
+  padding: 12px;
+}
+#graph button {
+  margin: 5px;
+}
+#graph div {
+  position: relative;
+}
+#graph div button {
+  position: absolute;
+  margin: 0;
+  width: 148px;
+  height: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+svg {
+  display: block;
+}
+#results svg {
+  width: 100%;
+  max-height: 260px;
+}
+#results button {
+  margin: 5px;
+}
+footer {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border-top: 1px solid #304964;
+}
+canvas {
+  width: 100%;
+  height: 400px;
+  touch-action: none;
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  aside button {
+    width: auto;
+    margin-right: 6px;
+  }
+  small {
+    margin-left: 0;
+  }
+}
