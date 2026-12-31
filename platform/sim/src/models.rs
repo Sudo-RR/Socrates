@@ -1,9 +1,11 @@
 use super::*;
-enum Block { Supply, Heater, LowPass, Thermal, Expansion, Thermostat, Gain }
+enum Block { Fringe, Photodrive, Supply, Heater, LowPass, Thermal, Expansion, Thermostat, Gain }
 use Block::*;
 impl Solver for Block {
     fn validate(&self,p:&Values)->Result<()> {
         let positive=match self {
+            Fringe=>p["wavelength_m"]>0.,
+            Photodrive=>p["max_V"]>=0.,
             Heater=>p["ohm"]>0.,
             LowPass=>(p["ohm"]*p["farad"]).is_finite() && p["ohm"]>0. && p["farad"]>0. && p["ohm"]*p["farad"]>0.,
             Thermal=>p["J_per_K"]>0. && p["W_per_K"]>0.,
@@ -17,6 +19,8 @@ impl Solver for Block {
     fn solve(&self,p:&Values,x:&Values,old:Option<f64>,dt:f64)->Result<f64>{
         let relax=|target:f64,rate:f64|old.unwrap()+(target-old.unwrap())*(-(-rate*dt).exp_m1());
         Ok(match self {
+            Fringe=>(std::f64::consts::TAU*x["motion"]/p["wavelength_m"]+p["bias_rad"]).cos().powi(2),
+            Photodrive=>p["max_V"]*x["fraction"],
             Supply=>p["V"],
             Heater=>x["drive"].powi(2)/p["ohm"],
             LowPass=>relax(x["drive"],1./(p["ohm"]*p["farad"])),
@@ -43,5 +47,7 @@ pub fn standard()->Registry{
     add("expansion",Expansion,"rise:delta_K","m","length_m per_K",false);
     add("thermostat",Thermostat,"rise:delta_K","V","target_K on_V",false);
     add("gain",Gain,"drive:V","V","factor",false);
+    add("fringe",Fringe,"motion:m","fraction","wavelength_m bias_rad",false);
+    add("photodrive",Photodrive,"fraction:fraction","V","max_V",false);
     r
 }

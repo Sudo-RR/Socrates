@@ -29,3 +29,16 @@ for i, observed in enumerate(loop["body"]):
     assert loop["heater"][i] == heat
     rise = integrate(lambda t, u: (heat - u) / 10, 0.1, rise)
 print("Independent RC and sampled thermal feedback comparisons passed")
+
+# Ideal equal-arm Michelson, one moving mirror and a linear photoreceiver.
+from math import cos, tau
+
+optical = simulate("optical")
+rise = 0
+for i, observed in enumerate(optical["body"]):
+    assert abs(observed - rise) < 1e-9
+    fraction = cos(tau * 2.3e-6 * rise / 532e-9)**2
+    assert abs(optical["sensor"][i] - fraction) < 1e-9
+    heat = (2 * fraction)**2 / 10
+    rise = integrate(lambda t, u: (heat - u) / 10, 0.1, rise)
+assert 0 < optical["controller"][-1] < 2
