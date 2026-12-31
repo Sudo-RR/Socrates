@@ -25,6 +25,7 @@ def execute(spec, validator=VALIDATOR, solve=run):
     # Preflight every parameter before invoking any solver.
     domains = {"voltage_source": ("voltage", 0, 10),
                "heater": ("power", 1, 20),
+               "resistive_heater": ("resistance", .1, 100),
                "rc_response": ("tau", .05, 2)}
     for node in order:
         kind = nodes[node]["component"]
@@ -39,9 +40,24 @@ def execute(spec, validator=VALIDATOR, solve=run):
             raise ValueError("Unexpected parameters")
         if kind == "rc_response" and nodes[incoming[node,"drive"]]["component"] != "voltage_source":
             raise ValueError("RC adapter requires a constant voltage source")
+    # Resolve constant electrical-to-thermal transfers before any solver runs.
+    for node in order:
+        kind = nodes[node]["component"]
+        if kind in ("voltage_source", "heater"):
+            values[node] = next(iter(params[node].values()))
+        elif kind == "resistive_heater":
+            source = incoming[node, "voltage"]
+            if nodes[source]["component"] != "voltage_source":
+                raise ValueError("Resistive heater requires constant voltage")
+            power = values[source] ** 2 / params[node]["resistance"]
+            if not 1 <= power <= 20:
+                raise ValueError("Dissipated power outside thermal adapter domain")
+            values[node] = power
     for node in order:
         kind = nodes[node]["component"]
         p = params[node]
+        if kind == "resistive_heater":
+            continue
         if kind in ("voltage_source", "heater"):
             values[node] = next(iter(p.values()))
         elif kind in ("rc_response", "thermal_body"):

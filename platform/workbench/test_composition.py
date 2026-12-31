@@ -17,6 +17,18 @@ class CompositionTests(unittest.TestCase):
         self.assertAlmostEqual(result["traces"]["r"]["samples"][-1][1],5*(1-math.exp(-4)),delta=.015)
         self.assertAlmostEqual(result["traces"]["p"]["samples"][-1][1],1,places=5)
         self.assertEqual(result["traces"]["p"],result["traces"]["b"])
+    def test_electrothermal(self):
+        spec=design()
+        spec["graph"]["nodes"]["h"]["component"]="resistive_heater"
+        spec["graph"]["edges"].append({"from":"v","output":"voltage","to":"h","input":"voltage"})
+        spec["parameters"]["h"]={"resistance":2.5}
+        result=execute(spec)
+        self.assertAlmostEqual(result["constants"]["h"],10)
+        self.assertAlmostEqual(result["traces"]["p"]["samples"][-1][1],1,places=5)
+        spec["parameters"]["v"]["voltage"]=0
+        with self.assertRaises(ValueError):
+            execute(spec,solve=lambda *_: self.fail("Invalid power reached solver"))
+
     def test_preflight(self):
         spec=design()
         spec["parameters"]["r"]["tau"]=0

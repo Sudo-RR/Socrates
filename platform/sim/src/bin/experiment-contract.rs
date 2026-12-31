@@ -12,6 +12,7 @@ fn catalog() -> BTreeMap<&'static str, Component> {
     for (name, engine, input, output) in [
         ("voltage_source","reference",None,Some(("voltage",port("electric_potential","V")))),
         ("rc_response","ngspice",Some(("drive",port("electric_potential","V"))),Some(("voltage",port("electric_potential","V")))),
+        ("resistive_heater","reference",Some(("voltage",port("electric_potential","V"))),Some(("power",port("power","W")))),
         ("heater","reference",None,Some(("power",port("power","W")))),
         ("thermal_body","precice",Some(("power",port("power","W"))),Some(("rise",port("temperature_difference","K")))),
         ("temperature_probe","reference",Some(("rise",port("temperature_difference","K"))),None),
