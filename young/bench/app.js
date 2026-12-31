@@ -258,7 +258,7 @@ function bench() {
       h = stage.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h);
-    let half = Math.max(7.4, (3.6 * w) / h);
+    let half = Math.max(7.1, (3.32 * w) / h);
     Object.assign(camera, {
       left: -half,
       right: half,
@@ -323,7 +323,12 @@ function configure() {
   design = { width_um: [30000, 30100], events: +$("target").value };
   delta = [20, 10, 10, 10, 20][$("preset").selectedIndex];
   let values = fields.map(([key, , , , , unit, tol], i) => {
-    let x = +$(key).value;
+    const control = $(key);
+    let x = +control.value;
+    control.style.setProperty(
+      "--pos",
+      ((x - control.min) / (control.max - control.min)) * 100 + "%",
+    );
     if (i === 4) x = pitches[x];
     $(key + "V").textContent = x + " " + unit;
     design[key] = tol ? [x, x + (i === 1 ? delta : tol)] : x;
@@ -354,10 +359,10 @@ function configure() {
       : "Blocked · Reduce distance to fit five periods."
     : "Pass · Both geometric checks hold across the tolerance range.";
   $("gate").style.cssText = blocked
-    ? "background:#33251e;color:#ffc189"
-    : "background:#112d2b;color:#79e7cc";
+    ? "background:#fff0e5;color:#923609"
+    : "background:#edf7f1;color:#136244";
   $("run").disabled = !!blocked;
-  $("run").textContent = "▶ Start run";
+  $("run").textContent = "Start run";
   ink.fillStyle = "#030808";
   ink.fillRect(0, 0, 1200, 190);
   draw();
@@ -372,7 +377,19 @@ function draw() {
     peak = Math.max(1, ...bins, ...expected.map((p) => p * exposure));
   plot.width = 1200;
   plot.height = 340;
-  ctx.drawImage(strip, 0, 0);
+  $("displayMode").textContent = total ? "Acquired" : "Prediction";
+  if (total) ctx.drawImage(strip, 0, 0);
+  else {
+    ctx.fillStyle = "#050d14";
+    ctx.fillRect(0, 0, 1200, 190);
+    ctx.fillStyle = color;
+    const max = Math.max(...expected);
+    expected.forEach((v, i) => {
+      ctx.globalAlpha = max ? Math.sqrt(v / max) : 0;
+      ctx.fillRect((1200 * i) / n, 10, 1200 / n, 170);
+    });
+    ctx.globalAlpha = 1;
+  }
   ctx.fillStyle = "#60dbc5";
   bins.forEach((v, i) =>
     ctx.fillRect((i * 1200) / n, 336, 1200 / n, (-130 * v) / peak),
@@ -411,7 +428,7 @@ $("reset").onclick = configure;
 $("run").onclick = () => {
   if (total === design.events) configure();
   active = !active;
-  $("run").textContent = active ? "Ⅱ Pause" : "▶ Resume";
+  $("run").textContent = active ? "Pause" : "Resume";
 };
 $("save").onclick = () => {
   let a = document.createElement("a");
@@ -466,7 +483,7 @@ function frame(now) {
     if (total === design.events) {
       active = false;
       part = 0;
-      $("run").textContent = "↻ Replay";
+      $("run").textContent = "Replay";
     }
     draw();
   }
@@ -547,6 +564,8 @@ $("observations").onchange = async (e) => {
   e.target.value = "";
 };
 function lock(busy) {
+  $("benchTab").disabled = busy;
+  $("reviewTab").disabled = busy;
   for (const id of ["rate", "target"]) $(id).closest("label,div").hidden = true;
   for (const el of document.querySelectorAll(
     "aside input,aside select,#reset,#run,#save",
@@ -752,6 +771,40 @@ function showAttempt(i) {
   const t = trial(new WebAssembly.Module(bytes), e.request, e.proposal, {
     offset: i === 3 ? 350 : 0,
   });
+  $("caseName").textContent = i === 3 ? "Alignment drift" : e.title;
+  Array.from($("attempts").children).forEach((b, j) =>
+    b.setAttribute("aria-pressed", String(i === j)),
+  );
+  const plan = t.plans[0],
+    check = t.steps.find((s) => s.check)?.check;
+  const rows =
+    i === 0
+      ? [
+          ["Wavelength", plan.w + " nm"],
+          ["Screen distance", plan.l + " mm"],
+          ["Slit separation", plan.d + " µm"],
+          ["Pixel pitch", plan.p + " µm"],
+          ["Fringe spacing", (plan.w * plan.l) / plan.d + " µm"],
+        ]
+      : i === 1
+        ? [
+            ["Peak / limit", check.peak + " / 2000"],
+            ["Dose / limit", check.dose + " / 50000"],
+            ["Charge / limit", check.charge + " / 30000"],
+          ]
+        : t.frames.map((f) => [
+            f.w + " nm",
+            f.electrons + " e⁻ · RMS " + f.rms.toFixed(2),
+          ]);
+  $("record").replaceChildren(
+    ...rows.map(([k, v]) => {
+      const el = document.createElement("div"),
+        value = document.createElement("b");
+      value.textContent = v;
+      el.append(k, value);
+      return el;
+    }),
+  );
   const msg = $("decision");
   msg.style.color = t.status === "complete" ? "#69e6c3" : "#ffc58c";
   const sample = t.plans?.find((p) => p.error === "sampling");
@@ -786,7 +839,7 @@ function showAttempt(i) {
   ctx.clearRect(0, 0, 1100, 180);
   t.frames.forEach((f, j) => {
     ctx.fillStyle = ["#7fbaff", "#69e6c3", "#ff886c"][j];
-    ctx.font = "20px system-ui";
+    ctx.font = "bold 25px system-ui";
     ctx.fillText(f.w + " nm", 3, 42 + 60 * j);
     f.counts.forEach((v, k) =>
       ctx.fillRect(
@@ -804,3 +857,19 @@ function showAttempt(i) {
   b.onclick = () => showAttempt(i);
   $("attempts").append(b);
 });
+showAttempt(0);
+function workspace(id) {
+  if (active && id !== "benchTab") $("run").click();
+  const review = id === "reviewTab",
+    campaignView = id === "campaignTab";
+  for (const b of $("work").children)
+    b.setAttribute("aria-pressed", String(b.id === id));
+  $("trials").hidden = !review;
+  $("campaign").hidden = !campaignView;
+  document.querySelector(".grid").hidden = review;
+  $("actions").hidden = review || campaignView;
+  if (id === "benchTab" && !$("manual").hidden) $("manual").click();
+  frameDirty = true;
+}
+for (const b of $("work").children) b.onclick = () => workspace(b.id);
+$("manual").addEventListener("click", () => workspace("benchTab"));
