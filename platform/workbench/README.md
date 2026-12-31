@@ -28,3 +28,26 @@ Select New, add supply and rc from the live Rust catalog, select supply1 as the 
 Run python test_worker.py mesh elastic thermal from this folder for the bar checks. These compare the heat field with a linear profile and mean end displacement with a slender-bar estimate (12% tolerance for the constrained coarse model). The cut-volume test uses a cylindrical subtraction. The browser test also exercises the Rust executable.
 
 External dependencies stay separate. [Gmsh](https://gmsh.info/), [Elmer](https://github.com/ElmerCSC/elmerfem), [CalculiX](https://www.calculix.de/) and [VTK](https://vtk.org/) are installed by the operator. This prototype has no general sketch constraint solver, arbitrary boundary editor, cross-solver time coupling, hardware authorisation or certified error bounds.
+
+## Solver studies
+
+Open **Solver studies** in the local workbench. Change the parameter and run. Export study saves the sampled JSON trace with engine, input and units. Install only the engines you need. See [native CI recipes](../../.github/workflows/engines.yml) for Ubuntu 24.04 and run python test_engines.py followed by one or more of the case names below. Use a writable temporary filesystem that permits local executable code for the OpenModelica cases. Missing software produces an error, never a substitute result.
+
+| Case | Local requirements | Scope |
+| --- | --- | --- |
+| modelica | OpenModelica omc and build toolchain | Compile a first-order 1 V step, simulate one second |
+| ngspice | ngspice | Transient with 1 kΩ, C = τ/R and initially uncharged capacitor |
+| fmi | omc, compiler and pip install fmpy | Generate a local FMI 2.0 CS unit from the same ODE and run with FMPy |
+| meep | conda-forge pymeep | 1D Ex Gaussian pulse through uniform dielectric, normalised units |
+| foam | OpenFOAM with blockMesh and icoFoam | 400 cells, kinematic viscosity 0.001 m²/s, 0.1 s cavity transient |
+| precice | preCICE 3, C++17 compiler and pkg-config | Two serial-explicit participants, one contact vertex, 10 J/K body |
+
+For a separate Meep environment set LAB_MEEP_PYTHON to its absolute Python executable before starting server.py. Compile the two-role preCICE executable from this directory before launching the workbench.
+
+    g++ -std=c++17 exchange.cpp -o exchange $(pkg-config --cflags --libs libprecice)
+
+The three RC profiles report peak deviation from 1 − exp(−t/τ) on each engine's own time grid. The preCICE test checks ΔT = Pt/C. The cavity and wave checks are smoke tests. They do not establish discretisation error. The examples exchange no user-supplied code, arbitrary case files or external FMUs. They are fixed templates in local workers, independent of the Rust signal graph. There is no cross-engine feedback between the CFD and FEM studies.
+
+### OpenUSD
+
+Install usd-core in the workbench Python environment. Mesh and both FEM results then include part.usda. The static exterior mesh uses metres, Z up, display colours and a vertex fieldValue primvar. The prim's custom data records the field name and unverified status. Use field.vtu for interior tetrahedra. Run python test_scene.py for the OpenUSD round trip.

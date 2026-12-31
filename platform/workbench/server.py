@@ -1,5 +1,6 @@
 """Single-user localhost workbench. No project-supplied paths or commands."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(413)
             data = self.rfile.read(size)
             with tempfile.TemporaryDirectory() as tmp:
+                if self.path == "/study":
+                    spec = json.loads(data)
+                    if not isinstance(spec, dict):
+                        raise ValueError("Expected study object")
+                    interpreter = (os.getenv("LAB_MEEP_PYTHON", sys.executable)
+                                   if spec.get("engine") == "meep" else sys.executable)
+                    execute([interpreter, ROOT / "engines.py"], data, tmp)
+                    return self.respond((Path(tmp) / "result.json").read_bytes())
                 if self.path == "/run":
                     return self.respond(execute([BIN], data, tmp))
                 if self.path in ["/mesh", "/thermal", "/elastic"]:

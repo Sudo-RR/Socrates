@@ -1,0 +1,49 @@
+name: Engines
+on: [pull_request]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: platform/workbench
+jobs:
+  adapters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [modelica, ngspice, meep, foam, precice, usd]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update
+      - if: matrix.engine == 'modelica'
+        run: |
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | gpg --dearmor | sudo tee /usr/share/keyrings/om.gpg >/dev/null
+          echo "deb [signed-by=/usr/share/keyrings/om.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/om.list
+          sudo apt-get update
+          sudo apt-get install -y omc
+          pip install fmpy
+          python test_engines.py modelica fmi
+      - if: matrix.engine == 'ngspice'
+        run: sudo apt-get install -y ngspice && python test_engines.py ngspice
+      - if: matrix.engine == 'meep'
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: waves
+          create-args: python=3.11 pymeep
+      - if: matrix.engine == 'meep'
+        shell: bash -el {0}
+        run: python test_engines.py meep
+      - if: matrix.engine == 'foam'
+        run: sudo apt-get install -y openfoam && python test_engines.py foam
+      - if: matrix.engine == 'precice'
+        run: |
+          wget -q https://github.com/precice/precice/releases/download/v3.5.0/libprecice3_3.5.0_noble.deb
+          sudo apt-get install -y ./libprecice3_3.5.0_noble.deb
+          g++ -std=c++17 exchange.cpp -o exchange $(pkg-config --cflags --libs libprecice)
+          python test_engines.py precice
+      - if: matrix.engine == 'usd'
+        run: |
+          sudo apt-get install -y libglu1-mesa
+          pip install vtk gmsh usd-core numpy
+          python test_scene.py
