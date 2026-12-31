@@ -1,6 +1,6 @@
 # Stage 1 · Young design compiler
 
-This is the specification layer of a virtual Experiment-as-Code lab. Compile one wavelength and its tolerance box per call. The host selects equipment and retains the stricter campaign policy. Never infer verification of that policy, host code, execution, orchestration or physics from this task. Return a buildable library with reproducible proof artifacts tied to the returned source. Stop after V1–V6.
+This is the specification layer of a virtual Experiment-as-Code lab. Compile one wavelength and its tolerance box per call. The host selects equipment and retains the stricter campaign policy. Never infer verification of that policy, host code, execution, orchestration or physics from this task. Return a buildable library with reproducible proof artifacts tied to the returned source. Include V7 and V8 below.
 Generate a dependency-free Rust 2021 library and formally verify its public entry point. Supply the source, exact formal claims, assumptions, verification results and any unresolved obligations. Keep all checks, even if a proof times out. No hardware, filesystem, network, floating point, unsafe code or external dependencies.
 
 ## Experiment
@@ -24,6 +24,7 @@ impl Plan {
     pub fn design(&self) -> &Design { unimplemented!() }
     pub fn operations(&self) -> [Op; 4] { unimplemented!() }
 }
+pub fn select(wave_nm:u32, target_um:u32, tolerance_um:u32, events:u32) -> Option<Plan> { unimplemented!() }
 pub fn compile(_d: Design) -> Option<Plan> { unimplemented!() }
 ```
 
@@ -57,3 +58,17 @@ Label the domain and rejection proof V1, sampling V2, coverage V3, acceptance of
 ## Acceptance examples
 
 In order w,l,d,p,b use [531,533], [990,1010], [248,252], [100,106], [30000,30100] with slit_um=40 and events=10000. Accept. Changing only l to [200,210] fails sampling. Changing only l to [3000,3010] fails coverage. Degenerate ranges at 500,200,250,100,2000 respectively meet both thresholds exactly and must pass.
+
+## V7 and V8 · Scientific intent
+
+Implement select for a single wavelength of an ordered sweep. Accept w in 400..=700, target in 1..=30000, tolerance in 0..=30000 and events in 1..=100000. Otherwise return None. Enumerate the Cartesian product L in [200,750,990,3000] mm, d in [248,400] µm and p in [200,100,50] µm in that nesting and order. Fix a=40 µm, b=[30000,30100] µm. Intervals are [w,w+2], [L,L+20], [d,d+4], [p,p+6]. Require compile success, Young.Mechanical and both precision tests below.
+
+- 8(p+6)(d+4) ≤ wL and 8(w+2)(L+20) ≤ 30000d.
+- max(0,target−tolerance)(d+4) ≤ wL and (w+2)(L+20) ≤ (target+tolerance)d.
+
+V7. Return the first qualifying plan with exact inputs and operations or None iff no candidate qualifies or inputs are invalid. Preserve arithmetic safety on every u32 input.
+V8. Map the integer products to Young.sampling, Young.coverage and Young.robust_design in theory/. Provide a checked refinement argument connecting accepted Rust values to those hypotheses, documenting the numeric representation. If unavailable mark this bridge unresolved. Carrier periodicity alone cannot guarantee visibility. Do not change the original compile domain.
+
+## Shared evidence rules
+
+Read this stage only. The bundled Lean sources and build configuration are immutable references. Record exact code identity, formal statements, dependencies, trusted assumptions, evidence IDs and replay commands. Expose counterexamples. Keep tests, conditional model theorems, executable verification and Rust-to-Lean refinement distinct. Never replace an unsupported bridge with an axiom or claim that a virtual policy establishes physical safety.
