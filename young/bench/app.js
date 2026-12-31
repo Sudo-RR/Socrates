@@ -1,3 +1,4 @@
+import { studio } from "./studio.mjs";
 import { station } from "./station.mjs";
 import { recoverable } from "./recovery.mjs";
 import { evaluate } from "./challenge.mjs";
@@ -594,6 +595,7 @@ $("observations").onchange = async (e) => {
 function lock(busy) {
   $("benchTab").disabled = busy;
   $("reviewTab").disabled = busy;
+  $("studioTab").disabled = busy;
   for (const id of ["rate", "target"]) $(id).closest("label,div").hidden = true;
   for (const el of document.querySelectorAll(
     "aside input,aside select,#reset,#run,#save",
@@ -891,10 +893,21 @@ function workspace(id) {
     b.setAttribute("aria-pressed", String(b.id === id));
   $("trials").hidden = !review;
   $("campaign").hidden = !campaignView;
-  document.querySelector(".grid").hidden = review;
-  $("actions").hidden = review || campaignView;
+  const editing = id === "studioTab";
+  $("studio").hidden = !editing;
+  document.querySelector(".grid").hidden = review || editing;
+  $("actions").hidden = review || editing || campaignView;
   if (id === "benchTab" && !$("manual").hidden) $("manual").click();
   frameDirty = true;
 }
 for (const b of $("work").children) b.onclick = () => workspace(b.id);
 $("manual").addEventListener("click", () => workspace("benchTab"));
+
+studio(new WebAssembly.Module(bytes), ({ objective, setup }) => {
+  $("strategy").value = "single";
+  $("strategy").onchange();
+  $("objective").value = JSON.stringify(objective, null, 2);
+  $("proposal").value = JSON.stringify(setup, null, 2);
+  workspace("campaignTab");
+  $("launch").click();
+});

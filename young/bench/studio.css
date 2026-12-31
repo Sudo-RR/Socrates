@@ -1,0 +1,308 @@
+#studio {
+  --inspector: 302px;
+}
+#studio .toolstrip {
+  margin-bottom: 14px;
+}
+#studio #sendSweep {
+  background: #175fb9;
+  border-color: #4088df;
+  font-weight: 600;
+}
+#docks {
+  display: grid;
+  grid-template-columns: clamp(232px, 18vw, 330px) minmax(0, 1fr) var(
+      --inspector
+    );
+  grid-template-areas: "settings models assurance";
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#settings {
+  grid-area: settings;
+}
+#models {
+  grid-area: models;
+}
+#assurance {
+  grid-area: assurance;
+}
+#docks .dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.dock section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: var(--pad);
+  min-width: 0;
+}
+.dock p,
+.dock label,
+#portInfo {
+  font-size: 13px;
+  color: var(--soft);
+}
+.dock label {
+  display: block;
+  margin: 12px 0;
+}
+.dock :is(input, textarea),
+#settings select {
+  display: block;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  border-radius: 4px;
+  margin: 4px 0 9px;
+  color: var(--text);
+  font: 13px var(--mono);
+}
+#studyNotice:not(:empty) {
+  color: #ffcf8a;
+  margin: 8px 0;
+}
+#railView,
+#pairPlot {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  background-color: #071120;
+  background-image:
+    linear-gradient(#19365459 1px, transparent 1px),
+    linear-gradient(90deg, #19365459 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-radius: 4px;
+}
+#railView {
+  touch-action: pan-y;
+}
+#railView text {
+  font: 12px var(--mono);
+  fill: #b9d7ec;
+}
+#railView [data-part] {
+  cursor: pointer;
+}
+#railView [data-part="ccd"] {
+  cursor: ew-resize;
+}
+#wires {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 4px;
+}
+#wires button,
+#parts button,
+#claimList button {
+  font-size: 12px;
+  padding: 5px 6px;
+}
+#wires button[aria-pressed="true"],
+#parts button[aria-pressed="true"] {
+  background: #132f50;
+  color: #9edcff;
+  border-color: #4696d9;
+}
+#wires .wire {
+  color: var(--blue);
+  background: transparent;
+  border: none;
+  font: 12px var(--mono);
+}
+#wires [aria-pressed="false"].wire,
+.sandText,
+#limiting[data-fail="true"] {
+  color: #ffce8c;
+}
+#portInfo {
+  margin-top: 12px;
+}
+#parts button,
+#claimList button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  border-color: transparent;
+  border-radius: 3px;
+  background: transparent;
+}
+#parts button:hover,
+#claimList button:hover {
+  background: #182f4e;
+}
+#parts,
+#claimList {
+  margin-top: 10px;
+}
+#claimList small {
+  color: #ecbd81;
+}
+#matrix {
+  min-width: 400px;
+  display: grid;
+  grid-template-columns: 1.35fr repeat(4, 1fr);
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+.matrixScroll {
+  overflow: auto;
+}
+#matrix span,
+#matrix button,
+#waveRows {
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+#matrix span {
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+}
+#matrix span:not(:nth-child(5n + 1)) {
+  justify-content: center;
+}
+#matrix button {
+  border: 1px solid transparent;
+  color: #a7bbcd;
+  background: #142235;
+  padding: 4px;
+}
+#matrix button[data-pass="true"],
+.swatch {
+  background: #11445f;
+  color: #a6ecff;
+}
+#matrix button[aria-pressed="true"],
+#matrix button:hover {
+  border-color: #7fdcff;
+  color: white;
+  box-shadow: inset 0 0 0 1px #7fdcff;
+}
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+}
+#studio table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+#studio th {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dim);
+}
+#studio td,
+#studio th {
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+}
+#studio td:first-child,
+#studio th:first-child {
+  text-align: left;
+}
+#studio details {
+  font-size: 13px;
+  padding-bottom: 0;
+}
+#verdictDraft {
+  margin: 10px 0;
+  color: var(--good);
+  font-weight: 500;
+}
+#verdictDraft[data-fail="true"] {
+  color: #ffbf81;
+}
+#schedule {
+  max-height: 182px;
+  overflow: auto;
+  font: 12px/1.8 var(--mono);
+  color: var(--soft);
+}
+#schedule div {
+  border-left: 1px solid #467ba9;
+  padding-left: 9px;
+  margin-bottom: 3px;
+}
+.blueText {
+  color: var(--blue);
+}
+#dockSize {
+  display: inline-block;
+  vertical-align: middle;
+  width: 100px;
+  accent-color: var(--blue);
+  appearance: auto;
+}
+@media (min-width: 1181px) {
+  #docks.flipped {
+    grid-template-columns: var(--inspector) minmax(0, 1fr) clamp(
+        232px,
+        18vw,
+        330px
+      );
+    grid-template-areas: "assurance models settings";
+  }
+}
+@media (max-width: 1180px) {
+  #docks {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas: "settings models" "assurance assurance";
+  }
+  #studio .toolstrip:last-child {
+    display: none;
+  }
+  #assurance {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 970px) {
+  #work button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #work button svg {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  #docks {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "models" "settings" "assurance";
+  }
+  #assurance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #wires button {
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+  #work {
+    justify-content: space-between;
+  }
+  #work button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  #studio button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 390px) {
+  #work button {
+    font-size: 11px;
+  }
+  #studio .toolstrip button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
