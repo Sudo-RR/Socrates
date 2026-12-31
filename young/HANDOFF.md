@@ -68,3 +68,7 @@ Implement select for a single wavelength of an ordered sweep. Accept w in 400..=
 
 V7. Return the first qualifying plan with exact inputs and operations or None iff no candidate qualifies or inputs are invalid. Preserve arithmetic safety on every u32 input.
 V8. Map the integer products to Young.sampling, Young.coverage and Young.robust_design in theory/. Provide a checked refinement argument connecting accepted Rust values to those hypotheses, documenting the numeric representation. If unavailable mark this bridge unresolved. Carrier periodicity alone cannot guarantee visibility. Do not change the original compile domain.
+
+## Shared evidence rules
+
+Read this stage only. The bundled Lean sources and build configuration are immutable references. Record exact code identity, formal statements, dependencies, trusted assumptions, evidence IDs and replay commands. Expose counterexamples. Keep tests, conditional model theorems, executable verification and Rust-to-Lean refinement distinct. Never replace an unsupported bridge with an axiom or claim that a virtual policy establishes physical safety.

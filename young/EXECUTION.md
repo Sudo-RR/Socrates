@@ -1,6 +1,6 @@
 # Stage 2 · Instrument authorization
 
-Generate a dependency-free Rust 2021 library named young_execution. Implement the following pure decision function and formally verify the exact returned source for all inputs. Replace the placeholder body.
+Generate a dependency-free Rust 2021 library named young_execution. Implement the following pure decision functions and formally verify the exact returned source for all inputs. Replace the placeholder body.
 
 ```rust
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -21,7 +21,7 @@ One call authorizes one simulated detector batch. A replacement starts unmounted
 - E3. Every input meeting all those conditions returns true.
 - E4. Every other input returns false. No panic, overflow, wraparound, unsafe code or side effects even for maximal u32 inputs.
 
-Use neither external dependencies nor assumed preconditions on inputs. Report each ID, exact statement, assumptions, proof status, evidence and replay instructions. Mark missing proofs unresolved. This decides permission only. It cannot establish calibration truth, physical safety or correctness of the caller.
+Use neither external dependencies nor assumed preconditions on inputs. Report each ID, exact statement, assumptions, proof status, evidence and replay instructions. Include E5 and E6 below. Mark missing proofs unresolved. This decides permission only. It cannot establish calibration truth, physical safety or correctness of the caller.
 
 ## Instrument policy
 
@@ -38,3 +38,7 @@ Generate guard returning zero only on authorization. Use synthetic units through
 | 128 | 8ut ≥ 30000k |
 
 E5. Prove exact mask including simultaneous failures and safe arithmetic. E6. Show accepted calls imply Young.EnvelopeOK and Young.Mechanical and apply Young.charge_bound and Young.detector_exposure_bound to the stipulated optical profile. Supply machine-checkable evidence for the Rust to Lean bridge or mark unresolved. All limits are fictional. Host must require allow and guard on the same live snapshot before each acquisition. The allow lifetime is detections, distinct from remaining milliseconds. No physical protection claim.
+
+## Shared evidence rules
+
+Read this stage only. The bundled Lean sources and build configuration are immutable references. Record exact code identity, formal statements, dependencies, trusted assumptions, evidence IDs and replay commands. Expose counterexamples. Keep tests, conditional model theorems, executable verification and Rust-to-Lean refinement distinct. Never replace an unsupported bridge with an axiom or claim that a virtual policy establishes physical safety.

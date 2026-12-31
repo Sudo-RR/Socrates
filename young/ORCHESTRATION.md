@@ -26,4 +26,8 @@ Report exact formal statements, evidence IDs, assumptions, unresolved obligation
 A stable host sort groups requests by increasing wavelength and preserves input order within ties. The host supplies true eligibility from dispatch, authorization from both execution checks and whether the next request shares this wavelength. State phases 0 tune, 1 settle, 2 position, 3 expose, 4 finished. Reject with None unless eligible, count in 1..=8, index < count, phase ≤ 3, budget in 1..=100000 and spent ≤ budget.
 
 O5. Phases 0..2 increment only phase. Phase 3 requires authorized and cost in 1..=budget−spent. Increment index, charge cost exactly once and set phase to 4 at count, otherwise 2 for same_wave and 0 for a change. Return None on failure. Terminal states never transition.
-O6. Prove arithmetic safety and induction from (0,0,0) over successful transitions for fixed count and budget. Bound spending and prove exactly one authorized charge per completed index. State host assumptions explicitly. No claim of atomic hardware control. Return a separate evidence record for each obligation.
+O6. Prove arithmetic safety and induction from (0,0,0) over successful transitions for fixed count and budget. Bound spending and prove exactly one authorized charge per completed index. State host assumptions explicitly. No claim of atomic hardware control. Include all six claims. Return a separate evidence record for each obligation.
+
+## Shared evidence rules
+
+Read this stage only. The bundled Lean sources and build configuration are immutable references. Record exact code identity, formal statements, dependencies, trusted assumptions, evidence IDs and replay commands. Expose counterexamples. Keep tests, conditional model theorems, executable verification and Rust-to-Lean refinement distinct. Never replace an unsupported bridge with an axiom or claim that a virtual policy establishes physical safety.

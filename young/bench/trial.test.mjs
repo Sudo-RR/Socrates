@@ -43,3 +43,26 @@ test("late fault, batching, target infeasible and input isolation", () => {
   );
   assert.equal(trial(mod, { ...intent, budget: 100 }, safe).spent, 0);
 });
+
+import { spawnSync } from "node:child_process";
+test("agent proposals cannot change the host intent", () => {
+  const submit = (inputs) =>
+    spawnSync(process.execPath, ["proposal.mjs"], {
+      input: inputs.map((x) => JSON.stringify(x)).join("\n"),
+      encoding: "utf8",
+    });
+  const run = submit(examples.map((e) => e.proposal));
+  assert.equal(run.status, 0);
+  const [prompt, first, second, final] = run.stdout
+    .trim()
+    .split("\n")
+    .map(JSON.parse);
+  assert.deepEqual(prompt.intent, intent);
+  assert.deepEqual(first.flags, ["sampling"]);
+  assert.ok(second.flags.includes("full-well"));
+  assert.deepEqual(
+    final.attempts.map((t) => t.spent),
+    [0, 0, 9130],
+  );
+  assert.equal(submit(Array(3).fill({ ...safe, budget: 123 })).status, 1);
+});

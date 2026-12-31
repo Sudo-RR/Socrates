@@ -754,17 +754,27 @@ function showAttempt(i) {
   });
   const msg = $("decision");
   msg.style.color = t.status === "complete" ? "#69e6c3" : "#ffc58c";
-  msg.textContent =
+  const sample = t.plans?.find((p) => p.error === "sampling");
+  const drift = t.frames.filter((f) => f.drift);
+  const { power, divisor, ms } = t.proposal;
+  const info =
     t.status === "blocked"
-      ? i === 0
-        ? "Blocked · 1.33 pixels per fringe · minimum 4"
-        : "Blocked · " + t.flags.join(" / ") + " · no exposure"
-      : (i === 3
-          ? "Review · 350 µm offset injected · RMS residual above 5 e⁻"
-          : "Accepted · ND2 · 10 ms · 100 power units") +
-        " · " +
-        t.spent +
-        " simulated electrons";
+      ? sample
+        ? sample.pixels.toFixed(2) + " pixels per fringe · minimum 4"
+        : t.flags.join(" / ")
+      : drift.length
+        ? drift.length + " frames above 5 e⁻ RMS · injected shift 350 µm"
+        : (divisor === 100 ? "ND2" : "Unfiltered") +
+          " · " +
+          ms +
+          " ms · " +
+          power +
+          " power units";
+  msg.textContent = [
+    { blocked: "Blocked", complete: "Accepted", review: "Review" }[t.status],
+    info,
+    t.spent + " simulated electrons",
+  ].join(" · ");
   $("audit").textContent = JSON.stringify(
     t,
     (k, v) => (k === "counts" ? undefined : v),
