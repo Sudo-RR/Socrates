@@ -1,3 +1,5 @@
+import { capture, replay } from "./record.mjs";
+import { canonical } from "./study.mjs";
 import {
   draft,
   history,
@@ -192,7 +194,45 @@ export function studio(module, simulate) {
       )[0],
     );
   };
+  const build = $("studio").dataset.build;
+  $("buildLabel").textContent = "Build " + build.slice(0, 12);
+  let record;
+  function evidence() {
+    if (!record) return;
+    const same =
+      !dirty && canonical(record.review.study) === canonical(state.value);
+    $("boundStudy").textContent =
+      (same ? "Matches current design" : "Earlier design · settings changed") +
+      " · " +
+      record.outcome +
+      " · " +
+      record.trace.job.spent.toLocaleString() +
+      " synthetic hits";
+    $("recordSave").disabled = false;
+  }
+  $("recordSave").onclick = () => download("young-record", record);
+  $("recordOpen").onclick = () => $("recordFile").click();
+  $("recordFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const label = $("replayState");
+    try {
+      if (file.size > 2000000) throw Error("File exceeds 2 MB");
+      const result = replay(module, JSON.parse(await file.text()), build);
+      label.textContent =
+        "File reproduced · " +
+        result.outcome +
+        " · " +
+        result.trace.job.spent +
+        " simulated hits. No proof status changed.";
+    } catch (err) {
+      label.textContent = "Replay failed · " + err.message;
+    } finally {
+      e.target.value = "";
+    }
+  };
   function render() {
+    evidence();
     const d = state.value,
       { setup: s, objective: o } = d;
     $("backEdit").disabled = !state.canUndo;
@@ -339,6 +379,7 @@ export function studio(module, simulate) {
   }
   $("purpose").oninput = () => {
     dirty = true;
+    evidence();
     message("Apply the objective to refresh the preview.");
     for (const id of ["sendSweep", "reviewFile", "saveStudy"])
       $(id).disabled = true;
@@ -403,7 +444,12 @@ export function studio(module, simulate) {
     safe(() => {
       const d = state.value;
       preview(module, d);
-      simulate(d);
+      simulate(d, (trace) =>
+        safe(() => {
+          record = capture(module, d, trace, build);
+          evidence();
+        }),
+      );
     });
   render();
 }

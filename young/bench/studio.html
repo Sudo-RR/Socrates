@@ -1,4 +1,4 @@
-<section id="studio" hidden aria-label="Optical design studio">
+<section id="studio" data-build="BUILD_ID" hidden aria-label="Optical design studio">
 <div class="row toolstrip">
 <div class="row"><button id="backEdit">Undo</button><button id="forwardEdit">Redo</button><button id="loadStudy">Open study</button><input id="studyFile" type="file" accept=".json" hidden><button id="saveStudy">Save study</button></div>
 <div class="row"><button id="reviewFile">Review packet ↓</button><button id="sendSweep">Simulate campaign →</button></div>
@@ -24,6 +24,11 @@
 <p>Paste four setup fields from the agent protocol. The objective stays fixed.</p>
 <textarea id="agentSetup" rows="6" aria-label="Agent setup JSON"></textarea><button id="applyAgent">Inspect proposal</button></details>
 </section>
+<section id="evidenceDock"><h2>Run evidence</h2><p id="boundStudy" role="status">No Studio campaign yet.</p>
+<button id="recordSave" disabled>Export record</button>
+<button id="recordOpen">Replay file</button>
+<input type="file" hidden id="recordFile" accept=".json">
+<p id="replayState" role="status"></p><small id="buildLabel"></small></section>
 </div>
 <div class="dock" id="models">
 <section id="drawing">
