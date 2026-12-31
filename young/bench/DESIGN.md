@@ -8,7 +8,7 @@ Open on the apparatus. Workbench pairs a live optical view with the detector on 
 
 ## Visual rules
 
-Use navy panels with a blue selection accent. Keep the apparatus on the left and the proof inspector on the right. Reserve spectral colours for light and data. Label every decision in text and use tabular figures for measurements.
+Use navy panels with a blue selection accent. Keep the apparatus on the left and the proof inspector on the right. Use a labelled blue false-colour display for the workbench at every wavelength. Keep the expected curve amber and the count bars cyan. Use embedded IBM Plex Sans for the interface and Plex Mono for measurements, source and logs. Label every decision in text and use tabular figures for measurements.
 
 Keep prediction and acquisition distinct. A zero-count preview renders model probabilities with square-root display scaling for visibility. It never populates the acquisition buffer. The first hit replaces the preview with actual simulated counts. Never display proof status based on the geometry check alone.
 

@@ -19,6 +19,16 @@ const chromium = require("@sparticuz/chromium"),
     });
     await p.goto("file://" + process.cwd() + "/young-lab.html");
     await p.waitForTimeout(500);
+    await p.evaluate(() => document.fonts.ready);
+    assert(
+      await p.evaluate(() =>
+        ["Plex", "PlexMono"].every((name) =>
+          Array.from(document.fonts).some(
+            (face) => face.family === name && face.status === "loaded",
+          ),
+        ),
+      ),
+    );
     assert.equal(await p.innerText("#displayMode"), "Prediction");
     assert.equal(await p.locator("#lemmas button").count(), 11);
     await p.click("#inspectProof");

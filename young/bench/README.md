@@ -32,9 +32,9 @@ Switch between 3D bench, Theory and Verification without resetting the detector.
 
 Select a theorem in the right panel and choose **Read proof** to inspect its Lean source. The build embeds the theory files. Run `lake build` from young/ to independently check them against the pinned dependencies. The browser displays source and computes numeric premises. It does not invoke Lean, verify imported files or certify the Rust code.
 
-The spacing plot shows the lower-endpoint model across 400–700 nm. The single-slit curve is normalized to its peak. Residuals subtract predicted counts at the current total from the detector bins. Each small plot scales independently. **Load run JSON** previews counts from **Export run** without replacing the active apparatus. A successful import only checks the count format and total.
+The spacing plot shows the lower-endpoint model across 400–700 nm. The single-slit curve is normalized to its peak. Residuals subtract predicted counts at the current total from the detector bins. Each small plot scales independently. The blue workbench uses false colour across wavelengths. Read wavelength from the control or observation caption. **Load run JSON** previews counts from **Export run** without replacing the active apparatus. A successful import only checks the count format and total.
 
-**Export scene .usda** writes an OpenUSD snapshot of visible triangle meshes in world coordinates, basic display colours and lower-endpoint settings on /Bench. WebGL 2 is required. This is a diagram with exaggerated dimensions. It omits textures, animated effects, proof evidence and executable behaviour. For a topology check after the browser smoke test, use Python with usd-core installed:
+**Export USD** writes an OpenUSD snapshot of visible triangle meshes in world coordinates, basic display colours and lower-endpoint settings on /Bench. WebGL 2 is required. This is a diagram with exaggerated dimensions. It omits textures, animated effects, proof evidence and executable behaviour. For a topology check after the browser smoke test, use Python with usd-core installed:
 
 ```python
 from pxr import Usd, UsdGeom

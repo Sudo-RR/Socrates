@@ -130,10 +130,10 @@ function bench() {
   const tile = document.createElement("canvas");
   tile.width = tile.height = 80;
   let t = tile.getContext("2d");
-  t.fillStyle = "#485967";
+  t.fillStyle = "#334559";
   t.fillRect(0, 0, 80, 80);
   for (let [r, c, y] of [
-    [10, "#7d909e", 42],
+    [10, "#6a8099", 42],
     [10, "#152333", 40],
     [6, "#070f16", 40],
   ]) {
@@ -343,7 +343,8 @@ function configure() {
   blocked = rust.configure(...values, delta, 42, $("mode").selectedIndex);
   n = rust.metric(3);
   expected = Array.from({ length: n }, (_, i) => rust.probability(i));
-  color = "hsl(" + Math.max(0, Math.min(274, (650 - w) * 1.16)) + ",100%,65%)";
+  // Consistent false-colour transfer across wavelengths. Values remain in nm.
+  color = "#379fff";
   refresh(
     design,
     { control, current: expected },
@@ -359,12 +360,11 @@ function configure() {
       ? "Blocked · Increase distance or reduce pixel pitch."
       : "Blocked · Reduce distance to fit five periods."
     : "Pass · Both geometric checks hold across the tolerance range.";
-  $("gate").style.cssText = blocked
-    ? "background:#391f21;color:#ffbb97"
-    : "background:#082f35;color:#5cebc9";
+  $("gate").dataset.blocked = String(!!blocked);
   $("run").disabled = !!blocked;
   $("run").textContent = "Start run";
-  ink.fillStyle = "#030808";
+  $("run").dataset.running = "false";
+  ink.fillStyle = "#020913";
   ink.fillRect(0, 0, 1200, 190);
   draw();
 }
@@ -381,7 +381,7 @@ function draw() {
   $("displayMode").textContent = total ? "Acquired" : "Prediction";
   if (total) ctx.drawImage(strip, 0, 0);
   else {
-    ctx.fillStyle = "#050d14";
+    ctx.fillStyle = "#020913";
     ctx.fillRect(0, 0, 1200, 190);
     ctx.fillStyle = color;
     const max = Math.max(...expected);
@@ -391,7 +391,19 @@ function draw() {
     });
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = "#60dbc5";
+  ctx.strokeStyle = "#1c344f";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= 1200; x += 100) {
+    ctx.moveTo(x, 200);
+    ctx.lineTo(x, 336);
+  }
+  for (let y = 206; y <= 336; y += 32.5) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(1200, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#57c6ff";
   bins.forEach((v, i) =>
     ctx.fillRect((i * 1200) / n, 336, 1200 / n, (-130 * v) / peak),
   );
@@ -400,7 +412,7 @@ function draw() {
     ctx.lineTo(((i + 0.5) * 1200) / n, 336 - (130 * v * exposure) / peak),
   );
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "#ffca78";
+  ctx.strokeStyle = "#f3c988";
   ctx.stroke();
   $("total").textContent =
     total.toLocaleString() +
@@ -439,6 +451,7 @@ $("reset").onclick = configure;
 $("run").onclick = () => {
   if (total === design.events) configure();
   active = !active;
+  $("run").dataset.running = String(active);
   consoleUI.note(active ? "Acquisition started" : "Acquisition paused");
   $("run").textContent = active ? "Pause" : "Resume";
 };
@@ -496,6 +509,7 @@ function frame(now) {
       active = false;
       part = 0;
       $("run").textContent = "Replay";
+      $("run").dataset.running = "false";
     }
     draw();
   }
@@ -628,7 +642,7 @@ function stepCampaign() {
   if (c?.bins) {
     measured = c.bins;
     total = c.n;
-    ink.fillStyle = "#030808";
+    ink.fillStyle = "#020913";
     ink.fillRect(0, 0, 1200, 190);
     ink.fillStyle = color;
     ink.globalAlpha = 0.73;
@@ -649,11 +663,7 @@ function stepCampaign() {
   $("phases").replaceChildren(
     ...job.graph.map((s) => {
       const el = document.createElement("span");
-      el.style.cssText =
-        "padding:5px 7px;border-radius:4px;font-size:11px;background:" +
-        ({ done: "#14554c", running: "#845710", aborted: "#873c39" }[
-          s.status
-        ] || "#1d2c38");
+      el.dataset.status = s.status;
       el.textContent = s.id;
       el.title = s.status;
       return el;
@@ -682,8 +692,7 @@ function stepCampaign() {
   $("results").replaceChildren(
     ...job.results.map((r) => {
       const el = document.createElement("div");
-      el.style.cssText =
-        "flex:1;min-width:165px;padding:12px;background:#10272b;border-radius:8px";
+
       const label = document.createElement("small");
       label.textContent =
         r.w +

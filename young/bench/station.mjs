@@ -59,6 +59,10 @@ function graph(canvas, values, tint, center = false) {
   for (let i = 0; i <= 540; i += 54) c.strokeRect(i, 0, 54, 156);
   for (let i = 0; i < 156; i += 39) c.strokeRect(0, i, 540, 39);
   const max = Math.max(0.0000001, ...values.map(Math.abs));
+  if (center) {
+    c.strokeStyle = "#42617d";
+    c.strokeRect(0, 78, 540, 0);
+  }
   c.beginPath();
   values.forEach((n, i) =>
     c.lineTo(
@@ -67,8 +71,18 @@ function graph(canvas, values, tint, center = false) {
     ),
   );
   c.strokeStyle = tint;
-  c.lineWidth = 3;
+  c.lineWidth = 3.5;
   c.stroke();
+  if (!center) {
+    c.lineTo(540, 148);
+    c.lineTo(0, 148);
+    c.closePath();
+    const wash = c.createLinearGradient(0, 0, 0, 148);
+    wash.addColorStop(0, tint + "3a");
+    wash.addColorStop(1, tint + "04");
+    c.fillStyle = wash;
+    c.fill();
+  }
 }
 export function station({ scene, $ }) {
   let current,
@@ -174,7 +188,8 @@ export function station({ scene, $ }) {
         Array.from({ length: 101 }, (_, i) => ((400 + i * 3) * l) / d),
         "#60dfff",
       );
-      $("trend").nextElementSibling.textContent =
+      $("trendHi").textContent = ((700 * l) / d / 1000).toPrecision(3);
+      $("trend").parentElement.nextElementSibling.textContent =
         ((400 * l) / d / 1000).toFixed(2) +
         " → " +
         ((700 * l) / d / 1000).toFixed(2) +
@@ -187,6 +202,9 @@ export function station({ scene, $ }) {
     }
     const diff = bins.map((x, i) => x - total * expected[i]);
     graph($("resid"), diff, "#55ebff", true);
+    const scale = Math.max(...diff.map(Math.abs));
+    $("residHi").textContent = scale ? "+" + scale.toFixed(1) : "–";
+    $("residLo").textContent = scale ? "−" + scale.toFixed(1) : "–";
     $("err").textContent = total
       ? "RMS " +
         Math.sqrt(diff.reduce((a, x) => a + x * x, 0) / bins.length).toFixed(2)
