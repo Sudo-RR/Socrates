@@ -19,7 +19,7 @@ def compile_deck(spec):
     ac = spec.get("analysis","transient") == "ac"
     if spec.get("analysis","transient") not in ("ac","transient"):
         raise ValueError("Unknown analysis")
-    lines = ["PDL circuit", ".model diode D(Is=1e-14 N=1)", ".model bipolar NPN(Bf=100)"]
+    lines = ["PDL circuit", ".model DLAB D (Is=1e-14 N=1)", ".model QLAB NPN (Bf=100)"]
     connected = {"0"}
     edges = []
     for i, part in enumerate(parts, 1):
@@ -34,10 +34,10 @@ def compile_deck(spec):
             if base in (a,b):
                 raise ValueError("Use distinct transistor terminals")
             edges.append({base,b})
-            lines.append(f"Q{i} {a} {base} {b} bipolar {value}")
+            lines.append(f"Q{i} {a} {base} {b} QLAB area={value}")
             continue
         if kind=="D":
-            lines.append(f"D{i} {a} {b} diode {value}")
+            lines.append(f"D{i} {a} {b} DLAB area={value}")
             continue
         if kind=="S":
             hz=part["hz"]
