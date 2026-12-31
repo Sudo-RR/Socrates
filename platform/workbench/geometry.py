@@ -11,7 +11,7 @@ def number(v):
     return v
 
 
-def build(p):
+def solid(p):
     if set(p) != {"format", "size", "features"} or p["format"] != "lab.part/1":
         raise ValueError("Unknown part format")
     h = number(p["size"])
@@ -46,10 +46,40 @@ def build(p):
         solids = ops[f["op"]](solids, tool)[0] if solids else tool
         if len(solids) != 1 or solids[0][0] != 3:
             raise ValueError("Each operation must produce one connected solid")
+    return solids[0]
+
+
+def build(p):
+    p = p.copy()
+    mates = p.pop("mates", [])
+    if not isinstance(mates, list) or len(mates) > 7:
+        raise ValueError("Maximum eight assembly bodies")
+    occ = gmsh.model.occ
+    h = number(p["size"])
+    bodies = [solid(p)]
+    boxes = [np.array(occ.getBoundingBox(*bodies[0])).reshape(2, 3)]
+    for mate in mates:
+        if set(mate) != {"features", "axis", "gap"} or mate["axis"] not in ("x","y","z"):
+            raise ValueError("Expected axis, gap and component features")
+        gap = number(mate["gap"])
+        if gap < 1e-5:
+            raise ValueError("Assembly gaps must be at least 10 µm")
+        body = solid(dict(p, features=mate["features"]))
+        box = np.array(occ.getBoundingBox(*body)).reshape(2, 3)
+        axis = "xyz".index(mate["axis"])
+        prior = boxes[-1]
+        delta = prior.mean(axis=0) - box.mean(axis=0)
+        delta[axis] = prior[1,axis] + gap - box[0,axis]
+        box += delta
+        for other in boxes:
+            if np.all(box[1] >= other[0]) and np.all(other[1] >= box[0]):
+                raise ValueError("Assembly bounding boxes intersect")
+        occ.translate([body], *delta)
+        boxes.append(box)
+        bodies.append(body)
     occ.synchronize()
-    volume = occ.getMass(*solids[0])
-    bounds = np.array(gmsh.model.getBoundingBox(*solids[0])).reshape(2, 3)
-    if np.prod(np.maximum(1, (bounds[1]-bounds[0])/h)) > 30000:
+    volume = sum(occ.getMass(*body) for body in bodies)
+    if sum(np.prod(np.maximum(1, (b[1]-b[0])/h)) for b in boxes) > 30000:
         raise ValueError("Mesh budget exceeded. Increase element size.")
     gmsh.write("part.step")
     return h, volume

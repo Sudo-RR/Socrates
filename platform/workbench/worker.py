@@ -40,6 +40,8 @@ def field(points, cells, name, values):
 
 def study(project, mode):
     project = project.copy()
+    if project.get("mates") and mode != "mesh":
+        raise ValueError("Assembly contact and support conditions are unspecified. Mesh only.")
     cfg = settings(project.pop("physics", {}))
     gmsh.initialize()
     try:

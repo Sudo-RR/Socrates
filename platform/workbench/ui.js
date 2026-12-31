@@ -248,7 +248,11 @@ function open(p) {
   } else if (
     p.format !== "lab.part/1" ||
     !Array.isArray(p.features) ||
-    p.features.length > 32
+    p.features.length > 32 ||
+    (p.mates !== undefined &&
+      (!Array.isArray(p.mates) ||
+        p.mates.length > 7 ||
+        p.mates.some((m) => !m || !Array.isArray(m.features))))
   )
     throw Error("Unknown project");
   solid = p.format === "lab.part/1";
@@ -286,6 +290,7 @@ await safe(async () => {
 })();
 function drawPart() {
   const fs = project.features;
+  assemblyControls(fs);
   selected = Math.min(selected ?? 0, fs.length - 1);
   for (const [shape, d] of Object.entries({
     box: { dx: 0.1, dy: 0.02, dz: 0.02 },
@@ -366,6 +371,7 @@ function drawPart() {
     thermal: "Elmer · heat",
     elastic: "CalculiX · tension",
   })) {
+    if (project.mates?.length && mode !== "mesh") continue;
     button(actions, title, async () => {
       const rev = ++revision;
       status("Running " + mode + "…");
@@ -774,6 +780,8 @@ $("evaluate").onclick = async () => {
       probe: $("probe").value,
       target: $("goal").valueAsNumber,
       method: $("method").value,
+      hypothesis: $("claim").value,
+      margin: $("margin").valueAsNumber,
       tolerance: $("band").valueAsNumber,
     });
     if (rev !== generationSweep) return;
@@ -807,6 +815,32 @@ $("evaluate").onclick = async () => {
       table,
       "Step Δ compares dt and dt/2 at fixed duration. Slope uses adjacent settings. ",
     );
+    if (data.hypothesis) {
+      const h = data.hypothesis;
+      const summary = document.createElement("p");
+      summary.textContent =
+        "Sampled trend · " +
+        h.verdict +
+        " · " +
+        h.checks.length +
+        " intervals. Both time steps tested.";
+      out.append(summary);
+      for (const c of h.checks.filter((c) => c.verdict !== "supported")) {
+        const line = document.createElement("p");
+        line.textContent =
+          c.verdict +
+          " · A " +
+          c.interval.join(" → ") +
+          (c.second == null ? "" : " · B " + c.second) +
+          " · changes " +
+          c.coarse_delta.toPrecision(5) +
+          " / " +
+          c.refined_delta.toPrecision(5) +
+          " " +
+          data.unit;
+        out.append(line);
+      }
+    }
     button(out, "Export evidence", () =>
       save("sweep.json", JSON.stringify(data, null, 2)),
     );
@@ -1359,5 +1393,58 @@ function sketch(vertices) {
         vertices.splice(i, 1);
         edit();
       });
+  });
+}
+
+function assemblyControls(fs) {
+  function attach(features) {
+    if (
+      !fs.length ||
+      !Array.isArray(features) ||
+      !features.length ||
+      features.length > 32
+    )
+      throw Error("Create a base and select a single solid");
+    if (project.mates?.length >= 7) throw Error("Maximum eight bodies");
+    (project.mates ??= []).push({
+      axis: "x",
+      gap: 0.01,
+      features: structuredClone(features),
+    });
+    edit();
+  }
+  button(lib, "Duplicate body", () => attach(fs));
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = ".json";
+  const original = project;
+  file.onchange = safe(async () => {
+    const f = file.files[0];
+    if (!f || f.size > 1048576) throw Error("Choose a part under 1 MiB");
+    const part = JSON.parse(await f.text());
+    if (
+      project !== original ||
+      part.format !== "lab.part/1" ||
+      part.mates?.length
+    )
+      throw Error("Select a single lab.part/1 solid");
+    attach(part.features);
+  });
+  button(lib, "Attach part", () => file.click());
+  if (!project.mates?.length) return;
+  graph.append(
+    "Assembly · mesh only. Each body follows the previous one with aligned transverse centres.",
+  );
+  project.mates.forEach((mate, i) => {
+    field("Body " + (i + 2) + " · axis", mate.axis, (v) => (mate.axis = v), [
+      "x",
+      "y",
+      "z",
+    ]);
+    field("Gap " + (i + 2) + " · m", mate.gap, (v) => (mate.gap = v));
+    button(panel, "Detach body " + (i + 2), () => {
+      project.mates.splice(i, 1);
+      edit();
+    });
   });
 }

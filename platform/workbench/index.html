@@ -92,6 +92,21 @@
       <label>Also vary<select id="axisB"></select></label
       ><label>Second settings<input id="valuesB" /></label>
     </div>
+    <label
+      >As A increases<select id="claim">
+        <option value="none">No hypothesis</option>
+        <option value="increasing">Output increases</option>
+        <option value="decreasing">Output decreases</option>
+        <option value="constant">Output stays constant</option>
+      </select></label
+    ><label
+      >Absolute change margin<input
+        id="margin"
+        type="number"
+        min="0"
+        step="any"
+        value="0"
+    /></label>
     <button id="evaluate">Evaluate settings</button>
     <section id="ranking" role="status"></section>
   </dialog>
