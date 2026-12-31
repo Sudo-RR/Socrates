@@ -1601,3 +1601,80 @@ button($("addPart"), "AC response", async () => {
     if (token === acquisition) wave.textContent = e.message;
   }
 });
+
+const discoveryResult = $("discoveryResult");
+$("discover").onclick = () => $("discovery").showModal();
+$("closeDiscovery").onclick = () => $("discovery").close();
+$("discoverForm").oninput = () => discoveryResult.replaceChildren();
+$("discoverForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const request = {
+    budget: $("budget").valueAsNumber,
+    sigma: $("sigma").valueAsNumber,
+    seed: $("noiseSeed").valueAsNumber,
+  };
+  const controls = Array.from(event.target.elements);
+  controls.forEach((c) => (c.disabled = true));
+  discoveryResult.textContent =
+    "Selecting voltages and running ngspice and preCICE…";
+  try {
+    const data = await api("discovery", request);
+    const final = data.history.at(-1);
+    discoveryResult.textContent =
+      data.leader +
+      " · " +
+      data.verdict +
+      " · " +
+      data.history.length +
+      " training runs · " +
+      data.stop;
+    const grid = document.createElement("table");
+    grid.style.cssText =
+      "width:100%;text-align:right;font:12px monospace;line-height:2";
+    const addRow = (items, tag = "td") => {
+      const row = grid.insertRow();
+      for (const value of items) {
+        const cell = document.createElement(tag);
+        cell.textContent = value;
+        row.append(cell);
+      }
+    };
+    const laws = Object.keys(final.posterior);
+    addRow(["V", "Reading", ...laws], "th");
+    for (const step of data.history)
+      addRow([
+        step.volts,
+        step.observed.toFixed(4),
+        ...laws.map((k) => (step.posterior[k] * 100).toFixed(1) + "%"),
+      ]);
+    const scroll = document.createElement("div");
+    scroll.style.overflow = "auto";
+    scroll.append(grid);
+    discoveryResult.append(
+      scroll,
+      "Probabilities assume the listed models and specified noise. Held-out readings never update the model.",
+    );
+    for (const test of data.holdout) {
+      const line = document.createElement("p");
+      line.textContent =
+        test.volts +
+        " V · predicted " +
+        test.predicted.toFixed(4) +
+        " ± " +
+        test.predictive_sd.toFixed(4) +
+        " (1 SD) · observed " +
+        test.observed.toFixed(4) +
+        " · error " +
+        test.standardized_error.toFixed(2) +
+        " SD";
+      discoveryResult.append(line);
+    }
+    button(discoveryResult, "Export discovery", () =>
+      save("discovery.json", JSON.stringify(data, null, 2)),
+    );
+  } catch (error) {
+    discoveryResult.textContent = error.message;
+  } finally {
+    controls.forEach((c) => (c.disabled = false));
+  }
+};

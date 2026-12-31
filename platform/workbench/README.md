@@ -94,3 +94,7 @@ In Solids use Duplicate body or Attach part with a saved single-body part JSON. 
 Before evaluating a sweep, choose a prediction about the output as the first parameter increases. Adjacent sorted samples must increase or decrease by more than the absolute margin in output units, or stay within that margin for the constant option. Two-parameter studies hold the second setting fixed for each comparison. For bisection, only the sampled points count.
 
 The report compares increments at both time steps. A failing interval at both resolutions contradicts the claim. Otherwise any disagreement is inconclusive. Support requires agreement on every interval. Export evidence for all increments, inputs and resolutions. These deterministic checks cannot establish a law between samples, statistical significance, experimental truth or formal verification. Choose No hypothesis for the previous workflow.
+
+## Adaptive discovery
+
+With the [heated mirror dependencies](MIRROR.md) and both release binaries installed, start the workbench, open Discovery and select Run discovery. See [the inference protocol](DISCOVERY.md) for assumptions, evidence and failure cases.

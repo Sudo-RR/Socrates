@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: cargo build --release --manifest-path platform/sim/Cargo.toml --bin experiment-contract
+      - run: cargo build --release --manifest-path platform/sim/Cargo.toml
       - run: |
           sudo apt-get update
           wget --timeout=30 --tries=3 -nv https://github.com/precice/precice/releases/download/v3.5.0/libprecice3_3.5.0_noble.deb
@@ -26,6 +26,15 @@ jobs:
           python3 mirror_benchmark.py evidence
           python3 -m pip freeze > evidence/python-packages.txt
           dpkg-query -W ngspice 'libprecice*' > evidence/native-packages.txt
+      - name: Run adaptive discovery through the browser and export evidence
+        run: |
+          cd platform/workbench
+          python3 test_discovery.py
+          python3 server.py &
+          trap 'kill $!' EXIT
+          cd ../../young/bench
+          npm ci --ignore-scripts
+          node discovery.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -64,6 +64,8 @@ class Handler(BaseHTTPRequestHandler):
                                    if spec.get("engine") == "meep" else sys.executable)
                     execute([interpreter, ROOT / "engines.py"], data, tmp)
                     return self.respond((Path(tmp) / "result.json").read_bytes())
+                if self.path == "/discovery":
+                    return self.respond(execute([sys.executable, ROOT / "discovery.py"], data, tmp))
                 if self.path == "/experiment":
                     return self.respond(execute([sys.executable, ROOT / "composition.py"], data, tmp))
                 if self.path == "/electrothermal":
