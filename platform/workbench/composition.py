@@ -23,7 +23,10 @@ def execute(spec, validator=VALIDATOR, solve=run, solve_schedule=coupling):
     incoming = {(e["to"], e["input"]): e["from"] for e in graph["edges"]}
     values, traces = {}, {}
     # Preflight every parameter before invoking any solver.
-    domains = {"voltage_source": ("voltage", 0, 10),
+    domains = {"rms_heater": ("resistance", .1, 100),
+               "expanding_mirror": ("m_per_K", 1e-12, .001),
+               "fringe_detector": ("wavelength_nm", 100, 10000),
+               "voltage_source": ("voltage", 0, 10),
                "heater": ("power", 1, 20),
                "resistive_heater": ("resistance", .1, 100),
                "rc_response": ("tau", .05, 2)}
@@ -46,6 +49,8 @@ def execute(spec, validator=VALIDATOR, solve=run, solve_schedule=coupling):
                 raise ValueError("Invalid resistance")
         elif p:
             raise ValueError("Unexpected parameters")
+        if kind == "rms_heater" and nodes[incoming[node,"drive"]]["component"] != "rc_response":
+            raise ValueError("RMS transfer requires an RC waveform")
         if kind == "rc_response" and nodes[incoming[node,"drive"]]["component"] != "voltage_source":
             raise ValueError("RC adapter requires a constant voltage source")
     # Resolve constant electrical-to-thermal transfers before any solver runs.
@@ -72,6 +77,24 @@ def execute(spec, validator=VALIDATOR, solve=run, solve_schedule=coupling):
         kind = nodes[node]["component"]
         p = params[node]
         if kind in ("resistive_heater","voltage_schedule","scheduled_heater"):
+            continue
+        if kind == "rms_heater":
+            from electrothermal import powers
+            samples = traces[incoming[node,"drive"]]["samples"]
+            schedule = powers(samples,p["resistance"])
+            if any(not 0 <= value <= 20 for value in schedule):
+                raise ValueError("RMS power exceeds thermal adapter limit")
+            values[node] = schedule
+            continue
+        if kind in ("expanding_mirror","fringe_detector"):
+            mirror = kind == "expanding_mirror"
+            src = incoming[node, "rise" if mirror else "motion"]
+            def convert(x):
+                if mirror:
+                    return x*p["m_per_K"]
+                return math.cos(math.tau*x/(p["wavelength_nm"]*1e-9))**2
+            traces[node] = dict(engine="reference",unit="m" if mirror else "1",
+                                samples=[[t,convert(v)] for t,v in traces[src]["samples"]])
             continue
         if kind == "scheduled_body":
             power=values[incoming[node,"power"]]
