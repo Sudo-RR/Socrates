@@ -13,6 +13,7 @@ def run(*args):
 
 def elastic(points, cells, faces, groups, cfg):
     left, right = [np.unique(faces[groups == k]) + 1 for k in (1, 2)]
+    axis = "xyz".index(cfg["load_axis"])
     with open("bar.inp", "w") as f:
         print("*HEADING\nLab tensile test\n*NODE,NSET=ALLN", file=f)
         for i, xyz in enumerate(points, 1):
@@ -25,8 +26,15 @@ def elastic(points, cells, faces, groups, cfg):
         for i in left:
             print(f"{i},1,3,0.", file=f)
         print("*STEP\n*STATIC\n*CLOAD", file=f)
-        for i in right:
-            print(f"{i},1,{cfg['load_N']/len(right):.10g}", file=f)
+        weights = np.ones(len(right))
+        if cfg["distribution"] == "traction":
+            triangles = faces[groups==2]
+            a,b,c = points[triangles].transpose(1,0,2)
+            area = np.linalg.norm(np.cross(b-a,c-a),axis=1)/2
+            weights = np.bincount(triangles.ravel(), weights=np.repeat(area/3,3),
+                                  minlength=len(points))[right-1]
+        for i, share in zip(right, weights/weights.sum()):
+            print(f"{i},{axis+1},{cfg['load_N']*share:.10g}", file=f)
         print("*NODE PRINT,NSET=ALLN\nU\n*END STEP", file=f)
     run("ccx", "bar")
     u = np.full_like(points, np.nan)
@@ -34,7 +42,7 @@ def elastic(points, cells, faces, groups, cfg):
         data = line.split()
         if len(data) == 4 and data[0].isdigit():
             u[int(data[0])-1] = [float(v) for v in data[1:]]
-    return "Ux_m", u[:, 0]
+    return f"U{cfg['load_axis']}_m", u[:, axis]
 
 
 def thermal(points, cells, faces, groups, cfg):
@@ -55,6 +63,10 @@ def thermal(points, cells, faces, groups, cfg):
     with open("mesh.boundary", "w") as f:
         for i, (g, ids) in enumerate(boundary, 1):
             print(i, g, owners[tuple(sorted(ids))], 0, 303, *(ids+1), file=f)
+    end_condition = f"Temperature = {cfg['right_K']}"
+    if cfg["end"] == "convection":
+        end_condition = (f"Heat Transfer Coefficient = {cfg['film_W_m2K']}\n"
+                         f"  External Temperature = {cfg['right_K']}")
     Path("heat.sif").write_text(f'''Header
   Mesh DB "." "."
 End
@@ -102,7 +114,7 @@ Boundary Condition 1
 End
 Boundary Condition 2
   Target Boundaries(1) = 2
-  Temperature = {cfg["right_K"]}
+  {end_condition}
 End
 ''')
     run("ElmerSolver", "heat.sif")
@@ -139,7 +151,11 @@ End
     return "temperature_K", result
 
 # Default, minimum and maximum in SI units.
+CHOICES = {"support_axis": ("x","y","z"), "load_axis": ("x","y","z"),
+           "distribution": ("nodal","traction"), "end": ("fixed","convection"),
+           "support_side": ("min","max")}
 LIMITS = {
+    "film_W_m2K": (100, 1e-6, 1e8),
     "young_Pa": (2.1e11, 1, 1e14), "poisson": (.3, -.99, .499),
     "load_N": (100, -1e9, 1e9), "conductivity_W_mK": (45, 1e-6, 1e6),
     "left_K": (300, 0, 1e5), "right_K": (350, 0, 1e5),
@@ -148,9 +164,14 @@ LIMITS = {
 
 
 def settings(raw):
-    if not isinstance(raw, dict) or raw.keys() - LIMITS.keys():
+    if not isinstance(raw, dict) or raw.keys() - LIMITS.keys() - CHOICES.keys():
         raise ValueError("Unknown solver settings")
     result = {}
+    for key, choices in CHOICES.items():
+        value = raw.get(key, choices[0])
+        if value not in choices:
+            raise ValueError("Invalid "+key)
+        result[key] = value
     for key, (default, lo, hi) in LIMITS.items():
         value = raw.get(key, default)
         if type(value) not in (int, float) or not lo <= value <= hi:

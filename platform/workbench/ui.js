@@ -321,7 +321,21 @@ function drawPart() {
     });
   }
   field("Mesh size · m", project.size, (v) => (project.size = v));
+  for (const [key, choices] of Object.entries({
+    support_axis: ["x", "y", "z"],
+    support_side: ["min", "max"],
+    load_axis: ["x", "y", "z"],
+    distribution: ["nodal", "traction"],
+    end: ["fixed", "convection"],
+  }))
+    field(
+      key,
+      project.physics?.[key] ?? choices[0],
+      (v) => ((project.physics ??= {})[key] = v),
+      choices,
+    );
   const settings = {
+    film_W_m2K: 100,
     young_Pa: 2.1e11,
     poisson: 0.3,
     load_N: 100,
@@ -364,7 +378,7 @@ function drawPart() {
   }
   graph.append(document.createElement("hr"));
   graph.append(
-    "Elmer · left and right end temperatures along X. CalculiX · fixed left end, total axial load at right. Both require flat end faces. Use Mesh for other shapes.",
+    "Support face uses left_K or a clamp. Opposite face uses right_K (ambient for convection) or the signed load. Select two flat end faces.",
   );
   for (const [mode, title] of Object.entries({
     mesh: "Mesh",

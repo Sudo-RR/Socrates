@@ -34,6 +34,15 @@ with tempfile.TemporaryDirectory() as d:
             reversed_field = study(dict(part, physics={"left_K": 400, "right_K": 290}), mode)
             assert abs(reversed_field["high"] - 400) < .002
             assert abs(reversed_field["low"] - 290) < .002
+        if mode == "thermal":
+            film = study(dict(part, physics={"end":"convection","film_W_m2K":450}),mode)
+            assert abs(film["high"]-325)<.01, film["high"]
+            reverse = study(dict(part,physics={"support_axis":"y","support_side":"max"}),mode)
+            for xyz,val in zip(reverse["surface"]["points"],reverse["surface"]["values"]):
+                assert abs(val-(350-2500*xyz[1]))<.01
+        if mode == "elastic":
+            transverse = study(dict(part,physics={"load_axis":"y","distribution":"traction"}),mode)
+            assert transverse["field"]=="Uy_m" and transverse["high"]>0
         print(mode, result["nodes"], result["low"], result["high"])
     part["features"].append(dict(shape="cylinder", op="cut", x=.05, y=.01, z=-.01,
                                   radius=.004, height=.04))
