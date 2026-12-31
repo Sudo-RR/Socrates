@@ -64,3 +64,15 @@ All runs here produce synthetic, unverified data. Build both Rust binaries with 
 6. Drag signal blocks, move the inspector and store a named copy in Projects. These copies use browser storage on this origin. Save project exports just the signal or solid model. Circuit acquisitions, experiment plans and sweep evidence have separate exports.
 
 The experiment editor supports the current composition registry. Solids, signal feedback and custom circuit networks retain separate formats and cannot yet be wired as arbitrary native solver participants. Layout controls swap or hide side panels. Solid editing uses feature parameters and a rotatable, zoomable result surface. No instrument drivers, proof submission or physical validation are involved.
+
+### Circuit to thermal body
+
+In Circuit lab add a 5 Ω resistor between net 1 and ground, set the existing voltage source to 5 V, probe net 1 for one second, acquire and choose Heat grounded load. With preCICE installed expect 0.5 K. Only the selected grounded resistor contributes. The transfer integrates squared piecewise linear voltage over ten intervals, holding the first sample back to zero. A 5 Ω equivalent heater reproduces the interval energies. The circuit receives no thermal feedback. Export includes the original deck and equivalent plan. Existing acquisitions remain usable independently if this adapter is removed.
+
+### Adaptive sweeps
+
+Choose Bisection in Sweep and give two distinct endpoints. For the RC example try source voltages 4 and 6, filter target 3.3 and tolerance 0.001. The solver uses the refined response to choose the next midpoint, stopping at the target band, a missing bracket, machine precision or 16 candidates. Evidence stores evaluation order separately from sorted sensitivities. Use continuous responses for root finding. A jump can straddle the target without ever reaching it. Existing plans default to fixed grids. Remove the method field to replay a fixed grid on older versions.
+
+### Sketch extrusion
+
+Start a new solid and choose + extrusion. Drag XY corners with millimetre snapping or edit their local coordinates in metres in the inspector. Click empty space to append, then set height and mesh. A single simple polygon with 3–48 corners extrudes along positive Z. Use subsequent Boolean cuts for holes. The worker rejects crossings, collinear corners and very short edges. Existing primitives are unchanged. Older workers require removing extrusion features or consuming the exported STEP instead.

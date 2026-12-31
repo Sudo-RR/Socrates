@@ -27,6 +27,10 @@ const { chromium } = require("playwright-core"),
     await p.fill("#goal", "3.16");
     await click("Evaluate settings");
     await p.getByText(/Closest setting 5 · within tolerance/).waitFor();
+    await p.selectOption("#method", "bisect");
+    await p.fill("#gridValues", "4,6");
+    await click("Evaluate settings");
+    await p.getByText(/target reached/).waitFor();
     await click("Apply closest");
     await click("Projects");
     await p.fill("#projectName", "RC baseline");
@@ -64,6 +68,11 @@ const { chromium } = require("playwright-core"),
       await p.getByText("field.vtu", { exact: true }).waitFor();
       await p.getByText("part.usda", { exact: true }).waitFor();
     }
+    await click("New");
+    await click("+ extrusion");
+    await p.locator("#graph canvas").waitFor();
+    await click("Mesh");
+    await p.locator("#results canvas").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

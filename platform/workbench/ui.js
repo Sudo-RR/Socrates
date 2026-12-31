@@ -291,6 +291,15 @@ function drawPart() {
     box: { dx: 0.1, dy: 0.02, dz: 0.02 },
     cylinder: { radius: 0.004, height: 0.04 },
     sphere: { radius: 0.005 },
+    extrusion: {
+      height: 0.04,
+      vertices: [
+        [-0.006, -0.006],
+        [0.006, -0.006],
+        [0.006, 0.006],
+        [-0.006, 0.006],
+      ],
+    },
   })) {
     button(lib, "+ " + shape, () => {
       if (fs.length >= 32) throw Error("32 feature limit");
@@ -301,7 +310,7 @@ function drawPart() {
         x: fs.length ? 0.05 : 0,
         y: 0.01,
         z: -0.01,
-        ...d,
+        ...structuredClone(d),
       });
       edit();
     });
@@ -339,8 +348,9 @@ function drawPart() {
     if (selected)
       field("Operation", f.op, (v) => (f.op = v), ["add", "cut", "common"]);
     for (const k of Object.keys(f))
-      if (k !== "shape" && k !== "op")
+      if (k !== "shape" && k !== "op" && k !== "vertices")
         field(k + " · m", f[k], (v) => (f[k] = v));
+    if (f.shape === "extrusion") sketch(f.vertices);
     button(panel, "Remove feature", () => {
       fs.splice(selected, 1);
       if (fs.length) fs[0].op = "add";
@@ -683,6 +693,13 @@ $("snapshot").onclick = () => {
   }
 };
 function configureSweep() {
+  $("method").value = "grid";
+  $("method").onchange = () => {
+    const grid = $("gridValues");
+    const values = grid.value.split(",");
+    if ($("method").value === "bisect" && values.length > 2)
+      grid.value = [values[0], values.at(-1)].join(",");
+  };
   const axis = $("axis"),
     probe = $("probe"),
     out = $("ranking");
@@ -701,6 +718,11 @@ function configureSweep() {
     $("gridValues").value = x
       ? [0.8 * x, x, 1.2 * x].join(", ")
       : "0, 0.1, 0.2";
+  };
+  const updateAxis = axis.onchange;
+  axis.onchange = () => {
+    updateAxis();
+    $("method").onchange();
   };
   axis.onchange();
   $("design").showModal();
@@ -728,6 +750,7 @@ $("evaluate").onclick = async () => {
       values,
       probe: $("probe").value,
       target: $("goal").valueAsNumber,
+      method: $("method").value,
       tolerance: $("band").valueAsNumber,
     });
     if (rev !== generationSweep) return;
@@ -737,7 +760,9 @@ $("evaluate").onclick = async () => {
       " · " +
       (data.best.accepted ? "within tolerance" : "target missed") +
       " · " +
-      data.unit;
+      data.unit +
+      " · " +
+      data.stop;
     const table = document.createElement("table");
     table.innerHTML =
       "<thead><tr><th>Setting</th><th>Final</th><th>Step Δ</th><th>Slope</th><th>In band</th></tr></thead>";
@@ -878,6 +903,21 @@ $("acquire").onclick = async () => {
     };
     cursor.oninput();
     wave.append(cursor, reading);
+    button(wave, "Heat grounded load", async () => {
+      const line = document.createElement("p");
+      wave.append(line);
+      line.textContent = "Transferring power…";
+      try {
+        const coupled = await api("electrothermal", data.spec);
+        line.textContent =
+          "Temperature rise " + coupled.rise_K.toPrecision(6) + " K ";
+        button(line, "Export coupled run", () =>
+          save("coupled.json", JSON.stringify(coupled)),
+        );
+      } catch (e) {
+        line.textContent = e.message;
+      }
+    });
     button(wave, "Export acquisition", () =>
       save("scope.json", JSON.stringify(data)),
     );
@@ -1188,3 +1228,87 @@ $("executePlan").onclick = async () => {
     if (id === runId) evidence.textContent = e.message;
   }
 };
+
+function sketch(vertices) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 540;
+  canvas.height = 320;
+  canvas.style.cssText =
+    "display:block;width:100%;max-width:540px;height:auto;touch-action:none;cursor:crosshair";
+  graph.append(
+    canvas,
+    "XY profile · drag corners, click to append · 1 mm snap",
+  );
+  const ctx = canvas.getContext("2d");
+  const scale =
+    Math.min(
+      5,
+      135 / Math.max(...vertices.flat().map((v) => Math.abs(v * 1000))),
+    ) * 1000;
+  const point = ([x, y]) => [270 + x * scale, 160 - y * scale];
+  function render() {
+    ctx.fillStyle = "#071220";
+    ctx.fillRect(0, 0, 540, 320);
+    ctx.strokeStyle = "#284460";
+    ctx.beginPath();
+    ctx.moveTo(270, 0);
+    ctx.lineTo(270, 320);
+    ctx.moveTo(0, 160);
+    ctx.lineTo(540, 160);
+    ctx.stroke();
+    ctx.beginPath();
+    vertices.forEach((v) => ctx.lineTo(...point(v)));
+    ctx.closePath();
+    ctx.fillStyle = "#285d8380";
+    ctx.fill();
+    ctx.strokeStyle = "#61cfff";
+    ctx.stroke();
+    ctx.fillStyle = "#deebfa";
+    vertices.forEach((v, i) => {
+      const [x, y] = point(v);
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillText(i + 1, x + 7, y - 6);
+    });
+  }
+  const pixel = (e) => [
+    (e.offsetX * 540) / canvas.clientWidth,
+    (e.offsetY * 320) / canvas.clientHeight,
+  ];
+  let index;
+  canvas.onpointerdown = (e) => {
+    const [x, y] = pixel(e);
+    index = vertices.findIndex((v) => {
+      const [a, b] = point(v);
+      return Math.hypot(a - x, b - y) < 10;
+    });
+    if (index < 0) {
+      if (vertices.length >= 48) return;
+      index = vertices.length;
+    }
+    canvas.setPointerCapture(e.pointerId);
+    canvas.onpointermove(e);
+  };
+  canvas.onpointermove = (e) => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    const [x, y] = pixel(e);
+    vertices[index] = [x - 270, 160 - y].map(
+      (d) => Math.round((d * 1000) / scale) / 1000,
+    );
+    revision++;
+    results.replaceChildren();
+    render();
+  };
+  canvas.onlostpointercapture = () => edit();
+  render();
+  vertices.forEach((v, i) => {
+    for (const [j, k] of ["X", "Y"].entries())
+      field(i + 1 + " · " + k + " (m)", v[j], (n) => (v[j] = n));
+    if (vertices.length > 3)
+      button(panel, "Remove corner " + (i + 1), () => {
+        vertices.splice(i, 1);
+        edit();
+      });
+  });
+}
