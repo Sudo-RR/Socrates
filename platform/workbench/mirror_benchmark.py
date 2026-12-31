@@ -46,7 +46,7 @@ def evaluate(traces, volts):
     for name, key in zip(("filter","body","mirror","sensor"), LIMITS):
         samples = traces[name]["samples"]
         times = [t for t,_ in samples]
-        if (not times or times[-1] != 1 or times[0] < 0 or
+        if (not times or abs(times[-1]-1) > 1e-10 or times[0] < 0 or
                 any(a >= b for a,b in zip(times,times[1:])) or
                 any(not math.isfinite(t) or not math.isfinite(y) for t,y in samples)):
             raise ValueError("Invalid trace "+name)
