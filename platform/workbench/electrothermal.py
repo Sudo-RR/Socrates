@@ -1,4 +1,4 @@
-"""One-way ngspice to preCICE transfer through a grounded load."""
+"""Grounded load transfer with optional mean-temperature feedback."""
 import json
 import math
 import sys
@@ -53,5 +53,34 @@ def transfer(spec):
                 thermal=result, rise_K=rise, origin="synthetic", verification="unverified")
 
 
+def coupled(spec, solve=transfer):
+    """Iterate a uniform effective resistance over the one-second experiment."""
+    from copy import deepcopy
+    if "alpha_per_K" not in spec:
+        return solve(spec)
+    trial = deepcopy(spec)
+    alpha = trial.pop("alpha_per_K")
+    if type(alpha) not in (int, float) or not 0 <= alpha <= .05:
+        raise ValueError("Temperature coefficient must be in [0, 0.05] per kelvin")
+    history = []
+    for _ in range(8):
+        result = solve(deepcopy(trial))
+        resistance = result["resistance_ohm"]
+        if not history:
+            cold = resistance
+        samples = result["thermal"]["traces"]["p"]["samples"]
+        mean = sum((b[0]-a[0])*(a[1]+b[1])/2 for a,b in zip(samples, samples[1:]))
+        updated = cold*(1+alpha*mean)
+        residual = abs(updated-resistance)/cold
+        history.append(dict(ohm=resistance, mean_K=mean, residual=residual))
+        if residual <= 1e-7:
+            result.update(request=spec, iterations=history, converged=True)
+            return result
+        load, = [p for p in trial["parts"] if p["kind"] == "R" and
+                 {p["a"],p["b"]} == {0,trial["probe"]}]
+        load["value"] = updated
+    raise ValueError("Mean-temperature iteration did not converge after eight solves")
+
+
 if __name__ == "__main__":
-    print(json.dumps(transfer(json.load(sys.stdin)), allow_nan=False))
+    print(json.dumps(coupled(json.load(sys.stdin)), allow_nan=False))

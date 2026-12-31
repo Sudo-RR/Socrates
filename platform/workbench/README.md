@@ -76,3 +76,7 @@ Choose Bisection in Sweep and give two distinct endpoints. For the RC example tr
 ### Sketch extrusion
 
 Start a new solid and choose + extrusion. Drag XY corners with millimetre snapping or edit their local coordinates in metres in the inspector. Click empty space to append, then set height and mesh. A single simple polygon with 3–48 corners extrudes along positive Z. Use subsequent Boolean cuts for holes. The worker rejects crossings, collinear corners and very short edges. Existing primitives are unchanged. Older workers require removing extrusion features or consuming the exported STEP instead.
+
+### Temperature feedback
+
+After acquiring the 5 V, 5 Ω grounded load above, enter 0.02 per kelvin and heat the load. Expect about 0.497525 K. Each iteration reruns ngspice and preCICE with one effective resistance for the entire second. The update multiplies cold resistance by one plus the coefficient times the trapezoidal mean temperature rise. A residual relative to cold resistance above 1e-7 after eight solves fails the run. This is a mean-temperature approximation, unsuitable for resolving fast resistance changes. Leave the field blank for the original one-way transfer.

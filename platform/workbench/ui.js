@@ -903,14 +903,35 @@ $("acquire").onclick = async () => {
     };
     cursor.oninput();
     wave.append(cursor, reading);
+    const coefficient = document.createElement("input"),
+      label = document.createElement("label");
+    label.textContent = "Feedback coefficient · 1/K (blank disables)";
+    coefficient.type = "number";
+    coefficient.step = "any";
+    label.append(coefficient);
+    wave.append(label);
+    coefficient.oninput = (e) => e.stopPropagation();
     button(wave, "Heat grounded load", async () => {
       const line = document.createElement("p");
       wave.append(line);
       line.textContent = "Transferring power…";
       try {
-        const coupled = await api("electrothermal", data.spec);
+        const coupled = await api(
+          "electrothermal",
+          coefficient.value === ""
+            ? data.spec
+            : { ...data.spec, alpha_per_K: coefficient.valueAsNumber },
+        );
         line.textContent =
-          "Temperature rise " + coupled.rise_K.toPrecision(6) + " K ";
+          "Temperature rise " +
+          coupled.rise_K.toPrecision(6) +
+          " K " +
+          (coupled.iterations
+            ? coupled.iterations.length +
+              " iterations · " +
+              coupled.resistance_ohm.toPrecision(7) +
+              " Ω "
+            : "");
         button(line, "Export coupled run", () =>
           save("coupled.json", JSON.stringify(coupled)),
         );
