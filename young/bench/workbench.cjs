@@ -38,6 +38,10 @@ const { chromium } = require("playwright-core"),
     await p.locator("#inspector select").selectOption("supply1");
     await click("Run simulation");
     await p.waitForSelector("#results polyline");
+    await click("Experiment");
+    await click("Run experiment");
+    await p.getByText(/n2 · ngspice · 4.90/).waitFor();
+    await click("Close");
     await click("Circuit lab");
     await click("Acquire waveform");
     await p.waitForSelector("#wave polyline");
