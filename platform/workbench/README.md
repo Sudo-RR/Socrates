@@ -68,3 +68,7 @@ The experiment editor supports the current composition registry. Solids, signal 
 ### Circuit to thermal body
 
 In Circuit lab add a 5 Ω resistor between net 1 and ground, set the existing voltage source to 5 V, probe net 1 for one second, acquire and choose Heat grounded load. With preCICE installed expect 0.5 K. Only the selected grounded resistor contributes. The transfer integrates squared piecewise linear voltage over ten intervals, holding the first sample back to zero. A 5 Ω equivalent heater reproduces the interval energies. The circuit receives no thermal feedback. Export includes the original deck and equivalent plan. Existing acquisitions remain usable independently if this adapter is removed.
+
+### Adaptive sweeps
+
+Choose Bisection in Sweep and give two distinct endpoints. For the RC example try source voltages 4 and 6, filter target 3.3 and tolerance 0.001. The solver uses the refined response to choose the next midpoint, stopping at the target band, a missing bracket, machine precision or 16 candidates. Evidence stores evaluation order separately from sorted sensitivities. Use continuous responses for root finding. A jump can straddle the target without ever reaching it. Existing plans default to fixed grids. Remove the method field to replay a fixed grid on older versions.
