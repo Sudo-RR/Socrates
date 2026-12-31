@@ -71,6 +71,7 @@ const lib = $("library"),
   results = $("results"),
   actions = $("actions"),
   panel = $("inspector");
+const layouts = new WeakMap();
 function edit() {
   revision++;
   trace = null;
@@ -104,14 +105,16 @@ function draw() {
     });
   field("Sample period · s", project.dt_s, (v) => (project.dt_s = v));
   field("Intervals", project.steps, (v) => (project.steps = v));
-  const pos = ids.map((_, i) => [
-    20 + 210 * (i % 3),
-    30 + 124 * Math.floor(i / 3),
-  ]);
+  if (!layouts.has(project)) layouts.set(project, new Map());
+  const layout = layouts.get(project);
+  const pos = ids.map(
+    (id, i) =>
+      layout.get(id) ?? [20 + 210 * (i % 3), 30 + 124 * Math.floor(i / 3)],
+  );
   const box = document.createElement("div");
   graph.append(box);
-  box.style.width = "630px";
-  box.style.height = Math.ceil(ids.length / 3) * 124 + 20 + "px";
+  box.style.width = Math.max(630, ...pos.map((p) => p[0] + 170)) + "px";
+  box.style.height = Math.max(220, ...pos.map((p) => p[1] + 90)) + "px";
   let paths = "";
   ids.forEach((id, i) => {
     const [x, y] = pos[i],
@@ -128,6 +131,7 @@ function draw() {
         ]);
       button(panel, "Remove component", () => {
         delete nodes[id];
+        layout.delete(id);
         for (const a of Object.values(nodes))
           for (const k in a.inputs) if (a.inputs[k] === id) a.inputs[k] = "";
         edit();
@@ -160,6 +164,20 @@ function draw() {
       },
       id === selected,
     );
+    btn.draggable = true;
+    btn.ondragstart = (e) => {
+      e.dataTransfer.setData("application/x-lab-node", id);
+      box.ondragover = (ev) => ev.preventDefault();
+      box.ondrop = (ev) => {
+        ev.preventDefault();
+        if (ev.dataTransfer.getData("application/x-lab-node") !== id) return;
+        layout.set(id, [
+          Math.max(0, x + ev.clientX - e.clientX),
+          Math.max(0, y + ev.clientY - e.clientY),
+        ]);
+        draw();
+      };
+    };
     btn.title = n.model + " " + JSON.stringify(n.inputs);
     btn.style.left = x + "px";
     btn.style.top = y + "px";
@@ -170,6 +188,7 @@ function draw() {
       paths +
       "</g></svg>",
   );
+  if (ids.length) button(actions, "Sweep", configureSweep);
   button(actions, "Run simulation", async () => {
     const rev = revision;
     status("Solving…");
@@ -369,7 +388,8 @@ function view(r) {
   results.append(canvas);
   const { points, values, faces } = r.surface,
     ctx = canvas.getContext("2d");
-  let a = -0.45,
+  let zoom = 1,
+    a = -0.45,
     b = 0.38,
     edges = true;
   const mid = [0, 1, 2].map((i) => {
@@ -394,7 +414,7 @@ function view(r) {
   function render() {
     const w = canvas.clientWidth,
       h = 400,
-      k = (Math.min(w, h - 50) * 0.45) / radius;
+      k = (Math.min(w, h - 50) * zoom * 0.45) / radius;
     canvas.width = w * 2;
     canvas.height = h * 2;
     ctx.scale(2, 2);
@@ -431,6 +451,15 @@ function view(r) {
     ctx.textAlign = "right";
     ctx.fillText(r.high.toPrecision(4), w - 10, 384);
   }
+  for (const [label, factor] of [
+    ["Zoom in", 1.25],
+    ["Zoom out", 0.8],
+    ["Fit", 0],
+  ])
+    button(results, label, () => {
+      zoom = factor ? Math.min(10, Math.max(0.2, zoom * factor)) : 1;
+      render();
+    });
   canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove = (e) => {
     if (canvas.hasPointerCapture(e.pointerId)) {
@@ -568,5 +597,150 @@ $("solve").onclick = async () => {
     if (rev === generation) report.textContent = e.message;
   } finally {
     $("solve").disabled = false;
+  }
+};
+
+const main = document.querySelector("main");
+$("dock").onclick = () => main.classList.toggle("reverse");
+$("focusMode").onclick = () => main.classList.toggle("focus");
+const prefix = "lab.workspace.v1.";
+function listProjects() {
+  $("copies").replaceChildren();
+  for (const key of Object.keys(localStorage)
+    .filter((k) => k.startsWith(prefix))
+    .sort()) {
+    const row = document.createElement("div");
+    $("copies").append(row);
+    button(row, key.slice(prefix.length), () => {
+      const data = JSON.parse(localStorage.getItem(key));
+      layouts.set(
+        data.project,
+        new Map(
+          data.positions.filter(
+            ([, p]) =>
+              Array.isArray(p) &&
+              p.length === 2 &&
+              p.every((x) => Number.isFinite(x) && x >= 0 && x < 1e5),
+          ),
+        ),
+      );
+      open(data.project);
+      $("projects").close();
+    });
+    button(row, "Delete", () => {
+      if (confirm("Delete this local copy?")) {
+        localStorage.removeItem(key);
+        listProjects();
+      }
+    });
+  }
+}
+$("workspace").onclick = safe(() => {
+  listProjects();
+  $("projects").showModal();
+});
+$("snapshot").onclick = () => {
+  const name = $("projectName").value.trim();
+  if (!name) return $("projectName").focus();
+  const key = prefix + name;
+  if (localStorage.getItem(key) && !confirm("Replace this local copy?")) return;
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        project,
+        positions: Array.from(layouts.get(project) ?? []),
+      }),
+    );
+    listProjects();
+  } catch (e) {
+    alert(e.message);
+  }
+};
+function configureSweep() {
+  const axis = $("axis"),
+    probe = $("probe"),
+    out = $("ranking");
+  axis.replaceChildren();
+  probe.replaceChildren();
+  out.replaceChildren();
+  for (const [id, n] of Object.entries(project.nodes)) {
+    probe.add(new Option(id + " · " + models[n.model].output, id));
+    for (const k of models[n.model].parameters)
+      axis.add(new Option(id + " · " + k, JSON.stringify([id, k])));
+  }
+  probe.value = selected;
+  axis.onchange = () => {
+    const [id, k] = JSON.parse(axis.value),
+      x = project.nodes[id].parameters[k];
+    $("gridValues").value = x
+      ? [0.8 * x, x, 1.2 * x].join(", ")
+      : "0, 0.1, 0.2";
+  };
+  axis.onchange();
+  $("design").showModal();
+}
+let generationSweep = 0;
+$("design").oninput = () => {
+  generationSweep++;
+  $("ranking").replaceChildren();
+};
+$("design").onclose = () => generationSweep++;
+$("evaluate").onclick = async () => {
+  const rev = ++generationSweep,
+    out = $("ranking");
+  out.textContent = "Sampling two time steps…";
+  try {
+    const [node, parameter] = JSON.parse($("axis").value);
+    const values = $("gridValues")
+      .value.split(",")
+      .map((v) => (v.trim() ? Number(v) : NaN));
+    const data = await api("sweep", {
+      format: "lab.sweep/1",
+      project,
+      node,
+      parameter,
+      values,
+      probe: $("probe").value,
+      target: $("goal").valueAsNumber,
+      tolerance: $("band").valueAsNumber,
+    });
+    if (rev !== generationSweep) return;
+    out.textContent =
+      "Closest setting " +
+      data.best.value +
+      " · " +
+      (data.best.accepted ? "within tolerance" : "target missed") +
+      " · " +
+      data.unit;
+    const table = document.createElement("table");
+    table.innerHTML =
+      "<thead><tr><th>Setting</th><th>Final</th><th>Step Δ</th><th>Slope</th><th>In band</th></tr></thead>";
+    for (const r of data.rows) {
+      const row = table.insertRow();
+      for (const x of [
+        r.value,
+        r.final,
+        r.step_delta,
+        r.secant,
+        r.accepted ? "Yes" : "No",
+      ])
+        row.insertCell().textContent =
+          typeof x === "number" ? x.toPrecision(5) : (x ?? "—");
+    }
+    out.append(
+      table,
+      "Step Δ compares dt and dt/2 at fixed duration. Slope uses adjacent settings. ",
+    );
+    button(out, "Export evidence", () =>
+      save("sweep.json", JSON.stringify(data, null, 2)),
+    );
+    button(out, "Apply closest", () => {
+      project.nodes[node].parameters[parameter] = data.best.value;
+      edit();
+      $("design").close();
+    });
+  } catch (e) {
+    if (rev === generationSweep) out.textContent = e.message;
   }
 };

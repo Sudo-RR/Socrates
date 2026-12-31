@@ -20,7 +20,9 @@
     ><button id="fresh">New</button><button id="load">Open</button
     ><input id="file" type="file" hidden accept=".json" /><button id="save">
       Save project</button
-    ><span id="actions"></span>
+    ><button id="workspace">Projects</button
+    ><button id="dock">Move inspector</button
+    ><button id="focusMode">Focus</button><span id="actions"></span>
   </nav>
   <main>
     <aside>
@@ -52,6 +54,33 @@
     /></label>
     <button id="solve">Run study</button>
     <section id="report" role="status"></section>
+  </dialog>
+  <dialog id="projects">
+    <button onclick="this.parentNode.close()">Close</button>
+    <h2>Local projects</h2>
+    <input id="projectName" placeholder="Project name" maxlength="60" /><button
+      id="snapshot"
+    >
+      Store copy
+    </button>
+    <div id="copies"></div>
+  </dialog>
+  <dialog id="design">
+    <button onclick="this.parentNode.close()">Close</button>
+    <h2>Final value study</h2>
+    <label>Vary<select id="axis"></select></label
+    ><label>Settings, comma separated<input id="gridValues" /></label
+    ><label>Measure<select id="probe"></select></label
+    ><label>Target<input id="goal" type="number" step="any" value="0" /></label
+    ><label
+      >Absolute tolerance<input
+        id="band"
+        type="number"
+        step="any"
+        min="0"
+        value="0.01" /></label
+    ><button id="evaluate">Evaluate settings</button>
+    <section id="ranking" role="status"></section>
   </dialog>
   <script type="module" src="ui.js"></script>
 </html>
