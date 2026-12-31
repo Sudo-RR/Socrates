@@ -1,0 +1,5 @@
+{"format":"lab.sim/1","dt_s":0.01,"steps":100,
+ "nodes":{
+   "source":{"model":"supply","parameters":{"V":5},"inputs":{}},
+   "filter":{"model":"rc","parameters":{"ohm":1000,"farad":0.001,"initial":0},"inputs":{"drive":"source"}}
+ }}

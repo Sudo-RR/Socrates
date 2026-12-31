@@ -1,0 +1,25 @@
+name: Simulation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform/sim
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+      - run: cargo build
+      - run: python3 -m pip install scipy
+      - run: python3 check.py
+      - run: |
+          target/debug/lab-sim --catalog > catalog.json
+          for name in rc feedback; do
+            target/debug/lab-sim < examples/$name.json > $name.trace.json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulation-traces
+          path: platform/sim/*.json
