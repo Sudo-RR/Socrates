@@ -76,7 +76,7 @@ export function createStore(initial) {
 export const youngProject={
  version:1,name:"Young double slit — authoring model",
  entities:[{id:"laser",kind:"source",position:[0,0,0],label:"Laser"},{id:"slits",kind:"optic",position:[0.25,0,0],label:"Double slit"},{id:"ccd",kind:"detector",position:[1,0,0],label:"Detector"}],
- blocks:[{id:"source",entity:"laser",inputs:[],outputs:[{id:"wave",unit:"nm"}]},{id:"aperture",entity:"slits",inputs:[{id:"wave",unit:"nm"}],outputs:[{id:"wave",unit:"nm"}]},{id:"readout",entity:"ccd",inputs:[{id:"wave",unit:"nm"}],outputs:[]}],
- links:[{from:"source:wave",to:"aperture:wave"},{from:"aperture:wave",to:"readout:wave"}],
+ blocks:[{id:"source",entity:"laser",inputs:[],outputs:[{id:"wave",unit:"nm"}]},{id:"aperture",entity:"slits",inputs:[{id:"wave",unit:"nm"}],outputs:[{id:"out",unit:"nm"}]},{id:"readout",entity:"ccd",inputs:[{id:"wave",unit:"nm"}],outputs:[]}],
+ links:[{from:"source:wave",to:"aperture:wave"},{from:"aperture:out",to:"readout:wave"}],
  theory:[{declaration:"Young.robust_design",source:"young/theory/Optics.lean"}]
 };
