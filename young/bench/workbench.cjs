@@ -3,7 +3,7 @@ const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
   const b = await chromium.launch({
-    args: ch.args,
+    args: ch.args.filter((x) => x !== "--disable-web-security"),
     executablePath: await ch.executablePath(),
     headless: true,
   });

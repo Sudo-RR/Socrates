@@ -113,8 +113,27 @@ End
     data = grid.GetPointData()
     field = next(data.GetArray(i) for i in range(data.GetNumberOfArrays())
                  if data.GetArrayName(i).lower() == "temperature")
-    index = {tuple(x.round(10)): i for i, x in enumerate(points)}
+    # VTU may downcast coordinates to Float32 or round ASCII decimals.
+    # Reject ambiguous matches rather than silently swapping nodal values.
+    from vtk.util.numpy_support import numpy_to_vtk
+    coords = vtk.vtkPoints()
+    coords.SetData(numpy_to_vtk(points, deep=True))
+    cloud = vtk.vtkPolyData()
+    cloud.SetPoints(coords)
+    locator = vtk.vtkStaticPointLocator()
+    locator.SetDataSet(cloud)
+    locator.BuildLocator()
     result = np.full(len(points), np.nan)
+    tolerance = max(1e-12, np.max(abs(points))*2e-6)
+    seen = set()
+    if grid.GetNumberOfPoints() != len(points) or field.GetNumberOfTuples() != len(points):
+        raise ValueError("Elmer changed the mesh size")
     for xyz, value in zip(vtk_to_numpy(grid.GetPoints().GetData()), vtk_to_numpy(field)):
-        result[index[tuple(xyz.astype(float).round(10))]] = value
+        candidates = vtk.vtkIdList()
+        locator.FindPointsWithinRadius(tolerance, xyz, candidates)
+        if candidates.GetNumberOfIds() != 1 or candidates.GetId(0) in seen:
+            raise ValueError("Ambiguous or missing Elmer point")
+        i = candidates.GetId(0)
+        seen.add(i)
+        result[i] = value
     return "temperature_K", result

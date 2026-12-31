@@ -23,3 +23,7 @@ The [manual optics reference](young/README.md), [harmonic oscillator](oscillator
 3. Choose **Replay planner challenge**. The initial proposal is incompatible with the changed inventory. The revision runs to completion but misses all three peak targets. Export its trace to inspect the attempts.
 
 The [implementation notes](eac/PLAN.md) include the live JSON Lines interface for an external planner, a restart exercise and the offline evidence format. The browser replays recorded proposals locally.
+
+## Local engineering workbench
+
+[Launch the signal editor and 3D finite-element workbench](platform/workbench/README.md). Compose Rust simulation graphs, construct solid features, generate a mesh, run preset thermal or elastic studies and inspect VTK fields. Requires local tools. All results are synthetic and unverified.

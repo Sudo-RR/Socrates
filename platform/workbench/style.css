@@ -136,3 +136,12 @@ canvas {
     margin-left: 0;
   }
 }
+#graph:has(hr) {
+  min-height: 110px;
+  line-height: 1.6;
+  color: #b3c9e2;
+}
+#graph hr {
+  border: 0;
+  border-top: 1px solid #304964;
+}

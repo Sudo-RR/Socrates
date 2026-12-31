@@ -138,7 +138,7 @@ function draw() {
       if (!from) continue;
       const [a, b] = from;
       paths +=
-        a < x && b === y
+        a + 210 === x && b === y
           ? '<path d="M' + (a + 148) + " " + (b + 31) + " H" + (x - 3) + '"/>'
           : '<path d="M' +
             (a + 90) +
@@ -147,7 +147,7 @@ function draw() {
             " v18 H" +
             (x + 54) +
             " V" +
-            (y - 3) +
+            (b >= y ? y + 65 : y - 3) +
             '"/>';
     }
     const btn = button(
@@ -213,6 +213,7 @@ function plot() {
     save("trace.json", JSON.stringify(trace)),
   );
 }
+const drafts = new Map();
 function open(p) {
   if (p.format === "lab.sim/1") {
     if (Object.keys(p.nodes).length > 256) throw Error("Too many nodes");
@@ -233,6 +234,7 @@ function open(p) {
     throw Error("Unknown project");
   solid = p.format === "lab.part/1";
   project = p;
+  drafts.set(p.format, p);
   selected = undefined;
   edit();
 }
@@ -251,10 +253,13 @@ $("fresh").onclick = () =>
       ? { format: "lab.part/1", features: [], size: 0.005 }
       : { format: "lab.sim/1", nodes: {}, dt_s: 0.01, steps: 100 },
   );
-$("example").onchange = $("signals").onclick = safe(async () =>
-  open(await api($("example").value)),
+$("example").onchange = safe(async () => open(await api($("example").value)));
+$("signals").onclick = safe(async () =>
+  open(drafts.get("lab.sim/1") ?? (await api("feedback"))),
 );
-$("solid").onclick = safe(async () => open(await api("part")));
+$("solid").onclick = safe(async () =>
+  open(drafts.get("lab.part/1") ?? (await api("part"))),
+);
 await safe(async () => {
   models = await api("catalog");
   open(await api("feedback"));
