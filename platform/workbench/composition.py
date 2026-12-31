@@ -5,12 +5,12 @@ import subprocess
 import tempfile
 import os
 from pathlib import Path
-from engines import run
+from engines import run, coupling
 
 ROOT = Path(__file__).resolve().parent
 VALIDATOR = ROOT.parent / "sim/target/release/experiment-contract"
 
-def execute(spec, validator=VALIDATOR, solve=run):
+def execute(spec, validator=VALIDATOR, solve=run, solve_schedule=coupling):
     if set(spec) != {"graph", "parameters"}:
         raise ValueError("Expected graph and parameters")
     graph, params = spec["graph"], spec["parameters"]
@@ -36,6 +36,14 @@ def execute(spec, validator=VALIDATOR, solve=run):
             key, lo, hi = domains[kind]
             if set(p) != {key} or type(p[key]) not in (float, int) or not math.isfinite(p[key]) or not lo <= p[key] <= hi:
                 raise ValueError("Invalid parameter for " + node)
+        elif kind == "voltage_schedule":
+            v = p.get("volts")
+            if set(p) != {"volts"} or not isinstance(v,list) or len(v)!=10 or any(type(x) not in (int,float) or not math.isfinite(x) or not 0 <= x <= 10 for x in v):
+                raise ValueError("Expected ten voltage samples")
+        elif kind == "scheduled_heater":
+            resistance=p.get("resistance")
+            if set(p)!={"resistance"} or type(resistance) not in (int,float) or not math.isfinite(resistance) or not .1 <= resistance <= 100:
+                raise ValueError("Invalid resistance")
         elif p:
             raise ValueError("Unexpected parameters")
         if kind == "rc_response" and nodes[incoming[node,"drive"]]["component"] != "voltage_source":
@@ -45,6 +53,13 @@ def execute(spec, validator=VALIDATOR, solve=run):
         kind = nodes[node]["component"]
         if kind in ("voltage_source", "heater"):
             values[node] = next(iter(params[node].values()))
+        elif kind == "voltage_schedule":
+            values[node] = params[node]["volts"]
+        elif kind == "scheduled_heater":
+            powers = [v*v/params[node]["resistance"] for v in values[incoming[node,"voltage"]]]
+            if any(p>20 for p in powers):
+                raise ValueError("Power schedule exceeds adapter domain")
+            values[node]=powers
         elif kind == "resistive_heater":
             source = incoming[node, "voltage"]
             if nodes[source]["component"] != "voltage_source":
@@ -56,7 +71,25 @@ def execute(spec, validator=VALIDATOR, solve=run):
     for node in order:
         kind = nodes[node]["component"]
         p = params[node]
-        if kind == "resistive_heater":
+        if kind in ("resistive_heater","voltage_schedule","scheduled_heater"):
+            continue
+        if kind == "scheduled_body":
+            power=values[incoming[node,"power"]]
+            with tempfile.TemporaryDirectory() as tmp:
+                old=os.getcwd()
+                try:
+                    os.chdir(tmp)
+                    samples=solve_schedule(power)
+                finally:
+                    os.chdir(old)
+            expected=0.
+            if len(samples)!=11:
+                raise ValueError("Unexpected coupling sample count")
+            for i,(t,rise) in enumerate(samples):
+                if i: expected += power[i-1]*.1/10
+                if not math.isfinite(t) or not math.isfinite(rise) or abs(t-i*.1)>1e-8 or abs(rise-expected)>1e-8:
+                    raise ValueError("Energy accounting mismatch")
+            traces[node]={"engine":"precice","samples":samples,"unit":"K","input_energy_J":sum(power)*.1}
             continue
         if kind in ("voltage_source", "heater"):
             values[node] = next(iter(p.values()))
