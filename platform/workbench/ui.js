@@ -71,6 +71,7 @@ const lib = $("library"),
   results = $("results"),
   actions = $("actions"),
   panel = $("inspector");
+const layouts = new WeakMap();
 function edit() {
   revision++;
   trace = null;
@@ -104,14 +105,16 @@ function draw() {
     });
   field("Sample period · s", project.dt_s, (v) => (project.dt_s = v));
   field("Intervals", project.steps, (v) => (project.steps = v));
-  const pos = ids.map((_, i) => [
-    20 + 210 * (i % 3),
-    30 + 124 * Math.floor(i / 3),
-  ]);
+  if (!layouts.has(project)) layouts.set(project, new Map());
+  const layout = layouts.get(project);
+  const pos = ids.map(
+    (id, i) =>
+      layout.get(id) ?? [20 + 210 * (i % 3), 30 + 124 * Math.floor(i / 3)],
+  );
   const box = document.createElement("div");
   graph.append(box);
-  box.style.width = "630px";
-  box.style.height = Math.ceil(ids.length / 3) * 124 + 20 + "px";
+  box.style.width = Math.max(630, ...pos.map((p) => p[0] + 170)) + "px";
+  box.style.height = Math.max(220, ...pos.map((p) => p[1] + 90)) + "px";
   let paths = "";
   ids.forEach((id, i) => {
     const [x, y] = pos[i],
@@ -128,6 +131,7 @@ function draw() {
         ]);
       button(panel, "Remove component", () => {
         delete nodes[id];
+        layout.delete(id);
         for (const a of Object.values(nodes))
           for (const k in a.inputs) if (a.inputs[k] === id) a.inputs[k] = "";
         edit();
@@ -160,6 +164,20 @@ function draw() {
       },
       id === selected,
     );
+    btn.draggable = true;
+    btn.ondragstart = (e) => {
+      e.dataTransfer.setData("application/x-lab-node", id);
+      box.ondragover = (ev) => ev.preventDefault();
+      box.ondrop = (ev) => {
+        ev.preventDefault();
+        if (ev.dataTransfer.getData("application/x-lab-node") !== id) return;
+        layout.set(id, [
+          Math.max(0, x + ev.clientX - e.clientX),
+          Math.max(0, y + ev.clientY - e.clientY),
+        ]);
+        draw();
+      };
+    };
     btn.title = n.model + " " + JSON.stringify(n.inputs);
     btn.style.left = x + "px";
     btn.style.top = y + "px";
@@ -170,6 +188,7 @@ function draw() {
       paths +
       "</g></svg>",
   );
+  if (ids.length) button(actions, "Sweep", configureSweep);
   button(actions, "Run simulation", async () => {
     const rev = revision;
     status("Solving…");
@@ -288,6 +307,22 @@ function drawPart() {
     });
   }
   field("Mesh size · m", project.size, (v) => (project.size = v));
+  const settings = {
+    young_Pa: 2.1e11,
+    poisson: 0.3,
+    load_N: 100,
+    conductivity_W_mK: 45,
+    left_K: 300,
+    right_K: 350,
+    tolerance: 1e-12,
+    iterations: 2000,
+  };
+  for (const [key, value] of Object.entries(settings))
+    field(
+      key,
+      project.physics?.[key] ?? value,
+      (v) => ((project.physics ??= {})[key] = v),
+    );
   fs.forEach((f, i) =>
     button(
       graph,
@@ -314,7 +349,7 @@ function drawPart() {
   }
   graph.append(document.createElement("hr"));
   graph.append(
-    "Elmer · 300 K to 350 K along X. CalculiX · fixed left end, 100 N axial load at right. Both require flat end faces. Use Mesh for other shapes.",
+    "Elmer · left and right end temperatures along X. CalculiX · fixed left end, total axial load at right. Both require flat end faces. Use Mesh for other shapes.",
   );
   for (const [mode, title] of Object.entries({
     mesh: "Mesh",
@@ -335,6 +370,31 @@ function drawPart() {
         r.volume_m3.toPrecision(5) +
         " m³";
       view(r);
+      if (mode !== "mesh")
+        button(results, "Compare finer mesh", async () => {
+          const step = ++revision;
+          const size = project.size / 1.5;
+          status("Refining mesh…");
+          const fine = await api(mode, { ...project, size });
+          if (step !== revision) return;
+          const summary = document.createElement("p");
+          const delta = Math.max(
+            Math.abs(fine.high - r.high),
+            Math.abs(fine.low - r.low),
+          );
+          summary.textContent =
+            r.nodes +
+            " → " +
+            fine.nodes +
+            " nodes · " +
+            r.field +
+            " · maximum change in extrema " +
+            delta.toPrecision(5);
+          results.append(summary);
+          status(
+            "Mesh comparison complete · displayed field remains the original mesh",
+          );
+        });
       for (const [name, data] of Object.entries(r.files))
         button(results, name, () =>
           save(
@@ -353,7 +413,8 @@ function view(r) {
   results.append(canvas);
   const { points, values, faces } = r.surface,
     ctx = canvas.getContext("2d");
-  let a = -0.45,
+  let zoom = 1,
+    a = -0.45,
     b = 0.38,
     edges = true;
   const mid = [0, 1, 2].map((i) => {
@@ -378,7 +439,7 @@ function view(r) {
   function render() {
     const w = canvas.clientWidth,
       h = 400,
-      k = (Math.min(w, h - 50) * 0.45) / radius;
+      k = (Math.min(w, h - 50) * zoom * 0.45) / radius;
     canvas.width = w * 2;
     canvas.height = h * 2;
     ctx.scale(2, 2);
@@ -415,6 +476,15 @@ function view(r) {
     ctx.textAlign = "right";
     ctx.fillText(r.high.toPrecision(4), w - 10, 384);
   }
+  for (const [label, factor] of [
+    ["Zoom in", 1.25],
+    ["Zoom out", 0.8],
+    ["Fit", 0],
+  ])
+    button(results, label, () => {
+      zoom = factor ? Math.min(10, Math.max(0.2, zoom * factor)) : 1;
+      render();
+    });
   canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove = (e) => {
     if (canvas.hasPointerCapture(e.pointerId)) {
@@ -552,5 +622,569 @@ $("solve").onclick = async () => {
     if (rev === generation) report.textContent = e.message;
   } finally {
     $("solve").disabled = false;
+  }
+};
+
+const main = document.querySelector("main");
+$("dock").onclick = () => main.classList.toggle("reverse");
+$("focusMode").onclick = () => main.classList.toggle("focus");
+const prefix = "lab.workspace.v1.";
+function listProjects() {
+  $("copies").replaceChildren();
+  for (const key of Object.keys(localStorage)
+    .filter((k) => k.startsWith(prefix))
+    .sort()) {
+    const row = document.createElement("div");
+    $("copies").append(row);
+    button(row, key.slice(prefix.length), () => {
+      const data = JSON.parse(localStorage.getItem(key));
+      layouts.set(
+        data.project,
+        new Map(
+          data.positions.filter(
+            ([, p]) =>
+              Array.isArray(p) &&
+              p.length === 2 &&
+              p.every((x) => Number.isFinite(x) && x >= 0 && x < 1e5),
+          ),
+        ),
+      );
+      open(data.project);
+      $("projects").close();
+    });
+    button(row, "Delete", () => {
+      if (confirm("Delete this local copy?")) {
+        localStorage.removeItem(key);
+        listProjects();
+      }
+    });
+  }
+}
+$("workspace").onclick = safe(() => {
+  listProjects();
+  $("projects").showModal();
+});
+$("snapshot").onclick = () => {
+  const name = $("projectName").value.trim();
+  if (!name) return $("projectName").focus();
+  const key = prefix + name;
+  if (localStorage.getItem(key) && !confirm("Replace this local copy?")) return;
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        project,
+        positions: Array.from(layouts.get(project) ?? []),
+      }),
+    );
+    listProjects();
+  } catch (e) {
+    alert(e.message);
+  }
+};
+function configureSweep() {
+  const axis = $("axis"),
+    probe = $("probe"),
+    out = $("ranking");
+  axis.replaceChildren();
+  probe.replaceChildren();
+  out.replaceChildren();
+  for (const [id, n] of Object.entries(project.nodes)) {
+    probe.add(new Option(id + " · " + models[n.model].output, id));
+    for (const k of models[n.model].parameters)
+      axis.add(new Option(id + " · " + k, JSON.stringify([id, k])));
+  }
+  probe.value = selected;
+  axis.onchange = () => {
+    const [id, k] = JSON.parse(axis.value),
+      x = project.nodes[id].parameters[k];
+    $("gridValues").value = x
+      ? [0.8 * x, x, 1.2 * x].join(", ")
+      : "0, 0.1, 0.2";
+  };
+  axis.onchange();
+  $("design").showModal();
+}
+let generationSweep = 0;
+$("design").oninput = () => {
+  generationSweep++;
+  $("ranking").replaceChildren();
+};
+$("design").onclose = () => generationSweep++;
+$("evaluate").onclick = async () => {
+  const rev = ++generationSweep,
+    out = $("ranking");
+  out.textContent = "Sampling two time steps…";
+  try {
+    const [node, parameter] = JSON.parse($("axis").value);
+    const values = $("gridValues")
+      .value.split(",")
+      .map((v) => (v.trim() ? Number(v) : NaN));
+    const data = await api("sweep", {
+      format: "lab.sweep/1",
+      project,
+      node,
+      parameter,
+      values,
+      probe: $("probe").value,
+      target: $("goal").valueAsNumber,
+      tolerance: $("band").valueAsNumber,
+    });
+    if (rev !== generationSweep) return;
+    out.textContent =
+      "Closest setting " +
+      data.best.value +
+      " · " +
+      (data.best.accepted ? "within tolerance" : "target missed") +
+      " · " +
+      data.unit;
+    const table = document.createElement("table");
+    table.innerHTML =
+      "<thead><tr><th>Setting</th><th>Final</th><th>Step Δ</th><th>Slope</th><th>In band</th></tr></thead>";
+    for (const r of data.rows) {
+      const row = table.insertRow();
+      for (const x of [
+        r.value,
+        r.final,
+        r.step_delta,
+        r.secant,
+        r.accepted ? "Yes" : "No",
+      ])
+        row.insertCell().textContent =
+          typeof x === "number" ? x.toPrecision(5) : (x ?? "—");
+    }
+    out.append(
+      table,
+      "Step Δ compares dt and dt/2 at fixed duration. Slope uses adjacent settings. ",
+    );
+    button(out, "Export evidence", () =>
+      save("sweep.json", JSON.stringify(data, null, 2)),
+    );
+    button(out, "Apply closest", () => {
+      project.nodes[node].parameters[parameter] = data.best.value;
+      edit();
+      $("design").close();
+    });
+  } catch (e) {
+    if (rev === generationSweep) out.textContent = e.message;
+  }
+};
+
+const parts = [
+  { kind: "V", a: 1, b: 0, value: 1 },
+  { kind: "R", a: 1, b: 2, value: 1000 },
+  { kind: "C", a: 2, b: 0, value: 0.001 },
+];
+const wave = $("wave");
+let acquisition = 0;
+function clearScope() {
+  acquisition++;
+  wave.replaceChildren();
+}
+$("circuit").oninput = () => {
+  clearScope();
+  schematic();
+};
+$("circuits").onclick = () => {
+  $("circuit").showModal();
+  drawCircuit();
+};
+function drawCircuit() {
+  schematic();
+  clearScope();
+  const elements = $("elements");
+  elements.replaceChildren();
+  parts.forEach((part, i) => {
+    const row = document.createElement("div");
+    elements.append(row);
+    const name = part.kind + (i + 1);
+    row.textContent =
+      name + "  " + { V: "─⊕─", R: "─▭─", C: "─┤├─" }[part.kind];
+    for (const key of ["a", "b", "value"]) {
+      const l = document.createElement("label"),
+        input = document.createElement("input");
+      l.textContent =
+        key === "value"
+          ? { V: "V", C: "F", R: "Ω" }[part.kind]
+          : key.toUpperCase();
+      input.type = "number";
+      input.step = key === "value" ? "any" : "1";
+      input.setAttribute("aria-label", name + " " + key);
+      input.value = part[key];
+      input.oninput = () => (part[key] = input.valueAsNumber);
+      l.append(input);
+      row.append(l);
+    }
+    button(row, "Remove", () => {
+      parts.splice(i, 1);
+      drawCircuit();
+    });
+  });
+}
+for (const [kind, value] of Object.entries({ V: 1, R: 1000, C: 0.001 }))
+  button($("addPart"), "+ " + kind, () => {
+    if (parts.length < 32) {
+      parts.push({ kind, value, a: 1, b: 0 });
+      drawCircuit();
+    }
+  });
+$("acquire").onclick = async () => {
+  const token = ++acquisition;
+  wave.textContent = "Running ngspice…";
+  try {
+    const data = await api("circuit", {
+      format: "lab.circuit/1",
+      parts,
+      probe: $("channel").valueAsNumber,
+      seconds: $("duration").valueAsNumber,
+    });
+    if (token !== acquisition) return;
+    const values = data.samples.map((p) => p[1]),
+      lo = Math.min(...values),
+      hi = Math.max(...values);
+    const points = data.samples
+      .map(([t, v]) =>
+        [
+          (600 * t) / data.spec.seconds,
+          158 - (146 * (v - lo)) / (hi - lo || 1),
+        ].join(","),
+      )
+      .join(" ");
+    wave.textContent =
+      "Final " +
+      values.at(-1).toFixed(5) +
+      " V · range " +
+      lo.toPrecision(4) +
+      " to " +
+      hi.toPrecision(4) +
+      " V";
+    wave.insertAdjacentHTML(
+      "beforeend",
+      '<svg viewBox="0 0 600 170"><polyline stroke="#61cfff" fill="none" stroke-width="2" points="' +
+        points +
+        '"/></svg>',
+    );
+    const cursor = document.createElement("input"),
+      reading = document.createElement("output");
+    cursor.type = "range";
+    cursor.min = 0;
+    cursor.max = values.length - 1;
+    cursor.value = 0;
+    cursor.setAttribute("aria-label", "Scope sample");
+    cursor.oninput = () => {
+      const [t, v] = data.samples[cursor.value];
+      reading.textContent =
+        t.toPrecision(5) + " s · " + v.toPrecision(6) + " V";
+    };
+    cursor.oninput();
+    wave.append(cursor, reading);
+    button(wave, "Export acquisition", () =>
+      save("scope.json", JSON.stringify(data)),
+    );
+  } catch (e) {
+    if (token === acquisition) wave.textContent = e.message;
+  }
+};
+
+// Nets are horizontal buses. Each branch occupies its own column.
+function schematic() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const nets = [...new Set(parts.flatMap((p) => [p.a, p.b]))].sort(
+    (a, b) => b - a,
+  );
+  const w = Math.max(340, 100 * parts.length + 60),
+    h = Math.max(70, 100 * nets.length);
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  function shape(tag, attrs, label = "") {
+    const el = document.createElementNS(svg.namespaceURI, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    el.textContent = label;
+    svg.append(el);
+  }
+  const y = (n) => 40 + 100 * nets.indexOf(n);
+  for (const n of nets) {
+    shape(
+      "text",
+      { x: 5, y: y(n) + 5, fill: "#94c9ed" },
+      n === 0 ? "GND" : String(n),
+    );
+    shape("path", { d: "M45 " + y(n) + " H" + (w - 10), stroke: "#467da3" });
+  }
+  parts.forEach(({ kind, a, b }, i) => {
+    const x = 85 + i * 100,
+      m = y(a) + Math.sign(y(b) - y(a)) * 50;
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a === b) return;
+    shape("path", {
+      d:
+        "M" +
+        x +
+        " " +
+        Math.min(y(a), y(b)) +
+        " V" +
+        (m - 16) +
+        " M" +
+        x +
+        " " +
+        (m + 16) +
+        " V" +
+        Math.max(y(a), y(b)),
+      stroke: "#82dcff",
+      fill: "none",
+    });
+    for (const n of [a, b])
+      shape("circle", { cx: x, cy: y(n), r: 4, fill: "#82dcff" });
+    shape("path", {
+      transform: "translate(" + x + " " + m + ")",
+      d: {
+        C: "M0 -16V-4 M-12 -4H12 M-12 4H12 M0 4V16",
+        R: "M0 -16l-7 4 14 6 -14 6 14 6 -14 6 7 4",
+        V: "M0 -16a16 16 0 1 0 0 32a16 16 0 1 0 0 -32",
+      }[kind],
+      fill: "none",
+      stroke: "#b9e7ff",
+      "stroke-width": 2,
+    });
+    if (kind === "V")
+      shape(
+        "text",
+        { x: x - 5, y: m + (y(a) < y(b) ? -2 : 12), fill: "white" },
+        "+",
+      );
+    shape("text", { x: x + 21, y: m + 5, fill: "white" }, kind + (i + 1));
+  });
+  $("schematic").replaceChildren(svg);
+}
+
+// The contract binary checks all connections again before orchestration.
+const components = {
+  voltage_source: [null, "voltage", { voltage: 5 }],
+  voltage_schedule: [
+    null,
+    "voltage",
+    { volts: [0, 5, 0, 5, 0, 5, 0, 5, 0, 5] },
+  ],
+  rc_response: ["drive", null, { tau: 0.25 }, ["voltage_source"]],
+  heater: [null, "power", { power: 10 }],
+  resistive_heater: [
+    "voltage",
+    "power",
+    { resistance: 2.5 },
+    ["voltage_source"],
+  ],
+  scheduled_heater: [
+    "voltage",
+    "power",
+    { resistance: 2.5 },
+    ["voltage_schedule"],
+  ],
+  scheduled_body: ["power", "rise", {}, ["scheduled_heater"]],
+  thermal_body: ["power", "rise", {}, ["heater", "resistive_heater"]],
+  temperature_probe: ["rise", null, {}, ["thermal_body", "scheduled_body"]],
+};
+const basket = $("component"),
+  evidence = $("evidence");
+for (const k of Object.keys(components)) basket.add(new Option(k, k));
+let plan = [],
+  runId = 0;
+function invalidate() {
+  runId++;
+  evidence.replaceChildren();
+}
+function addBlock(kind) {
+  let i = 1;
+  while (plan.some((p) => p.id === "n" + i)) i++;
+  const allowed = components[kind][3];
+  plan.push({
+    id: "n" + i,
+    kind,
+    params: structuredClone(components[kind][2]),
+    source: plan.findLast((p) => allowed?.includes(p.kind))?.id ?? "",
+  });
+}
+["voltage_source", "rc_response"].forEach(addBlock);
+function documentSpec() {
+  const nodes = {},
+    parameters = {},
+    edges = [];
+  for (const p of plan) {
+    nodes[p.id] = { component: p.kind };
+    parameters[p.id] = p.params;
+    const input = components[p.kind][0];
+    if (input) {
+      const src = plan.find((q) => q.id === p.source);
+      if (!src) throw Error("Connect " + p.id);
+      edges.push({
+        from: src.id,
+        output: components[src.kind][1],
+        to: p.id,
+        input,
+      });
+    }
+  }
+  return { graph: { format: "lab.experiment/1", nodes, edges }, parameters };
+}
+function drawPlan() {
+  invalidate();
+  $("plan").replaceChildren();
+  for (const block of plan) {
+    const row = document.createElement("fieldset"),
+      legend = document.createElement("legend");
+    legend.textContent = block.id + " · " + block.kind;
+    row.append(legend);
+    $("plan").append(row);
+    const [port, , defaults, allowed] = components[block.kind];
+    if (port) {
+      const source = document.createElement("select");
+      source.setAttribute("aria-label", block.id + " " + port);
+      source.add(new Option("Connect " + port, ""));
+      for (const q of plan.filter((q) => allowed.includes(q.kind)))
+        source.add(new Option(q.id + " · " + q.kind, q.id));
+      source.value = block.source;
+      source.onchange = () => {
+        block.source = source.value;
+        invalidate();
+      };
+      row.append(source);
+    }
+    for (const key of Object.keys(defaults)) {
+      const label = document.createElement("label"),
+        field = document.createElement("input");
+      label.textContent = {
+        voltage: "DC voltage · V",
+        tau: "Time constant · s",
+        volts: "10 samples · V",
+        power: "Power · W",
+        resistance: "Resistance · Ω",
+      }[key];
+      if (key !== "volts") {
+        field.type = "number";
+        field.step = "any";
+      }
+      field.value = block.params[key];
+      field.oninput = () => {
+        block.params[key] =
+          key === "volts"
+            ? field.value.split(",").map((x) => (x.trim() ? Number(x) : null))
+            : field.valueAsNumber;
+        invalidate();
+      };
+      label.append(field);
+      row.append(label);
+    }
+    button(row, "Remove", () => {
+      plan = plan.filter((p) => p !== block);
+      for (const p of plan) if (p.source === block.id) p.source = "";
+      drawPlan();
+    });
+  }
+}
+$("compose").onclick = () => {
+  drawPlan();
+  $("experiment").showModal();
+};
+$("insert").onclick = () => {
+  if (plan.length < 16) {
+    addBlock(basket.value);
+    drawPlan();
+  }
+};
+$("newPlan").onclick = () => {
+  plan = [];
+  drawPlan();
+};
+$("exportPlan").onclick = () => {
+  try {
+    save("experiment.json", JSON.stringify(documentSpec(), null, 2));
+  } catch (e) {
+    evidence.textContent = e.message;
+  }
+};
+$("importPlan").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  try {
+    if (!file || file.size > 1048576) throw Error("Choose a plan under 1 MiB");
+    const spec = JSON.parse(await file.text()),
+      { graph, parameters } = spec;
+    if (
+      graph.format !== "lab.experiment/1" ||
+      Object.keys(graph.nodes).length > 16 ||
+      !Array.isArray(graph.edges)
+    )
+      throw Error("Unknown plan");
+    const next = Object.entries(graph.nodes).map(
+      ([id, { component: kind }]) => {
+        if (
+          !/^[\w.-]{1,64}$/.test(id) ||
+          id === "__proto__" ||
+          !Object.hasOwn(components, kind) ||
+          !Object.hasOwn(parameters, id)
+        )
+          throw Error("Invalid block");
+        const params = parameters[id];
+        if (
+          !params ||
+          Object.keys(params).sort().join() !==
+            Object.keys(components[kind][2]).sort().join()
+        )
+          throw Error("Check parameters");
+        return {
+          id,
+          kind,
+          params,
+          source: graph.edges.find((edge) => edge.to === id)?.from ?? "",
+        };
+      },
+    );
+    const previous = plan;
+    plan = next;
+    try {
+      const edges = documentSpec().graph.edges;
+      if (
+        edges.length !== graph.edges.length ||
+        edges.some(
+          (a) =>
+            !graph.edges.some((b) =>
+              Object.keys(a).every((k) => a[k] === b[k]),
+            ),
+        )
+      )
+        throw Error("Invalid wiring");
+      drawPlan();
+    } catch (e) {
+      plan = previous;
+      drawPlan();
+      throw e;
+    }
+  } catch (e) {
+    evidence.textContent = e.message;
+  }
+};
+$("executePlan").onclick = async () => {
+  const id = ++runId;
+  evidence.textContent = "Checking the graph and running solvers…";
+  try {
+    const spec = documentSpec(),
+      result = await api("experiment", spec);
+    if (id !== runId) return;
+    evidence.textContent = "Execution order · " + result.order.join(" → ");
+    for (const [name, trace] of Object.entries(result.traces)) {
+      const line = document.createElement("p");
+      line.textContent =
+        name +
+        " · " +
+        trace.engine +
+        " · " +
+        trace.samples.at(-1)[1].toPrecision(6) +
+        " " +
+        trace.unit;
+      evidence.append(line);
+    }
+    button(evidence, "Export run", () =>
+      save("run.json", JSON.stringify({ spec, result }, null, 2)),
+    );
+  } catch (e) {
+    if (id === runId) evidence.textContent = e.message;
   }
 };

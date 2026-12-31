@@ -170,3 +170,92 @@ canvas {
   background: #07121e;
   margin: 12px 0;
 }
+dialog {
+  background: #0b1929;
+  color: #deebfa;
+  border: 1px solid #396185;
+  width: min(690px, 94vw);
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #030813bd;
+}
+dialog label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+dialog label :is(select, input) {
+  width: 55%;
+}
+dialog button {
+  margin: 5px;
+}
+#ranking {
+  overflow: auto;
+}
+#ranking table {
+  width: 100%;
+  font: 13px monospace;
+  text-align: right;
+}
+#ranking td,
+#ranking th {
+  padding: 8px;
+  border-bottom: 1px solid #253850;
+}
+#graph div button {
+  cursor: grab;
+}
+@media (min-width: 901px) {
+  main.reverse {
+    grid-template-columns: 238px minmax(0, 1fr) 190px;
+  }
+  .reverse aside:last-child {
+    order: -1;
+  }
+  .reverse aside:first-child {
+    order: 1;
+  }
+}
+main.focus {
+  grid-template-columns: 1fr;
+}
+.focus aside {
+  display: none;
+}
+#elements {
+  overflow: auto;
+}
+#elements > div {
+  display: grid;
+  grid-template-columns: 90px 1fr 1fr 1.4fr auto;
+  gap: 10px;
+  align-items: center;
+  min-width: 415px;
+}
+#elements input {
+  width: 100%;
+}
+#wave svg {
+  width: 100%;
+  background: #06101a;
+}
+#wave {
+  overflow-wrap: anywhere;
+}
+#schematic {
+  overflow: auto;
+  max-height: 220px;
+  background: #07121e;
+}
+#plan fieldset {
+  margin: 10px 0;
+  border: 1px solid #304964;
+  color: #a7dcff;
+}
+#evidence {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

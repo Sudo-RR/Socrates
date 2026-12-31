@@ -19,12 +19,39 @@ const { chromium } = require("playwright-core"),
       p.getByRole("button", { name, exact: true }).click();
     await click("Run simulation");
     await p.waitForSelector("#results polyline");
+    await p.selectOption("#example", "rc");
+    await p.getByTitle(/^supply /).waitFor();
+    await click("Sweep");
+    await p.selectOption("#axis", { label: "source · V" });
+    await p.selectOption("#probe", "filter");
+    await p.fill("#goal", "3.16");
+    await click("Evaluate settings");
+    await p.getByText(/Closest setting 5 · within tolerance/).waitFor();
+    await click("Apply closest");
+    await click("Projects");
+    await p.fill("#projectName", "RC baseline");
+    await click("Store copy");
+    await click("RC baseline");
     await click("New");
     await click("+ supply · V");
     await click("+ rc · V");
     await p.locator("#inspector select").selectOption("supply1");
     await click("Run simulation");
     await p.waitForSelector("#results polyline");
+    await click("Experiment");
+    await click("Run experiment");
+    await p.getByText(/n2 · ngspice · 4.90/).waitFor();
+    await click("Close");
+    await click("Circuit lab");
+    await click("Acquire waveform");
+    await p.waitForSelector("#wave polyline");
+    assert.ok(
+      Math.abs(
+        Number((await p.locator("#wave").innerText()).split(" ")[1]) -
+          (1 - Math.exp(-1)),
+      ) < 0.002,
+    );
+    await click("Close");
     await click("Solver studies");
     await p.selectOption("#case", "ngspice");
     await click("Run study");
