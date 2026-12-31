@@ -1,5 +1,7 @@
 # Physical Discovery Lab
 
+[Run the three design challenges](young/DEMO.md) · [Review verification inputs](young/REVIEW.md)
+
 A virtual implementation of the three layers in [Experiment-as-Code Labs, §3](https://arxiv.org/html/2605.04375v1). A scientist supplies a measurement objective. A planner proposes a setup. The lab checks it, schedules instrument operations and returns observations and a decision trace.
 
 [Implementation plan and limits](eac/PLAN.md) · [Lab scheduler](eac/runtime.mjs) · [First experiment](young/bench/objective.json) · [Lean assumptions](young/theory/Optics.lean)

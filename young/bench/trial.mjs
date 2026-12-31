@@ -144,7 +144,7 @@ export function trial(
     const delta = Math.sqrt(
       counts.reduce((v, x, i) => v + (x - expected[i]) ** 2, 0) / counts.length,
     );
-    const visibility =
+    const fullFrameContrast =
       peak === 0
         ? null
         : (peak - Math.min(...counts)) / (peak + Math.min(...counts));
@@ -154,7 +154,7 @@ export function trial(
       counts,
       electrons,
       peak,
-      visibility,
+      fullFrameContrast,
       rms: delta,
       drift: delta > 5,
       model_mm: r.metric(0),
