@@ -1,3 +1,4 @@
+import { station } from "./station.mjs";
 import { recoverable } from "./recovery.mjs";
 import { evaluate } from "./challenge.mjs";
 import { review } from "./evidence.mjs";
@@ -336,9 +337,9 @@ function configure() {
   });
   const [w, l, d, a] = values;
   rust.configure(...values, delta, 42, 1);
-  const control = Array.from({ length: rust.metric(3) }, (_, i) =>
+  const control = (baseline = Array.from({ length: rust.metric(3) }, (_, i) =>
     rust.probability(i),
-  );
+  ));
   blocked = rust.configure(...values, delta, 42, $("mode").selectedIndex);
   n = rust.metric(3);
   expected = Array.from({ length: n }, (_, i) => rust.probability(i));
@@ -359,8 +360,8 @@ function configure() {
       : "Blocked · Reduce distance to fit five periods."
     : "Pass · Both geometric checks hold across the tolerance range.";
   $("gate").style.cssText = blocked
-    ? "background:#fff0e5;color:#923609"
-    : "background:#edf7f1;color:#136244";
+    ? "background:#391f21;color:#ffbb97"
+    : "background:#082f35;color:#5cebc9";
   $("run").disabled = !!blocked;
   $("run").textContent = "Start run";
   ink.fillStyle = "#030808";
@@ -409,6 +410,16 @@ function draw() {
   $("progress").max = design.events;
   $("progress").value = total;
   $("save").disabled = total === 0;
+  consoleUI.update({
+    total,
+    design,
+    bins,
+    expected,
+    baseline,
+    blocked,
+    active,
+    color,
+  });
   if (camera) {
     texture.needsUpdate = true;
     frameDirty = true;
@@ -428,6 +439,7 @@ $("reset").onclick = configure;
 $("run").onclick = () => {
   if (total === design.events) configure();
   active = !active;
+  consoleUI.note(active ? "Acquisition started" : "Acquisition paused");
   $("run").textContent = active ? "Pause" : "Resume";
 };
 $("save").onclick = () => {
@@ -508,6 +520,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 initPanels();
+const consoleUI = station({ scene, $ });
+let baseline;
 configure();
 requestAnimationFrame(frame);
 $("objective").value = JSON.stringify(objective, null, 2);
@@ -647,6 +661,8 @@ function stepCampaign() {
   );
   lock(running);
   const event = job.events.at(-1);
+  if (event?.start || event?.reason || !running)
+    consoleUI.note(event?.reason || event?.start || job.status);
   $("state").textContent = [
     event?.reason ||
       (running ? job.graph.find((s) => s.status !== "done").id : job.status),

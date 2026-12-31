@@ -8,7 +8,7 @@ Open on the apparatus. Workbench pairs a live optical view with the detector on 
 
 ## Visual rules
 
-Use the warm paper background for tools, white for editable controls and navy for instrument output. Orange marks the primary action and selected workspace. Reserve spectral colours for light and data. Use text as well as colour for every decision. Serif type names the experiment, system sans labels the controls and tabular or monospaced figures show measurements.
+Use navy panels with a blue selection accent. Keep the apparatus on the left and the proof inspector on the right. Reserve spectral colours for light and data. Label every decision in text and use tabular figures for measurements.
 
 Keep prediction and acquisition distinct. A zero-count preview renders model probabilities with square-root display scaling for visibility. It never populates the acquisition buffer. The first hit replaces the preview with actual simulated counts. Never display proof status based on the geometry check alone.
 

@@ -27,3 +27,24 @@ Rust owns input bounds, the mock geometric checks, slit transmission model, prop
 The integer thresholds follow the [handoff](../HANDOFF.md). This educational simulator is independent of the future Rust protocol compiler. It does not execute a verified plan. No Aristotle calls, hardware controls or proof claims.
 
 Switch between 3D bench, Theory and Verification without resetting the detector. Theory compares the selected Rust pixel probabilities with a normalized single-slit control. Verification evaluates the two geometric premises and lists the six pending Aristotle obligations. Its status is static and offline.
+
+## Scientific command centre
+
+Select a theorem in the right panel and choose **Read proof** to inspect its Lean source. The build embeds the theory files. Run `lake build` from young/ to independently check them against the pinned dependencies. The browser displays source and computes numeric premises. It does not invoke Lean, verify imported files or certify the Rust code.
+
+The spacing plot shows the lower-endpoint model across 400–700 nm. The single-slit curve is normalized to its peak. Residuals subtract predicted counts at the current total from the detector bins. Each small plot scales independently. **Load run JSON** previews counts from **Export run** without replacing the active apparatus. A successful import only checks the count format and total.
+
+**Export scene .usda** writes an OpenUSD snapshot of visible triangle meshes in world coordinates, basic display colours and lower-endpoint settings on /Bench. WebGL 2 is required. This is a diagram with exaggerated dimensions. It omits textures, animated effects, proof evidence and executable behaviour. For a topology check after the browser smoke test, use Python with usd-core installed:
+
+```python
+from pxr import Usd, UsdGeom
+stage = Usd.Stage.Open("/tmp/bench.usda")
+assert stage.GetDefaultPrim().GetName() == "Bench"
+for prim in stage.Traverse():
+    if prim.IsA(UsdGeom.Mesh):
+        mesh = UsdGeom.Mesh(prim)
+        ok, reason = mesh.ValidateTopology(mesh.GetFaceVertexIndicesAttr().Get(),
+                                           mesh.GetFaceVertexCountsAttr().Get(),
+                                           len(mesh.GetPointsAttr().Get()))
+        assert ok, reason
+```

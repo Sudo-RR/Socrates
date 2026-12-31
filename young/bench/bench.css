@@ -177,7 +177,7 @@ button:active:not(:disabled) {
 }
 .views button[aria-pressed="true"] {
   color: white;
-  box-shadow: inset 0 -2px #f48456;
+  box-shadow: inset 0 -2px #44bcff;
 }
 #stage {
   height: clamp(310px, 28vw, 462px);
@@ -672,5 +672,316 @@ pre {
   #trials,
   #report {
     padding: 12px;
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #e0eeff;
+  --dim: #94b3d5;
+  --line: #204262;
+  --paper: #020c19;
+  --signal: #3dbbff;
+}
+body {
+  font-size: 13px;
+  background: linear-gradient(145deg, #081c35, transparent 55%), var(--paper);
+}
+header {
+  background: #051226;
+  padding: 0 2%;
+}
+.brand svg,
+output,
+a,
+#work button[aria-pressed="true"] {
+  color: #54cfff;
+}
+#work button {
+  min-height: 50px;
+}
+main {
+  width: 97%;
+  max-width: 1920px;
+  margin: auto;
+  padding: 0;
+}
+#heading {
+  margin: 12px 0;
+  padding: 0;
+}
+h1 {
+  font: 600 23px/1.25 system-ui;
+  letter-spacing: -0.65px;
+  margin-right: auto;
+}
+button,
+select,
+#stage button,
+#save {
+  background: #0c2441;
+  color: #c4e3ff;
+  border: 1px solid #285177;
+  border-radius: 4px;
+  min-height: 30px;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+select {
+  padding: 4px;
+}
+button:hover:not(:disabled),
+#attempts button[aria-pressed="true"],
+#lemmas button[aria-pressed="true"] {
+  background: #113963;
+  color: #76dbff;
+}
+#run,
+#launch,
+#run:hover,
+#launch:hover {
+  background: #126dd6;
+  color: white;
+  min-height: 34px;
+  border: 1px solid #388fe9;
+}
+.grid {
+  display: grid;
+  grid-template-columns: clamp(245px, 19vw, 325px) minmax(0, 1fr) clamp(
+      280px,
+      21vw,
+      365px
+    );
+  grid-template-areas: "controls scope rail";
+  align-items: start;
+  gap: 10px;
+}
+.scope {
+  grid-area: scope;
+  background: none;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+aside,
+.rail section,
+#read,
+.sheet,
+#analytics > div,
+#journal,
+.views,
+#stage,
+#campaign,
+#trials,
+dialog,
+#report {
+  background: #07182e;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+  padding: 12px;
+}
+aside {
+  grid-area: controls;
+  padding: 16px;
+}
+label {
+  margin: 15px 0;
+}
+aside output,
+.stats b {
+  color: #6dd6ff;
+}
+input[type="range"] {
+  background: linear-gradient(to right, #279cf9 var(--pos), #1c3857 var(--pos))
+    center/100% 3px no-repeat;
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: #64d4ff;
+  border: 2px solid #208ed4;
+}
+.views {
+  padding: 0;
+  border-radius: 6px 6px 0 0;
+  justify-content: flex-start;
+  gap: 0;
+}
+.views button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 0;
+}
+.views button[aria-pressed="true"] {
+  color: #71ddff;
+  border-color: #3ebfff;
+  background: #0c2949;
+}
+#stage {
+  height: clamp(285px, 22vw, 460px);
+  background: radial-gradient(ellipse at center, #123964, #031123 76%);
+  padding: 0;
+  border-radius: 0 0 6px 6px;
+}
+#read,
+#analytics,
+#journal {
+  margin-top: 10px;
+}
+#plot {
+  height: clamp(120px, 9vw, 185px);
+}
+#analytics,
+.rail {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+#analytics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rail {
+  grid-area: rail;
+  grid-template-columns: minmax(0, 1fr);
+}
+h3,
+h2 {
+  font: 600 14px/1.4 system-ui;
+  letter-spacing: 0;
+  margin: 0;
+}
+h3,
+#pathway {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+small,
+.tag,
+footer,
+h3 small {
+  font: 11px/1.5 var(--mono);
+  color: var(--dim);
+}
+#analytics canvas,
+#slice,
+#replay {
+  display: block;
+  width: 100%;
+  height: 64px;
+  margin-bottom: 5px;
+}
+#slice {
+  background: #010818;
+}
+#lemmas button {
+  display: block;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 3px 4px;
+  min-height: 24px;
+  width: 100%;
+  font: 12px var(--mono);
+}
+#lemmas button:before {
+  content: "✓";
+  color: #41ebbf;
+  margin-right: 9px;
+}
+#lemmas button:hover {
+  background: #0d3156;
+}
+#snippet,
+#content,
+#events {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  font: 12px/1.5 var(--mono);
+  color: #91d8ff;
+}
+#snippet {
+  background: #030f21;
+  padding: 7px;
+  height: 86px;
+  margin: 8px 0;
+}
+.rail p {
+  margin: 6px 0 0;
+  color: #a6c0de;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#pathway span {
+  font: 11px var(--mono);
+  border: 1px solid #2b5175;
+  padding: 5px;
+  border-radius: 3px;
+}
+#loadRun {
+  margin-top: 8px;
+}
+#events {
+  height: 54px;
+}
+dialog {
+  width: min(92%, 785px);
+  margin: auto;
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #010919cc;
+}
+dialog form {
+  float: right;
+}
+#content {
+  max-height: 60vh;
+}
+#replay {
+  height: 168px;
+}
+body:has(.grid[hidden]) #usd {
+  display: none;
+}
+@media (max-width: 1120px) {
+  .grid {
+    grid-template-columns: 245px minmax(0, 1fr);
+    grid-template-areas: "controls scope" "rail rail";
+  }
+  .rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "scope" "controls" "rail";
+  }
+  .rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #analytics {
+    grid-template-columns: 1fr;
+  }
+  #work button {
+    min-height: 36px;
+  }
+  .views button {
+    padding: 0 9px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  header {
+    padding-top: 8px;
+  }
+  #stage {
+    height: 260px;
   }
 }
