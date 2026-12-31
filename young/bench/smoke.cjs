@@ -19,6 +19,9 @@ const chromium = require("@sparticuz/chromium"),
     });
     await p.goto("file://" + process.cwd() + "/young-lab.html");
     await p.waitForTimeout(500);
+    assert.equal(await p.innerText("#displayMode"), "Prediction");
+    assert(await p.isHidden("#campaign"));
+    await p.click("#reviewTab");
     for (const [i, label] of [
       "1.33 pixels",
       "full-well",
@@ -28,6 +31,7 @@ const chromium = require("@sparticuz/chromium"),
       await p.locator("#attempts button").nth(i).click();
       assert((await p.innerText("#decision")).includes(label));
     }
+    await p.click("#benchTab");
     console.log(await p.locator(".hud").innerText());
     await p.selectOption("#mode", { index: 1 });
     await p.selectOption("#mode", { index: 2 });
@@ -38,6 +42,18 @@ const chromium = require("@sparticuz/chromium"),
       () => document.querySelector("progress").value === 10000,
       null,
       { timeout: 20000 },
+    );
+    assert.equal(await p.innerText("#displayMode"), "Acquired");
+    const [download] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#save"),
+    ]);
+    const run = JSON.parse(
+      require("node:fs").readFileSync(await download.path()),
+    );
+    assert.equal(
+      run.counts.reduce((a, b) => a + b),
+      10000,
     );
     await p.screenshot({ path: "/tmp/view.png", fullPage: true });
     await p.click('[aria-controls="theory"]');
@@ -56,6 +72,7 @@ const chromium = require("@sparticuz/chromium"),
       await p.selectOption("#preset", { label });
       assert.equal(await p.isDisabled("#run"), label !== "Ready");
     }
+    await p.click("#campaignTab");
     await p.click("#launch");
     await p.click("#fault");
     await p.waitForSelector("#manual");
@@ -101,6 +118,16 @@ const chromium = require("@sparticuz/chromium"),
     for (const id of ["theory", "proof"]) {
       await p.click('[aria-controls="' + id + '"]');
       assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    }
+    for (const width of [320, 390, 820]) {
+      await p.setViewportSize({ width, height: 850 });
+      for (const id of ["reviewTab", "campaignTab", "benchTab"]) {
+        await p.click("#" + id);
+        assert(
+          await p.evaluate(() => document.body.scrollWidth <= innerWidth),
+          id + " at " + width,
+        );
+      }
     }
     assert.equal(errors.length, 0);
     assert.equal(await p.locator("#stage canvas").count(), 1);
