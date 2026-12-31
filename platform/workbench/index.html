@@ -10,6 +10,7 @@
     <b>◈ &nbsp; Physical Discovery Lab</b><button id="signals">Signals</button
     ><button id="solid">Solid mechanics & heat</button
     ><button id="compose">Experiment</button
+    ><button id="discover">Discovery</button
     ><button id="circuits">Circuit lab</button
     ><button id="external">Solver studies</button
     ><small>SYNTHETIC · UNVERIFIED</small>
@@ -114,8 +115,9 @@
     <button onclick="this.parentNode.close()">Close</button>
     <h2>ngspice · transient</h2>
     <p>
-      S is a sine source. Q uses A collector, B emitter and BASE. D uses A anode. Area is a multiplier. Equal net numbers connect. Net 0 is ground. V sources are positive at A.
-      Capacitors start discharged.
+      S is a sine source. Q uses A collector, B emitter and BASE. D uses A
+      anode. Area is a multiplier. Equal net numbers connect. Net 0 is ground. V
+      sources are positive at A. Capacitors start discharged.
     </p>
     <div id="schematic"></div>
     <div id="elements"></div>
@@ -142,6 +144,46 @@
       >Load plan<input type="file" id="importPlan" accept=".json"
     /></label>
     <section id="evidence" role="status"></section>
+  </dialog>
+  <dialog id="discovery" aria-labelledby="discoveryTitle">
+    <button id="closeDiscovery" style="float: right">Close</button>
+    <h2 id="discoveryTitle">Heated mirror · synthetic discovery</h2>
+    <p>
+      How does displacement depend on voltage? Compare stationary, linear,
+      quadratic and cubic models using only final optical intensity.
+    </p>
+    <form id="discoverForm">
+      <label
+        >Training runs (plus two tests)<input
+          id="budget"
+          type="number"
+          value="10"
+          min="1"
+          max="12"
+          required
+      /></label>
+      <label
+        >Detector noise σ<input
+          id="sigma"
+          type="number"
+          step="any"
+          min=".005"
+          max=".5"
+          value=".02"
+          required
+      /></label>
+      <label
+        >Noise seed<input
+          id="noiseSeed"
+          type="number"
+          value="0"
+          min="0"
+          max="4294967295"
+          required
+      /></label>
+      <button id="startDiscovery" type="submit">Run discovery</button>
+    </form>
+    <section id="discoveryResult" role="status"></section>
   </dialog>
   <script type="module" src="ui.js"></script>
 </html>

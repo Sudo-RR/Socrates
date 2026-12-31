@@ -81,7 +81,7 @@ def coupling(power):
     import shutil
     shutil.copy(ROOT / "exchange.xml", "exchange.xml")
     exe = ROOT / "exchange"
-    with subprocess.Popen([exe, "Heater", str(power)]) as first:
+    with subprocess.Popen([exe, "Heater", str(power)], stdout=subprocess.DEVNULL) as first:
         try:
             command(exe, "Body", str(power))
             if first.wait(timeout=10):
