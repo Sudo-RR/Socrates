@@ -1,0 +1,32 @@
+<section id="coupled" hidden>
+<div class="row cTools">
+<nav id="cTabs" aria-label="Study parameters"></nav>
+<div class="row"><button id="cReset">Reset</button><button id="cOpen">Open</button><input id="cFile" hidden type="file" accept=".json"><button id="cSave">Save design</button><button id="cCsv">CSV ↓</button><button id="cRequest">Review packet ↓</button></div>
+</div>
+<p id="cError" role="alert"></p>
+<div id="cGrid">
+<div class="dock"><section><h2 id="cTitle"></h2><form id="cForm"></form><p id="cHint"></p></section>
+<section><h2>Axial section <small>mm</small></h2><svg id="cSketch" viewBox="0 0 260 128" aria-label="Dimensioned section"></svg><div id="cFeatures"></div></section>
+</div>
+<div class="dock">
+<section><div class="row"><h2>Mirror support <small id="cVolume"></small></h2><div class="row"><button id="cMesh">Mesh</button><button id="cFit">Fit 3D</button></div></div>
+<div id="cScene"></div>
+<div class="row cScale"><small id="cCold"></small><i></i><small id="cHot"></small></div>
+<div class="row cTime"><button id="cPlay">Play</button><input id="cTime" type="range" min="0" step="1" aria-label="Simulation time"><output id="cNow"></output></div>
+</section>
+<section><div class="row"><h2>Feedback loop</h2><small id="cPhase"></small></div><div id="cFlow"></div>
+<div class="row"><small>Equal-time sequence</small><button id="cAdd">+ Stage</button></div><div id="cStages"></div>
+<div class="row"><small id="cLag"></small><button id="cEvents">Transitions</button></div>
+</section>
+<section><div class="row"><h2>Signal scope</h2><select id="cChannel" aria-label="Scope channel"><option value="tip">Tip · °C</option><option value="setpoint">Target rise · K</option><option value="watts">Heater · W</option><option value="movement">Motion · µm</option><option value="intensity">Central intensity</option></select></div>
+<canvas id="cTrace" width="1120" height="206"></canvas><div class="row"><small>0 s</small><output id="cValue"></output><small id="cEnd"></small></div></section>
+</div>
+<div class="dock">
+<section><h2>Coupled response</h2><div id="cResults"></div><div id="cWarnings" role="status"></div></section>
+<section><h2>Detector <small>Ideal return</small></h2>
+<canvas id="cFringes" width="900" height="280"></canvas><div class="row"><small id="cExtent"></small><small>Relative intensity</small></div></section>
+<section><h2>Mesh refinement</h2><div id="cLevels"></div><small id="cBalance"></small></section>
+<section><div class="row"><h2>Assurance</h2><small>All pending</small></div><div id="cProof"></div><small>Simulation only · No Rust proof attached</small></section>
+</div></div>
+<dialog id="cDialog"><form method="dialog"><button>Close</button></form><h2 id="cHeading"></h2><pre id="cText"></pre></dialog>
+</section>

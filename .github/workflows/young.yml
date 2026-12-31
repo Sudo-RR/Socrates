@@ -47,3 +47,4 @@ jobs:
           lake update
           lake exe cache get Physlib.Optics.Wavelength
           lake build Young
+          lake env lean bench/Interferometer.lean

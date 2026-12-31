@@ -5,6 +5,7 @@ const local = (path) => new URL(path, import.meta.url);
 export function identity() {
   const files = [
     "engine.wasm",
+    "Interferometer.lean",
     "bundle.js",
     "../lean-toolchain",
     "../lakefile.toml",
