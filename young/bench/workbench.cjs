@@ -68,6 +68,11 @@ const { chromium } = require("playwright-core"),
       await p.getByText("field.vtu", { exact: true }).waitFor();
       await p.getByText("part.usda", { exact: true }).waitFor();
     }
+    await click("New");
+    await click("+ extrusion");
+    await p.locator("#graph canvas").waitFor();
+    await click("Mesh");
+    await p.locator("#results canvas").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

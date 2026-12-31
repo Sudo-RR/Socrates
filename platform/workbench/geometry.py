@@ -1,4 +1,5 @@
 """All coordinates in metres. The two end groups are planar x extrema."""
+from sketch_profile import validate
 import math
 import gmsh
 import numpy as np
@@ -20,8 +21,8 @@ def build(p):
     ops = {"add": occ.fuse, "cut": occ.cut, "common": occ.intersect}
     solids = []
     for f in p["features"]:
-        dims = {"box": "dx dy dz", "sphere": "radius", "cylinder": "radius height"}[f["shape"]].split()
-        if set(f) != {"shape", "op", "x", "y", "z", *dims}:
+        dims = {"extrusion": "height", "box": "dx dy dz", "sphere": "radius", "cylinder": "radius height"}[f["shape"]].split()
+        if set(f) - ({"vertices"} if f["shape"] == "extrusion" else set()) != {"shape", "op", "x", "y", "z", *dims}:
             raise ValueError("Unexpected feature fields")
         xyz = [number(f[k]) for k in "xyz"]
         d = [number(f[k]) for k in dims]
@@ -29,6 +30,12 @@ def build(p):
             raise ValueError("Positive feature dimensions above 1 µm required")
         if f["shape"] == "box":
             tag = occ.addBox(*xyz, *d)
+        elif f["shape"] == "extrusion":
+            points = validate(f.get("vertices"))
+            ids = [occ.addPoint(xyz[0]+x, xyz[1]+y, xyz[2]) for x,y in points]
+            lines = [occ.addLine(a,b) for a,b in zip(ids, ids[1:]+ids[:1])]
+            face = occ.addPlaneSurface([occ.addCurveLoop(lines)])
+            tag, = [i for dim,i in occ.extrude([(2,face)], 0,0,d[0]) if dim == 3]
         elif f["shape"] == "sphere":
             tag = occ.addSphere(*xyz, d[0])
         else:
