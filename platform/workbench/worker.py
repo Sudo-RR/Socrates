@@ -9,7 +9,7 @@ import vtk
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray, vtk_to_numpy
 
 from geometry import build, mesh
-from solvers import thermal, elastic
+from solvers import thermal, elastic, settings
 
 
 def field(points, cells, name, values):
@@ -39,6 +39,8 @@ def field(points, cells, name, values):
 
 
 def study(project, mode):
+    project = project.copy()
+    cfg = settings(project.pop("physics", {}))
     gmsh.initialize()
     try:
         gmsh.option.setNumber("General.Terminal", 0)
@@ -52,13 +54,13 @@ def study(project, mode):
     else:
         if not {1, 2}.issubset(groups):
             raise ValueError("Solver requires planar faces at both x extrema")
-        name, values = {"elastic": elastic, "thermal": thermal}[mode](points, cells, faces, groups)
+        name, values = {"elastic": elastic, "thermal": thermal}[mode](points, cells, faces, groups, cfg)
     if not np.isfinite(values).all():
         raise ValueError("Missing or nonfinite nodal solution")
     surface = field(points, cells, name, values)
     files = {n: base64.b64encode(Path(n).read_bytes()).decode()
              for n in ("part.step", "part.msh", "field.vtu")}
-    return dict(field=name, surface=surface, files=files, volume_m3=volume,
+    return dict(physics=cfg, field=name, surface=surface, files=files, volume_m3=volume,
                 nodes=len(points), tetrahedra=len(cells), low=float(values.min()),
                 high=float(values.max()), origin="synthetic", verification="unverified")
 

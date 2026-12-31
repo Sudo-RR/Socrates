@@ -288,6 +288,22 @@ function drawPart() {
     });
   }
   field("Mesh size · m", project.size, (v) => (project.size = v));
+  const settings = {
+    young_Pa: 2.1e11,
+    poisson: 0.3,
+    load_N: 100,
+    conductivity_W_mK: 45,
+    left_K: 300,
+    right_K: 350,
+    tolerance: 1e-12,
+    iterations: 2000,
+  };
+  for (const [key, value] of Object.entries(settings))
+    field(
+      key,
+      project.physics?.[key] ?? value,
+      (v) => ((project.physics ??= {})[key] = v),
+    );
   fs.forEach((f, i) =>
     button(
       graph,
@@ -314,7 +330,7 @@ function drawPart() {
   }
   graph.append(document.createElement("hr"));
   graph.append(
-    "Elmer · 300 K to 350 K along X. CalculiX · fixed left end, 100 N axial load at right. Both require flat end faces. Use Mesh for other shapes.",
+    "Elmer · left and right end temperatures along X. CalculiX · fixed left end, total axial load at right. Both require flat end faces. Use Mesh for other shapes.",
   );
   for (const [mode, title] of Object.entries({
     mesh: "Mesh",
