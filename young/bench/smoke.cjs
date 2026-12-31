@@ -19,7 +19,30 @@ const chromium = require("@sparticuz/chromium"),
     });
     await p.goto("file://" + process.cwd() + "/young-lab.html");
     await p.waitForTimeout(500);
+    await p.evaluate(() => document.fonts.ready);
+    assert(
+      await p.evaluate(() =>
+        ["Plex", "PlexMono"].every((name) =>
+          Array.from(document.fonts).some(
+            (face) => face.family === name && face.status === "loaded",
+          ),
+        ),
+      ),
+    );
     assert.equal(await p.innerText("#displayMode"), "Prediction");
+    assert.equal(await p.locator("#lemmas button").count(), 11);
+    await p.click("#inspectProof");
+    assert.match(await p.innerText("#content"), /theorem fringe_period/);
+    await p.keyboard.press("Escape");
+    const [usd] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#usd"),
+    ]);
+    await usd.saveAs("/tmp/bench.usda");
+    assert.match(
+      require("node:fs").readFileSync("/tmp/bench.usda", "utf8"),
+      /def Mesh "Part_0"/,
+    );
     assert(await p.isHidden("#campaign"));
     await p.click("#reviewTab");
     for (const [i, label] of [
@@ -48,6 +71,10 @@ const chromium = require("@sparticuz/chromium"),
       p.waitForEvent("download"),
       p.click("#save"),
     ]);
+    await p.setInputFiles("#archive", await download.path());
+    await p.waitForSelector("#replay", { timeout: 5000 });
+    assert.match(await p.innerText("#content"), /10000 hits/);
+    await p.keyboard.press("Escape");
     const run = JSON.parse(
       require("node:fs").readFileSync(await download.path()),
     );
