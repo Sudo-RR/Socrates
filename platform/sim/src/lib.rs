@@ -70,7 +70,7 @@ impl Registry {
         check(p.format=="lab.sim/1" && p.dt_s>0. && (p.dt_s*p.steps as f64).is_finite()
           && (1..=100000).contains(&p.steps) && (1..=256).contains(&p.nodes.len())
           && p.nodes.len()*(p.steps+1)<=1_000_000,"invalid format or simulation budget")?;
-        let mut graph=DiGraphMap::new();
+        let mut graph: DiGraphMap<&str, ()> = DiGraphMap::new();
         let mut bindings=Map::new();
         for (k,n) in &p.nodes {
             let m=self.models.get(&n.model).ok_or_else(||format!("{k}: unknown model"))?;
