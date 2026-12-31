@@ -886,13 +886,36 @@ function drawCircuit() {
     elements.append(row);
     const name = part.kind + (i + 1);
     row.textContent =
-      name + "  " + { V: "─⊕─", R: "─▭─", C: "─┤├─" }[part.kind];
-    for (const key of ["a", "b", "value"]) {
+      name +
+      "  " +
+      {
+        V: "─⊕─",
+        L: "coil",
+        Q: "NPN",
+        D: "diode",
+        S: "sine",
+        R: "─▭─",
+        C: "─┤├─",
+      }[part.kind];
+    for (const key of [
+      "a",
+      "b",
+      "value",
+      ...(part.kind === "Q" ? ["base"] : part.kind === "S" ? ["hz"] : []),
+    ]) {
       const l = document.createElement("label"),
         input = document.createElement("input");
       l.textContent =
         key === "value"
-          ? { V: "V", C: "F", R: "Ω" }[part.kind]
+          ? {
+              V: "V",
+              C: "F",
+              R: "Ω",
+              L: "H",
+              D: "Area",
+              Q: "Area",
+              S: "V peak",
+            }[part.kind]
           : key.toUpperCase();
       input.type = "number";
       input.step = key === "value" ? "any" : "1";
@@ -908,10 +931,24 @@ function drawCircuit() {
     });
   });
 }
-for (const [kind, value] of Object.entries({ V: 1, R: 1000, C: 0.001 }))
+for (const [kind, value] of Object.entries({
+  V: 1,
+  R: 1000,
+  C: 0.001,
+  L: 0.01,
+  D: 1,
+  Q: 1,
+  S: 1,
+}))
   button($("addPart"), "+ " + kind, () => {
     if (parts.length < 32) {
-      parts.push({ kind, value, a: 1, b: 0 });
+      parts.push({
+        kind,
+        value,
+        a: 1,
+        b: 0,
+        ...(kind === "Q" ? { base: 2 } : kind === "S" ? { hz: 10 } : {}),
+      });
       drawCircuit();
     }
   });
@@ -1058,8 +1095,19 @@ function schematic() {
     for (const n of [a, b])
       shape("circle", { cx: x, cy: y(n), r: 4, fill: "#82dcff" });
     shape("path", {
-      transform: "translate(" + x + " " + m + ")",
+      transform:
+        "translate(" +
+        x +
+        " " +
+        m +
+        ") scale(1 " +
+        (y(a) < y(b) ? 1 : -1) +
+        ")",
       d: {
+        L: "M0 -16 q14 4 0 8 q14 4 0 8 q14 4 0 8 q14 4 0 8",
+        D: "M0 -16V-8 H-8 L0 8 L8 -8 H0 M-8 8H8 M0 8V16",
+        S: "M0 -16a16 16 0 1 0 0 32a16 16 0 1 0 0 -32 M-10 0q5 -12 10 0t10 0",
+        Q: "M0 -16L-8 -6V6L0 16 M-8 0H-22",
         C: "M0 -16V-4 M-12 -4H12 M-12 4H12 M0 4V16",
         R: "M0 -16l-7 4 14 6 -14 6 14 6 -14 6 7 4",
         V: "M0 -16a16 16 0 1 0 0 32a16 16 0 1 0 0 -32",
@@ -1068,6 +1116,12 @@ function schematic() {
       stroke: "#b9e7ff",
       "stroke-width": 2,
     });
+    if (kind === "Q")
+      shape(
+        "text",
+        { x: x - 40, y: m - 4, fill: "white" },
+        "B" + parts[i].base,
+      );
     if (kind === "V")
       shape(
         "text",
@@ -1448,3 +1502,39 @@ function assemblyControls(fs) {
     });
   });
 }
+
+button($("addPart"), "AC response", async () => {
+  const token = ++acquisition;
+  wave.textContent = "Sweeping 1 Hz to 1 MHz…";
+  try {
+    const result = await api("circuit", {
+      format: "lab.circuit/1",
+      analysis: "ac",
+      parts,
+      probe: $("channel").valueAsNumber,
+      seconds: 1,
+    });
+    if (token !== acquisition) return;
+    const max = Math.max(...result.samples.map((p) => p[1]));
+    const pts = result.samples
+      .map(([f, v]) =>
+        [100 * Math.log10(f), 150 - (140 * v) / (max || 1)].join(","),
+      )
+      .join(" ");
+    wave.textContent =
+      "1 Hz – 1 MHz · logarithmic frequency · peak " +
+      max.toPrecision(5) +
+      " V";
+    wave.insertAdjacentHTML(
+      "beforeend",
+      '<svg viewBox="0 0 600 170"><polyline stroke="#61cfff" fill="none" points="' +
+        pts +
+        '"/></svg>',
+    );
+    button(wave, "Export frequency response", () =>
+      save("response.json", JSON.stringify(result)),
+    );
+  } catch (e) {
+    if (token === acquisition) wave.textContent = e.message;
+  }
+});
