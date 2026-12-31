@@ -27,6 +27,13 @@ with tempfile.TemporaryDirectory() as d:
         if mode == "elastic":
             end = u[x > 0.099999].mean()
             assert abs(end/(100*0.1/(4e-4*2.1e11))-1) < 0.12, end
+        if mode == "elastic":
+            doubled = study(dict(part, physics={"young_Pa": 1.05e11}), mode)
+            assert abs(doubled["high"]/result["high"] - 2) < .001
+        if mode == "thermal":
+            reversed_field = study(dict(part, physics={"left_K": 400, "right_K": 290}), mode)
+            assert abs(reversed_field["high"] - 400) < .002
+            assert abs(reversed_field["low"] - 290) < .002
         print(mode, result["nodes"], result["low"], result["high"])
     part["features"].append(dict(shape="cylinder", op="cut", x=.05, y=.01, z=-.01,
                                   radius=.004, height=.04))

@@ -11,7 +11,7 @@ def run(*args):
         raise ValueError(result.stdout[-2000:])
 
 
-def elastic(points, cells, faces, groups):
+def elastic(points, cells, faces, groups, cfg):
     left, right = [np.unique(faces[groups == k]) + 1 for k in (1, 2)]
     with open("bar.inp", "w") as f:
         print("*HEADING\nLab tensile test\n*NODE,NSET=ALLN", file=f)
@@ -20,13 +20,13 @@ def elastic(points, cells, faces, groups):
         print("*ELEMENT,TYPE=C3D4,ELSET=BODY", file=f)
         for i, ids in enumerate(cells, 1):
             print(i, *(ids+1), sep=",", file=f)
-        print("*MATERIAL,NAME=METAL\n*ELASTIC\n2.1E11,0.3\n*SOLID SECTION,ELSET=BODY,MATERIAL=METAL", file=f)
+        print(f"*MATERIAL,NAME=METAL\n*ELASTIC\n{cfg['young_Pa']},{cfg['poisson']}\n*SOLID SECTION,ELSET=BODY,MATERIAL=METAL", file=f)
         print("*BOUNDARY", file=f)
         for i in left:
             print(f"{i},1,3,0.", file=f)
         print("*STEP\n*STATIC\n*CLOAD", file=f)
         for i in right:
-            print(f"{i},1,{100/len(right):.10g}", file=f)
+            print(f"{i},1,{cfg['load_N']/len(right):.10g}", file=f)
         print("*NODE PRINT,NSET=ALLN\nU\n*END STEP", file=f)
     run("ccx", "bar")
     u = np.full_like(points, np.nan)
@@ -37,7 +37,7 @@ def elastic(points, cells, faces, groups):
     return "Ux_m", u[:, 0]
 
 
-def thermal(points, cells, faces, groups):
+def thermal(points, cells, faces, groups, cfg):
     import vtk
     from vtk.util.numpy_support import vtk_to_numpy
     boundary = [(int(g), ids) for ids, g in zip(faces, groups) if g]
@@ -55,7 +55,7 @@ def thermal(points, cells, faces, groups):
     with open("mesh.boundary", "w") as f:
         for i, (g, ids) in enumerate(boundary, 1):
             print(i, g, owners[tuple(sorted(ids))], 0, 303, *(ids+1), file=f)
-    Path("heat.sif").write_text('''Header
+    Path("heat.sif").write_text(f'''Header
   Mesh DB "." "."
 End
 Simulation
@@ -73,7 +73,7 @@ Equation 1
   Active Solvers(2) = 1 2
 End
 Material 1
-  Heat Conductivity = 45.0
+  Heat Conductivity = {cfg["conductivity_W_mK"]}
   Density = 7800.0
   Heat Capacity = 470.0
 End
@@ -84,8 +84,8 @@ Solver 1
   Linear System Solver = Iterative
   Linear System Iterative Method = CG
   Linear System Preconditioning = ILU0
-  Linear System Max Iterations = 2000
-  Linear System Convergence Tolerance = 1.0e-12
+  Linear System Max Iterations = {cfg["iterations"]}
+  Linear System Convergence Tolerance = {cfg["tolerance"]}
   Linear System Abort Not Converged = True
 End
 Solver 2
@@ -98,11 +98,11 @@ Solver 2
 End
 Boundary Condition 1
   Target Boundaries(1) = 1
-  Temperature = 300.0
+  Temperature = {cfg["left_K"]}
 End
 Boundary Condition 2
   Target Boundaries(1) = 2
-  Temperature = 350.0
+  Temperature = {cfg["right_K"]}
 End
 ''')
     run("ElmerSolver", "heat.sif")
@@ -137,3 +137,25 @@ End
         seen.add(i)
         result[i] = value
     return "temperature_K", result
+
+# Default, minimum and maximum in SI units.
+LIMITS = {
+    "young_Pa": (2.1e11, 1, 1e14), "poisson": (.3, -.99, .499),
+    "load_N": (100, -1e9, 1e9), "conductivity_W_mK": (45, 1e-6, 1e6),
+    "left_K": (300, 0, 1e5), "right_K": (350, 0, 1e5),
+    "tolerance": (1e-12, 1e-15, .001), "iterations": (2000, 1, 10000),
+}
+
+
+def settings(raw):
+    if not isinstance(raw, dict) or raw.keys() - LIMITS.keys():
+        raise ValueError("Unknown solver settings")
+    result = {}
+    for key, (default, lo, hi) in LIMITS.items():
+        value = raw.get(key, default)
+        if type(value) not in (int, float) or not lo <= value <= hi:
+            raise ValueError(f"{key} must be between {lo} and {hi}")
+        result[key] = value
+    if type(result["iterations"]) is not int:
+        raise ValueError("Expected integer iteration limit")
+    return result
