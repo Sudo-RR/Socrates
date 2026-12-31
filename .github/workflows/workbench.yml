@@ -1,0 +1,26 @@
+name: Workbench
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  engines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: platform/workbench
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo add-apt-repository -y ppa:elmer-csc-ubuntu/elmer-csc-ppa
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa calculix-ccx elmerfem-csc
+      - run: python3 -m pip install gmsh vtk numpy
+      - run: python3 test_worker.py mesh elastic thermal
+      - run: cargo build --release --manifest-path ../sim/Cargo.toml
+      - run: |
+          cd ../../young/bench
+          npm ci --ignore-scripts
+          python3 ../../platform/workbench/server.py &
+          trap 'kill $!' EXIT
+          node workbench.cjs

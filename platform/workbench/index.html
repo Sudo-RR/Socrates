@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Physical Discovery Lab · Workbench</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <b>◈ &nbsp; Physical Discovery Lab</b><button id="signals">Signals</button
+    ><button id="solid">Solid mechanics & heat</button
+    ><small>SYNTHETIC · UNVERIFIED</small>
+  </header>
+  <nav>
+    <select aria-label="Example" id="example">
+      <option value="feedback">Thermal feedback</option>
+      <option value="rc">RC circuit</option></select
+    ><button id="fresh">New</button><button id="load">Open</button
+    ><input id="file" type="file" hidden accept=".json" /><button id="save">
+      Save project</button
+    ><span id="actions"></span>
+  </nav>
+  <main>
+    <aside>
+      <h2>Library</h2>
+      <div id="library"></div>
+    </aside>
+    <article>
+      <h2 id="title">Signal graph</h2>
+      <div id="graph"></div>
+      <h2>Results</h2>
+      <section id="results"></section>
+    </article>
+    <aside>
+      <h2>Inspector</h2>
+      <div id="inspector"></div>
+    </aside>
+  </main>
+  <footer role="status" id="status">Connecting to local kernel…</footer>
+  <script type="module" src="ui.js"></script>
+</html>

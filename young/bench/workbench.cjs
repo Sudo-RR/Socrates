@@ -1,0 +1,41 @@
+const { chromium } = require("playwright-core"),
+  ch = require("@sparticuz/chromium"),
+  assert = require("node:assert/strict");
+(async () => {
+  const b = await chromium.launch({
+    args: ch.args.filter((x) => x !== "--disable-web-security"),
+    executablePath: await ch.executablePath(),
+    headless: true,
+  });
+  try {
+    const p = await b.newPage({ viewport: { width: 1420, height: 950 } });
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("response", async (r) => {
+      if (!r.ok()) console.error(r.status(), await r.text());
+    });
+    await p.goto("http://127.0.0.1:8731");
+    const click = (name) =>
+      p.getByRole("button", { name, exact: true }).click();
+    await click("Run simulation");
+    await p.waitForSelector("#results polyline");
+    await click("New");
+    await click("+ supply · V");
+    await click("+ rc · V");
+    await p.locator("#inspector select").selectOption("supply1");
+    await click("Run simulation");
+    await p.waitForSelector("#results polyline");
+    await click("Solid mechanics & heat");
+    for (const label of ["Mesh", "Elmer · heat", "CalculiX · tension"]) {
+      await click(label);
+      await p.waitForSelector("canvas");
+      await p.getByText("field.vtu", { exact: true }).waitFor();
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
