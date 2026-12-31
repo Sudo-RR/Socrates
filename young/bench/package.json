@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "sh build.sh",
-    "test": "node smoke.cjs"
+    "test": "node smoke.cjs && node studio.cjs && node study-cli.mjs replay /tmp/young-record.json"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "6.0.2",

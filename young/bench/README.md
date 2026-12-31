@@ -48,3 +48,9 @@ for prim in stage.Traverse():
                                            len(mesh.GetPointsAttr().Get()))
         assert ok, reason
 ```
+
+## Studio
+
+Open **Studio** to design a multi-wavelength study. Edit the objective, drag the detector, choose a design cell or paste a four-field agent setup. Click an arrow to disconnect or reconnect that wavelength signal. The matrix surveys inventory even when a path is disconnected. The study can only be sent to the simulator when both links are present and the current campaign compiler accepts the design.
+
+**Save study** retains the editable design. **Review packet** exports prospective Rust inputs and proof requests only. **Simulate campaign** starts the existing virtual rail with the applied objective and setup. The manual Workbench is a separate exploratory instrument. See [study contracts and limitations](STUDIES.md).
