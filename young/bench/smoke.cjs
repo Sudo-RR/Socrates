@@ -19,6 +19,15 @@ const chromium = require("@sparticuz/chromium"),
     });
     await p.goto("file://" + process.cwd() + "/young-lab.html");
     await p.waitForTimeout(500);
+    for (const [i, label] of [
+      "1.33 pixels",
+      "full-well",
+      "Accepted",
+      "Review",
+    ].entries()) {
+      await p.locator("#attempts button").nth(i).click();
+      assert((await p.innerText("#decision")).includes(label));
+    }
     console.log(await p.locator(".hud").innerText());
     await p.selectOption("#mode", { index: 1 });
     await p.selectOption("#mode", { index: 2 });
@@ -63,9 +72,17 @@ const chromium = require("@sparticuz/chromium"),
       mimeType: "application/json",
       buffer: Buffer.from("{}"),
     });
-    await p.waitForFunction(() => document.querySelector("#verdict").textContent.includes("Missing provenance"));
+    await p.waitForFunction(() =>
+      document
+        .querySelector("#verdict")
+        .textContent.includes("Missing provenance"),
+    );
     await p.setInputFiles("#observations", "synthetic-pairs.json");
-    await p.waitForFunction(() => document.querySelector("#verdict").textContent.includes("weak-control-separation"));
+    await p.waitForFunction(() =>
+      document
+        .querySelector("#verdict")
+        .textContent.includes("weak-control-separation"),
+    );
     await p.selectOption("#strategy", "recover");
     await p.click("#launch");
     await p.click("#fault");

@@ -56,6 +56,15 @@ progress{width:100%;height:5px;accent-color:var(--mint)}details{margin-top:14px;
 <button aria-controls="theory" aria-pressed="false">Theory</button>
 <button aria-controls="proof" aria-pressed="false">Verification</button>
 </nav>
+<section id="trials" style="padding:18px;margin-bottom:14px">
+<div class="row"><span class="tag">DESIGN REVIEW &nbsp; / &nbsp; SYNTHETIC INSTRUMENTS</span><small>Reference only · Proofs pending</small></div>
+<h2>Can the proposed exposure run?</h2>
+<p>Compare a sampling failure, a detector limit violation and a corrected wavelength sweep. Each attempt starts on a fresh virtual station.</p>
+<div class="row" id="attempts"></div>
+<div id="decision" role="status" style="margin-top:14px"></div>
+<canvas id="frames" width="1100" height="180" style="width:100%;display:none"></canvas>
+<details><summary>Review commands and interlocks</summary><pre id="audit" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+</section>
 <section id="campaign" style="padding:16px;margin-bottom:16px">
 <div class="row"><div><span class="tag">EXPERIMENT AS CODE &nbsp; / &nbsp; LOCAL PLANNER</span><h2>Fringe spacing across wavelengths</h2></div>
 <div class="row"><button id="launch" style="background:#69e6c3;color:#102027">Run campaign</button><button id="cancel" hidden>Stop</button><button id="fault" hidden>Disconnect detector</button><button id="manual" hidden>Manual mode</button><button id="trace" hidden>Export trace ↓</button></div></div>

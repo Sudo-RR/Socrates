@@ -6,6 +6,8 @@ A virtual implementation of the three layers in [Experiment-as-Code Labs, §3](h
 
 [Project briefings](docs/briefings/README.md) · [Four-minute demonstration](docs/briefings/demo.md) · [Verification case study proposal](docs/briefings/harmonic.md)
 
+[Run the three design challenges](young/DEMO.md) · [Review verification inputs](young/REVIEW.md)
+
 ## Try the virtual lab
 
 Open young-lab.html from the Bench workflow artifact or [build locally](young/bench/README.md). Click **Run campaign**. Watch the bench change wavelength, compare the detector estimate to the model and export the trace. Run again and disconnect the detector during collection to inspect the partial run.

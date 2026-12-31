@@ -1,20 +1,38 @@
-"""Create deterministic offline input archives. Never submit a run."""
+"""Offline, deterministic proof inputs. No upload, token or account access."""
 import hashlib
+import json
 from pathlib import Path
 from tempfile import mkdtemp
 from zipfile import ZipFile, ZipInfo
 
-if __name__ == "__main__":
-    root = Path(__file__).resolve().parent
-    out = Path(mkdtemp(prefix="young-inputs-"))
-    for i, name in enumerate(("HANDOFF", "EXECUTION", "ORCHESTRATION"), 1):
-        source = root / (name + ".md")
-        data = source.read_bytes()
-        assert data.count(b"```rust") == 1
-        dest = out / f"{i}-{name.lower()}.zip"
+ROOT = Path(__file__).resolve().parent
+SHARED = ("lean-toolchain", "lakefile.toml", "theory/Design.lean",
+          "theory/Optics.lean", "theory/Envelope.lean")
+STAGES = ("HANDOFF", "EXECUTION", "ORCHESTRATION")
+
+
+def build(out):
+    for i, name in enumerate(STAGES, 1):
+        names = (name + ".md", *SHARED)
+        inputs = {path: (ROOT / path).read_bytes() for path in names}
+        if inputs[names[0]].count(b"```rust") != 1:
+            raise ValueError("Expected one Rust interface")
+        manifest = {"stage": i, "request": names[0], "sha256": {
+            path: hashlib.sha256(data).hexdigest() for path, data in inputs.items()
+        }}
+        inputs["manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
+        dest = out / f"young-v2-{i}-{name.lower()}.zip"
         with ZipFile(dest, "x") as archive:
-            archive.writestr(ZipInfo(source.name), data)
+            for path, data in inputs.items():
+                archive.writestr(ZipInfo(path), data)
         with ZipFile(dest) as archive:
-            assert archive.namelist() == [source.name]
-            assert archive.read(source.name) == data
-        print(hashlib.sha256(dest.read_bytes()).hexdigest(), dest)
+            if archive.namelist() != list(inputs) or any(
+                archive.read(p) != data for p, data in inputs.items()
+            ):
+                raise ValueError("Archive mismatch")
+        yield dest
+
+
+if __name__ == "__main__":
+    for archive in build(Path(mkdtemp(prefix="young-v2-"))):
+        print(hashlib.sha256(archive.read_bytes()).hexdigest(), archive)

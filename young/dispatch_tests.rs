@@ -24,3 +24,25 @@ fn recovery() {
         assert_eq!(replacement(b,s,n,w,false),None);
     }
 }
+
+#[test]
+fn sweep() {
+    use young_dispatch::{advance,State};
+    let mut s=State{index:0,phase:0,spent:0};
+    for phase in [1,2,3] {
+        s=advance(s,2,1000,500,true,false,false).unwrap();
+        assert_eq!(s.phase,phase);
+        assert_eq!(s.spent,0);
+    }
+    assert_eq!(advance(s,2,1000,500,true,false,false),None);
+    assert_eq!(advance(s,2,1000,500,false,true,false),None);
+    assert_eq!(advance(s,2,1000,u32::MAX,true,true,false),None);
+    assert_eq!(advance(s,2,1000,500,true,true,false).unwrap().phase,0);
+    s=advance(s,2,1000,500,true,true,true).unwrap();
+    assert_eq!(s,State{index:1,phase:2,spent:500});
+    s=advance(s,2,1000,500,true,true,false).unwrap();
+    assert_eq!(advance(s,2,1000,501,true,true,false),None);
+    s=advance(s,2,1000,500,true,true,false).unwrap();
+    assert_eq!(s,State{index:2,phase:4,spent:1000});
+    assert_eq!(advance(s,2,1000,1,true,true,false),None);
+}
