@@ -47,4 +47,6 @@ jobs:
           lake update
           lake exe cache get Physlib.Optics.Wavelength
           lake build Young
+          python3 protocol_cases.py > ProtocolCases.lean
+          lake env lean ProtocolCases.lean
           lake env lean bench/Interferometer.lean
