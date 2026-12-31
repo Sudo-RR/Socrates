@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {youngProject,validateProject,parseProject,serializeProject,createStore} from "./project.mjs";
+const fresh=()=>structuredClone(youngProject);
+test("round trip",()=>assert.deepEqual(parseProject(serializeProject(fresh())),fresh()));
+test("schema rejects unknown fields",()=>{const p=fresh();p.authorized=true;assert.throws(()=>validateProject(p));});
+test("invalid coordinate",()=>{const p=fresh();p.entities[0].position[0]=Infinity;assert.throws(()=>validateProject(p));});
+test("duplicate ID",()=>{const p=fresh();p.entities.push(p.entities[0]);assert.throws(()=>validateProject(p));});
+test("missing device",()=>{const p=fresh();p.blocks[0].entity="missing";assert.throws(()=>validateProject(p));});
+test("unit mismatch",()=>{const p=fresh();p.blocks[1].inputs[0].unit="m";assert.throws(()=>validateProject(p));});
+test("wrong direction",()=>{const p=fresh();p.links[0].from="aperture:wave";assert.throws(()=>validateProject(p));});
+test("duplicate connection",()=>{const p=fresh();p.links.push(p.links[0]);assert.throws(()=>validateProject(p));});
+test("undo redo and failed edit atomicity",()=>{const s=createStore(fresh());s.edit(p=>p.name="New");assert.equal(s.get().name,"New");assert.throws(()=>s.edit(p=>p.version=2));assert.equal(s.get().version,1);s.undo();assert.equal(s.get().name,fresh().name);s.redo();assert.equal(s.get().name,"New");});
+test("store snapshots isolated",()=>{const s=createStore(fresh());s.get().entities.pop();assert.equal(s.get().entities.length,3);});
