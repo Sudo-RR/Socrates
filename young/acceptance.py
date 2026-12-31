@@ -59,3 +59,4 @@ assert_eq!(plan.operations(), [
 
 if __name__ == "__main__":
     print("\n".join(render()))
+    print(Path(__file__).with_name("selection_tests.rs").read_text())
