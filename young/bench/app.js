@@ -745,3 +745,52 @@ $("trace").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+
+import { trial, examples } from "./trial.mjs";
+function showAttempt(i) {
+  const e = examples[Math.min(i, 2)];
+  const t = trial(new WebAssembly.Module(bytes), e.request, e.proposal, {
+    offset: i === 3 ? 350 : 0,
+  });
+  const msg = $("decision");
+  msg.style.color = t.status === "complete" ? "#69e6c3" : "#ffc58c";
+  msg.textContent =
+    t.status === "blocked"
+      ? i === 0
+        ? "Blocked · 1.33 pixels per fringe · minimum 4"
+        : "Blocked · " + t.flags.join(" / ") + " · no exposure"
+      : (i === 3
+          ? "Review · 350 µm offset injected · RMS residual above 5 e⁻"
+          : "Accepted · ND2 · 10 ms · 100 power units") +
+        " · " +
+        t.spent +
+        " simulated electrons";
+  $("audit").textContent = JSON.stringify(
+    t,
+    (k, v) => (k === "counts" ? undefined : v),
+    2,
+  );
+  const canvas = $("frames"),
+    ctx = canvas.getContext("2d");
+  canvas.style.display = t.frames.length ? "block" : "none";
+  ctx.clearRect(0, 0, 1100, 180);
+  t.frames.forEach((f, j) => {
+    ctx.fillStyle = ["#7fbaff", "#69e6c3", "#ff886c"][j];
+    ctx.font = "20px system-ui";
+    ctx.fillText(f.w + " nm", 3, 42 + 60 * j);
+    f.counts.forEach((v, k) =>
+      ctx.fillRect(
+        95 + (1000 * k) / f.counts.length,
+        56 + j * 60,
+        1000 / f.counts.length,
+        (-48 * v) / Math.max(1, f.peak),
+      ),
+    );
+  });
+}
+[...examples.map((e) => e.title), "Inject drift"].forEach((title, i) => {
+  const b = document.createElement("button");
+  b.textContent = i + 1 + " · " + title;
+  b.onclick = () => showAttempt(i);
+  $("attempts").append(b);
+});
