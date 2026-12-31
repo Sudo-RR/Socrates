@@ -72,3 +72,7 @@ In Circuit lab add a 5 Ω resistor between net 1 and ground, set the existing vo
 ### Adaptive sweeps
 
 Choose Bisection in Sweep and give two distinct endpoints. For the RC example try source voltages 4 and 6, filter target 3.3 and tolerance 0.001. The solver uses the refined response to choose the next midpoint, stopping at the target band, a missing bracket, machine precision or 16 candidates. Evidence stores evaluation order separately from sorted sensitivities. Use continuous responses for root finding. A jump can straddle the target without ever reaching it. Existing plans default to fixed grids. Remove the method field to replay a fixed grid on older versions.
+
+### Sketch extrusion
+
+Start a new solid and choose + extrusion. Drag XY corners with millimetre snapping or edit their local coordinates in metres in the inspector. Click empty space to append, then set height and mesh. A single simple polygon with 3–48 corners extrudes along positive Z. Use subsequent Boolean cuts for holes. The worker rejects crossings, collinear corners and very short edges. Existing primitives are unchanged. Older workers require removing extrusion features or consuming the exported STEP instead.
