@@ -65,4 +65,9 @@ def study(project, mode):
 
 if __name__ == "__main__":
     result = study(json.load(sys.stdin), sys.argv[1])
+    import importlib.util
+    if importlib.util.find_spec("pxr"):
+        from scene import export
+        export(result)
+        result["files"]["part.usda"] = base64.b64encode(Path("part.usda").read_bytes()).decode()
     Path("result.json").write_text(json.dumps(result, allow_nan=False))

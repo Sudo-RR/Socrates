@@ -25,11 +25,17 @@ const { chromium } = require("playwright-core"),
     await p.locator("#inspector select").selectOption("supply1");
     await click("Run simulation");
     await p.waitForSelector("#results polyline");
+    await click("Solver studies");
+    await p.selectOption("#case", "ngspice");
+    await click("Run study");
+    await p.waitForSelector("#report polyline");
+    await click("Close");
     await click("Solid mechanics & heat");
     for (const label of ["Mesh", "Elmer · heat", "CalculiX · tension"]) {
       await click(label);
       await p.waitForSelector("canvas");
       await p.getByText("field.vtu", { exact: true }).waitFor();
+      await p.getByText("part.usda", { exact: true }).waitFor();
     }
     assert.deepEqual(errors, []);
   } finally {

@@ -429,3 +429,128 @@ function view(r) {
   });
   render();
 }
+
+const cases = {
+  modelica: [
+    "OpenModelica · RC step",
+    "Time constant (s)",
+    0.25,
+    0.05,
+    2,
+    "Compile a first-order response to a 1 V step.",
+  ],
+  ngspice: [
+    "ngspice · RC step",
+    "Time constant (s)",
+    0.25,
+    0.05,
+    2,
+    "Drive a 1 kΩ resistor and an initially uncharged capacitor with a 1 V step.",
+  ],
+  fmi: [
+    "FMI · RC step",
+    "Time constant (s)",
+    0.25,
+    0.05,
+    2,
+    "Generate a local OpenModelica FMI 2.0 co-simulation unit and step it with FMPy.",
+  ],
+  meep: [
+    "Meep · light pulse",
+    "Refractive index",
+    1,
+    1,
+    2,
+    "Measure the horizontal electric field six length units from a Gaussian source in a uniform dielectric.",
+  ],
+  foam: [
+    "OpenFOAM · cavity",
+    "Lid speed (m/s)",
+    1,
+    0.1,
+    1,
+    "Measure peak cell speed in a 100 mm square cavity on a 20 × 20 grid.",
+  ],
+  precice: [
+    "preCICE · thermal coupling",
+    "Heater power (W)",
+    10,
+    1,
+    20,
+    "Two processes exchange power every 0.1 s. The insulated body has a heat capacity of 10 J/K.",
+  ],
+};
+for (const [id, row] of Object.entries(cases))
+  $("case").add(new Option(row[0], id));
+$("external").onclick = () => $("studies").showModal();
+$("closeStudy").onclick = () => $("studies").close();
+const report = $("report");
+let generation = 0;
+$("value").oninput = () => {
+  generation++;
+  report.replaceChildren();
+};
+$("case").onchange = () => {
+  const [, label, v, min, max, desc] = cases[$("case").value];
+  $("quantity").textContent = label;
+  Object.assign($("value"), { value: v, min, max });
+  $("description").textContent =
+    desc + " Range " + min + " – " + max + ". Requires the local engine.";
+  $("value").oninput();
+};
+$("case").onchange();
+$("solve").onclick = async () => {
+  const engine = $("case").value,
+    value = $("value").valueAsNumber,
+    rev = ++generation;
+  if (!Number.isFinite(value) || !$("value").reportValidity()) return;
+  report.textContent = "Running…";
+  $("solve").disabled = true;
+  try {
+    const data = await api("study", { engine, value });
+    if (rev !== generation) return;
+    const a = data.samples,
+      x = a.at(-1)[0],
+      lo = Math.min(0, ...a.map((r) => r[1])),
+      hi = Math.max(...a.map((r) => r[1]));
+    const points = a
+      .map(([t, v]) =>
+        [16 + (568 * t) / x, 169 - (151 * (v - lo)) / (hi - lo || 1)].join(","),
+      )
+      .join(" ");
+    report.textContent =
+      "Range " +
+      lo.toPrecision(5) +
+      " – " +
+      hi.toPrecision(5) +
+      " " +
+      data.unit +
+      " · 0 – " +
+      x +
+      " " +
+      data.axis;
+    report.insertAdjacentHTML(
+      "beforeend",
+      '<svg viewBox="0 0 600 188"><polyline fill="none" stroke="#61cfff" stroke-width="1.8" points="' +
+        points +
+        '"/></svg>',
+    );
+    if (["modelica", "ngspice", "fmi"].includes(engine)) {
+      const err = Math.max(
+        ...a.map(([t, v]) => Math.abs(v - 1 + Math.exp(-t / value))),
+      );
+      report.append(
+        "Peak absolute error against analytical RC response " +
+          err.toExponential(3) +
+          " V ",
+      );
+    }
+    button(report, "Export study", () =>
+      save(engine + ".json", JSON.stringify(data, null, 2)),
+    );
+  } catch (e) {
+    if (rev === generation) report.textContent = e.message;
+  } finally {
+    $("solve").disabled = false;
+  }
+};

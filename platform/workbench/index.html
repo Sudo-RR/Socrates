@@ -9,6 +9,7 @@
   <header>
     <b>◈ &nbsp; Physical Discovery Lab</b><button id="signals">Signals</button
     ><button id="solid">Solid mechanics & heat</button
+    ><button id="external">Solver studies</button
     ><small>SYNTHETIC · UNVERIFIED</small>
   </header>
   <nav>
@@ -37,5 +38,19 @@
     </aside>
   </main>
   <footer role="status" id="status">Connecting to local kernel…</footer>
+  <dialog id="studies">
+    <button id="closeStudy" style="float: right">Close</button>
+    <h2>Solver studies · synthetic</h2>
+    <label
+      >Reference experiment
+      <select id="case"></select
+    ></label>
+    <p id="description"></p>
+    <label
+      ><span id="quantity"></span><input type="number" id="value" step="any"
+    /></label>
+    <button id="solve">Run study</button>
+    <section id="report" role="status"></section>
+  </dialog>
   <script type="module" src="ui.js"></script>
 </html>

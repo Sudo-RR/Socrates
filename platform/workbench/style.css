@@ -145,3 +145,28 @@ canvas {
   border: 0;
   border-top: 1px solid #304964;
 }
+#studies {
+  width: min(720px, 94vw);
+  padding: 25px;
+  background: #0b1929;
+  color: #e0efff;
+  border: 1px solid #396185;
+  border-radius: 7px;
+}
+#studies::backdrop {
+  background: #030813bd;
+}
+#studies input,
+#studies select {
+  margin: 8px;
+}
+#report {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+#report svg {
+  display: block;
+  width: 100%;
+  background: #07121e;
+  margin: 12px 0;
+}
