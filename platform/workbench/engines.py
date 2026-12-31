@@ -73,6 +73,11 @@ def pulse(index):
 
 
 def coupling(power):
+    if isinstance(power, list):
+        if len(power) != 10 or any(type(p) not in (int,float) or not math.isfinite(p) or not 0 <= p <= 20 for p in power):
+            raise ValueError("Expected ten bounded power samples")
+        Path("power.txt").write_text("\n".join(map(str,power))+"\n")
+        power = "schedule"
     import shutil
     shutil.copy(ROOT / "exchange.xml", "exchange.xml")
     exe = ROOT / "exchange"
