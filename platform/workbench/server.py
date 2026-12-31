@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from sweep import sweep
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -63,13 +64,18 @@ class Handler(BaseHTTPRequestHandler):
                                    if spec.get("engine") == "meep" else sys.executable)
                     execute([interpreter, ROOT / "engines.py"], data, tmp)
                     return self.respond((Path(tmp) / "result.json").read_bytes())
+                if self.path == "/sweep":
+                    def simulate(p):
+                        return json.loads(execute([BIN], json.dumps(p).encode(), tmp))
+                    result = sweep(json.loads(data), simulate)
+                    return self.respond(json.dumps(result, allow_nan=False).encode())
                 if self.path == "/run":
                     return self.respond(execute([BIN], data, tmp))
                 if self.path in ["/mesh", "/thermal", "/elastic"]:
                     execute([sys.executable, ROOT / "worker.py", self.path[1:]], data, tmp)
                     return self.respond((Path(tmp) / "result.json").read_bytes())
                 self.send_error(404)
-        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        except (KeyError, TypeError, OverflowError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
             self.respond(json.dumps({"error": str(exc)}).encode(), status=422)
 
 
