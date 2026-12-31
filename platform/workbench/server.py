@@ -38,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
                                 mime[self.path] + "; charset=utf-8")
         if self.path == "/catalog":
             return self.respond(execute([BIN, "--catalog"], b"", ROOT))
-        if self.path in ["/rc", "/feedback"]:
+        if self.path in ["/rc", "/feedback", "/optical"]:
             return self.respond((SIM / "examples" / (self.path[1:] + ".json")).read_bytes())
         if self.path == "/part":
             return self.respond((ROOT / "part.json").read_bytes())
