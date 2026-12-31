@@ -69,3 +69,11 @@ with tempfile.TemporaryDirectory() as d:
         assert "gaps" in str(exc)
     else:
         raise AssertionError("Accepted zero gap")
+    step = study(bar, "mesh")["files"]["part.step"]
+    imported = dict(bar, features=[dict(shape="step",op="add",data=step,scale=1)])
+    assert abs(study(imported,"mesh")["volume_m3"]-4e-5)<1e-10
+    for shape in ("fillet","chamfer"):
+        finished = dict(bar,features=bar["features"]+[dict(shape=shape,op="finish",size=.002)])
+        assert 0 < study(finished,"mesh")["volume_m3"] < 4e-5
+    pair["mates"][0].update(gap=.01,spin="z",angle_deg=90)
+    assert abs(np.ptp(np.array(study(pair,"mesh")["surface"]["points"])[:,1])-.13)<1e-6

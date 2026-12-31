@@ -21,6 +21,36 @@ def solid(p):
     ops = {"add": occ.fuse, "cut": occ.cut, "common": occ.intersect}
     solids = []
     for f in p["features"]:
+        if f["shape"] == "step":
+            import base64
+            from pathlib import Path
+            if solids or set(f) != {"shape","op","data","scale"} or f["op"] != "add":
+                raise ValueError("STEP must be the initial body")
+            scale = number(f["scale"])
+            data = base64.b64decode(f["data"], validate=True)
+            if scale <= 0 or len(data)>600000 or not data.lstrip().startswith(b"ISO-10303-21;"):
+                raise ValueError("Expected STEP under 600 kB and positive scale")
+            Path("source.step").write_bytes(data)
+            solids = occ.importShapes("source.step", highestDimOnly=True)
+            if len(solids)!=1 or solids[0][0]!=3:
+                raise ValueError("Expected one STEP solid")
+            occ.dilate(solids,0,0,0,scale,scale,scale)
+            continue
+        if f["shape"] in ("fillet","chamfer"):
+            if not solids or set(f)!={"shape","op","size"} or f["op"]!="finish" or number(f["size"])<=0:
+                raise ValueError("Expected body and positive edge size")
+            occ.synchronize()
+            faces = gmsh.model.getBoundary(solids, oriented=False)
+            edges = {edge:face for dim,face in faces for _,edge in
+                     gmsh.model.getBoundary([(dim,face)], oriented=False)}
+            tag = solids[0][1]
+            if f["shape"]=="fillet":
+                solids = occ.fillet([tag],list(edges),[f["size"]])
+            else:
+                solids = occ.chamfer([tag],list(edges),list(edges.values()),[f["size"]])
+            if len(solids)!=1 or solids[0][0]!=3:
+                raise ValueError("Edge finish failed")
+            continue
         dims = {"extrusion": "height", "box": "dx dy dz", "sphere": "radius", "cylinder": "radius height"}[f["shape"]].split()
         if set(f) - ({"vertices"} if f["shape"] == "extrusion" else set()) != {"shape", "op", "x", "y", "z", *dims}:
             raise ValueError("Unexpected feature fields")
@@ -59,13 +89,20 @@ def build(p):
     bodies = [solid(p)]
     boxes = [np.array(occ.getBoundingBox(*bodies[0])).reshape(2, 3)]
     for mate in mates:
-        if set(mate) != {"features", "axis", "gap"} or mate["axis"] not in ("x","y","z"):
+        if set(mate)-{"angle_deg","spin"} != {"features", "axis", "gap"} or mate["axis"] not in ("x","y","z"):
             raise ValueError("Expected axis, gap and component features")
         gap = number(mate["gap"])
         if gap < 1e-5:
             raise ValueError("Assembly gaps must be at least 10 µm")
         body = solid(dict(p, features=mate["features"]))
         box = np.array(occ.getBoundingBox(*body)).reshape(2, 3)
+        angle = mate.get("angle_deg",0)
+        spin = mate.get("spin","z")
+        if type(angle) not in (int,float) or not -360 <= angle <= 360 or spin not in ("x","y","z"):
+            raise ValueError("Invalid rotation")
+        if angle:
+            occ.rotate([body], *box.mean(axis=0), *np.eye(3)["xyz".index(spin)], math.radians(angle))
+            box = np.array(occ.getBoundingBox(*body)).reshape(2,3)
         axis = "xyz".index(mate["axis"])
         prior = boxes[-1]
         delta = prior.mean(axis=0) - box.mean(axis=0)
