@@ -38,3 +38,14 @@ with tempfile.TemporaryDirectory() as d:
     part["features"].append(dict(shape="cylinder", op="cut", x=.05, y=.01, z=-.01,
                                   radius=.004, height=.04))
     assert abs(study(part, "mesh")["volume_m3"]-(4e-5-np.pi*.004**2*.02)) < 1e-12
+    prism = dict(shape="extrusion", op="add", x=0, y=0, z=0, height=.02,
+                 vertices=[[0,0],[.04,0],[.04,.02],[.02,.02],[.02,.04],[0,.04]])
+    example = dict(part, features=[prism])
+    assert abs(study(example, "mesh")["volume_m3"]-2.4e-5) < 1e-12
+    prism["vertices"] = [[0,0],[.04,.04],[0,.04],[.04,0]]
+    try:
+        study(example, "mesh")
+    except ValueError as exc:
+        assert "intersects" in str(exc)
+    else:
+        raise AssertionError("Accepted self intersection")

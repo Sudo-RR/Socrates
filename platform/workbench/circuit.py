@@ -45,6 +45,7 @@ def compile_deck(spec):
 
 def run(spec):
     deck = compile_deck(spec)
+    Path("scope.txt").unlink(missing_ok=True)
     Path("lab.cir").write_text(deck)
     subprocess.run(["ngspice", "-b", "lab.cir"], check=True, timeout=15, stdout=subprocess.DEVNULL)
     samples = []

@@ -24,6 +24,30 @@ class Study(unittest.TestCase):
         self.assertAlmostEqual(result["best"]["secant"], 1-math.exp(-1))
         self.assertEqual(spec["project"]["nodes"]["source"]["parameters"]["V"], 5)
 
+    def test_bisection(self):
+        study = dict(spec, method="bisect", values=[4, 6], target=3.3, tolerance=.001)
+        result = sweep(study, analytic)
+        self.assertEqual(result["sequence"][:4], [4, 6, 5, 5.5])
+        self.assertEqual(result["stop"], "target reached")
+        self.assertEqual(sweep(dict(study, target=10), analytic)["stop"], "target not bracketed")
+        self.assertEqual(sweep(dict(study, tolerance=0), analytic)["stop"], "evaluation limit")
+        with self.assertRaises(ValueError):
+            sweep(dict(spec, method="bisect"), analytic)
+
+    def test_pairs(self):
+        def model(p):
+            y = p["nodes"]["source"]["parameters"]["V"] * p["nodes"]["filter"]["parameters"]["ohm"]
+            return dict(samples={"filter":[y]}, bindings={"filter":{"output":"test"}})
+        second = dict(node="filter", parameter="ohm", values=[900, 1000])
+        study = dict(spec, method="pairs", second=second, target=4500)
+        result = sweep(study, model)
+        self.assertEqual(len(result["rows"]), 6)
+        self.assertEqual((result["best"]["value"], result["best"]["second"]), (5,900))
+        self.assertEqual(spec["project"]["nodes"]["filter"]["parameters"]["ohm"], 1000)
+        for invalid in [dict(second, values=list(range(6))),dict(second, node="source", parameter="V")]:
+            with self.assertRaises(ValueError):
+                sweep(dict(study, second=invalid), lambda p: self.fail("unexpected simulation"))
+
     def test_invalid(self):
         for values in ([1], [1, 1], [0, False], [1, math.inf], list(range(17))):
             with self.assertRaises(ValueError):

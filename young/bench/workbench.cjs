@@ -27,7 +27,23 @@ const { chromium } = require("playwright-core"),
     await p.fill("#goal", "3.16");
     await click("Evaluate settings");
     await p.getByText(/Closest setting 5 · within tolerance/).waitFor();
+    await p.selectOption("#method", "bisect");
+    await p.fill("#gridValues", "4,6");
+    await click("Evaluate settings");
+    await p.getByText(/target reached/).waitFor();
+    await p.selectOption("#method", "pairs");
+    await p.selectOption("#axisB", { label: "filter · ohm" });
+    await p.fill("#valuesB", "900,1000");
+    await p.fill("#gridValues", "4,6");
+    await p.fill("#goal", "4.025");
+    await click("Evaluate settings");
+    await p.getByText(/Closest setting 6 \/ 900/).waitFor();
     await click("Apply closest");
+    const applied = p.waitForRequest((r) => r.url().endsWith("/run"));
+    await click("Run simulation");
+    const updated = (await applied).postDataJSON().nodes;
+    assert.equal(updated.source.parameters.V, 6);
+    assert.equal(updated.filter.parameters.ohm, 900);
     await click("Projects");
     await p.fill("#projectName", "RC baseline");
     await click("Store copy");
@@ -64,6 +80,11 @@ const { chromium } = require("playwright-core"),
       await p.getByText("field.vtu", { exact: true }).waitFor();
       await p.getByText("part.usda", { exact: true }).waitFor();
     }
+    await click("New");
+    await click("+ extrusion");
+    await p.locator("#graph canvas").waitFor();
+    await click("Mesh");
+    await p.locator("#results canvas").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

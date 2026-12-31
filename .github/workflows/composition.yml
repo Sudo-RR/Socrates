@@ -17,3 +17,4 @@ jobs:
         run: |
           g++ -std=c++17 exchange.cpp -o exchange $(pkg-config --cflags --libs libprecice)
           python test_composition.py
+          python test_transfer.py
