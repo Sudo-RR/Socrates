@@ -1,0 +1,19 @@
+name: Composition
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --manifest-path platform/sim/Cargo.toml --bin experiment-contract
+      - run: |
+          sudo apt-get update
+          wget -q https://github.com/precice/precice/releases/download/v3.5.0/libprecice3_3.5.0_noble.deb
+          sudo apt-get install -y ngspice ./libprecice3_3.5.0_noble.deb
+      - working-directory: platform/workbench
+        run: |
+          g++ -std=c++17 exchange.cpp -o exchange $(pkg-config --cflags --libs libprecice)
+          python test_composition.py
