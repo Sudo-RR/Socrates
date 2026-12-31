@@ -89,6 +89,31 @@ const { chromium } = require("playwright-core"),
     await p.waitForSelector("#manual");
     assert.equal(await p.locator("#results div").count(), 3);
     assert.equal(JSON.parse(await p.inputValue("#proposal")).distance_mm, 990);
+    await p.click("#studioTab");
+    assert.match(await p.innerText("#boundStudy"), /Matches current design/);
+    const record = await save("#recordSave");
+    const replayFile = (data) =>
+      p.setInputFiles("#recordFile", {
+        name: "trial.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+    await replayFile(record);
+    await p.waitForFunction(() =>
+      document
+        .querySelector("#replayState")
+        .textContent.includes("File reproduced"),
+    );
+    fs.writeFileSync("/tmp/young-record.json", JSON.stringify(record));
+    record.trace.job.spent++;
+    await replayFile(record);
+    await p.waitForFunction(() =>
+      document
+        .querySelector("#replayState")
+        .textContent.includes("Replay failed"),
+    );
+    await p.selectOption("#railL", "200");
+    assert.match(await p.innerText("#boundStudy"), /Earlier design/);
     assert.equal(errors.length, 0);
     console.log("Studio passed");
   } finally {
