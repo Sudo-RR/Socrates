@@ -370,6 +370,31 @@ function drawPart() {
         r.volume_m3.toPrecision(5) +
         " m³";
       view(r);
+      if (mode !== "mesh")
+        button(results, "Compare finer mesh", async () => {
+          const step = ++revision;
+          const size = project.size / 1.5;
+          status("Refining mesh…");
+          const fine = await api(mode, { ...project, size });
+          if (step !== revision) return;
+          const summary = document.createElement("p");
+          const delta = Math.max(
+            Math.abs(fine.high - r.high),
+            Math.abs(fine.low - r.low),
+          );
+          summary.textContent =
+            r.nodes +
+            " → " +
+            fine.nodes +
+            " nodes · " +
+            r.field +
+            " · maximum change in extrema " +
+            delta.toPrecision(5);
+          results.append(summary);
+          status(
+            "Mesh comparison complete · displayed field remains the original mesh",
+          );
+        });
       for (const [name, data] of Object.entries(r.files))
         button(results, name, () =>
           save(
@@ -930,3 +955,236 @@ function schematic() {
   });
   $("schematic").replaceChildren(svg);
 }
+
+// The contract binary checks all connections again before orchestration.
+const components = {
+  voltage_source: [null, "voltage", { voltage: 5 }],
+  voltage_schedule: [
+    null,
+    "voltage",
+    { volts: [0, 5, 0, 5, 0, 5, 0, 5, 0, 5] },
+  ],
+  rc_response: ["drive", null, { tau: 0.25 }, ["voltage_source"]],
+  heater: [null, "power", { power: 10 }],
+  resistive_heater: [
+    "voltage",
+    "power",
+    { resistance: 2.5 },
+    ["voltage_source"],
+  ],
+  scheduled_heater: [
+    "voltage",
+    "power",
+    { resistance: 2.5 },
+    ["voltage_schedule"],
+  ],
+  scheduled_body: ["power", "rise", {}, ["scheduled_heater"]],
+  thermal_body: ["power", "rise", {}, ["heater", "resistive_heater"]],
+  temperature_probe: ["rise", null, {}, ["thermal_body", "scheduled_body"]],
+};
+const basket = $("component"),
+  evidence = $("evidence");
+for (const k of Object.keys(components)) basket.add(new Option(k, k));
+let plan = [],
+  runId = 0;
+function invalidate() {
+  runId++;
+  evidence.replaceChildren();
+}
+function addBlock(kind) {
+  let i = 1;
+  while (plan.some((p) => p.id === "n" + i)) i++;
+  const allowed = components[kind][3];
+  plan.push({
+    id: "n" + i,
+    kind,
+    params: structuredClone(components[kind][2]),
+    source: plan.findLast((p) => allowed?.includes(p.kind))?.id ?? "",
+  });
+}
+["voltage_source", "rc_response"].forEach(addBlock);
+function documentSpec() {
+  const nodes = {},
+    parameters = {},
+    edges = [];
+  for (const p of plan) {
+    nodes[p.id] = { component: p.kind };
+    parameters[p.id] = p.params;
+    const input = components[p.kind][0];
+    if (input) {
+      const src = plan.find((q) => q.id === p.source);
+      if (!src) throw Error("Connect " + p.id);
+      edges.push({
+        from: src.id,
+        output: components[src.kind][1],
+        to: p.id,
+        input,
+      });
+    }
+  }
+  return { graph: { format: "lab.experiment/1", nodes, edges }, parameters };
+}
+function drawPlan() {
+  invalidate();
+  $("plan").replaceChildren();
+  for (const block of plan) {
+    const row = document.createElement("fieldset"),
+      legend = document.createElement("legend");
+    legend.textContent = block.id + " · " + block.kind;
+    row.append(legend);
+    $("plan").append(row);
+    const [port, , defaults, allowed] = components[block.kind];
+    if (port) {
+      const source = document.createElement("select");
+      source.setAttribute("aria-label", block.id + " " + port);
+      source.add(new Option("Connect " + port, ""));
+      for (const q of plan.filter((q) => allowed.includes(q.kind)))
+        source.add(new Option(q.id + " · " + q.kind, q.id));
+      source.value = block.source;
+      source.onchange = () => {
+        block.source = source.value;
+        invalidate();
+      };
+      row.append(source);
+    }
+    for (const key of Object.keys(defaults)) {
+      const label = document.createElement("label"),
+        field = document.createElement("input");
+      label.textContent = {
+        voltage: "DC voltage · V",
+        tau: "Time constant · s",
+        volts: "10 samples · V",
+        power: "Power · W",
+        resistance: "Resistance · Ω",
+      }[key];
+      if (key !== "volts") {
+        field.type = "number";
+        field.step = "any";
+      }
+      field.value = block.params[key];
+      field.oninput = () => {
+        block.params[key] =
+          key === "volts"
+            ? field.value.split(",").map((x) => (x.trim() ? Number(x) : null))
+            : field.valueAsNumber;
+        invalidate();
+      };
+      label.append(field);
+      row.append(label);
+    }
+    button(row, "Remove", () => {
+      plan = plan.filter((p) => p !== block);
+      for (const p of plan) if (p.source === block.id) p.source = "";
+      drawPlan();
+    });
+  }
+}
+$("compose").onclick = () => {
+  drawPlan();
+  $("experiment").showModal();
+};
+$("insert").onclick = () => {
+  if (plan.length < 16) {
+    addBlock(basket.value);
+    drawPlan();
+  }
+};
+$("newPlan").onclick = () => {
+  plan = [];
+  drawPlan();
+};
+$("exportPlan").onclick = () => {
+  try {
+    save("experiment.json", JSON.stringify(documentSpec(), null, 2));
+  } catch (e) {
+    evidence.textContent = e.message;
+  }
+};
+$("importPlan").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  try {
+    if (!file || file.size > 1048576) throw Error("Choose a plan under 1 MiB");
+    const spec = JSON.parse(await file.text()),
+      { graph, parameters } = spec;
+    if (
+      graph.format !== "lab.experiment/1" ||
+      Object.keys(graph.nodes).length > 16 ||
+      !Array.isArray(graph.edges)
+    )
+      throw Error("Unknown plan");
+    const next = Object.entries(graph.nodes).map(
+      ([id, { component: kind }]) => {
+        if (
+          !/^[\w.-]{1,64}$/.test(id) ||
+          id === "__proto__" ||
+          !Object.hasOwn(components, kind) ||
+          !Object.hasOwn(parameters, id)
+        )
+          throw Error("Invalid block");
+        const params = parameters[id];
+        if (
+          !params ||
+          Object.keys(params).sort().join() !==
+            Object.keys(components[kind][2]).sort().join()
+        )
+          throw Error("Check parameters");
+        return {
+          id,
+          kind,
+          params,
+          source: graph.edges.find((edge) => edge.to === id)?.from ?? "",
+        };
+      },
+    );
+    const previous = plan;
+    plan = next;
+    try {
+      const edges = documentSpec().graph.edges;
+      if (
+        edges.length !== graph.edges.length ||
+        edges.some(
+          (a) =>
+            !graph.edges.some((b) =>
+              Object.keys(a).every((k) => a[k] === b[k]),
+            ),
+        )
+      )
+        throw Error("Invalid wiring");
+      drawPlan();
+    } catch (e) {
+      plan = previous;
+      drawPlan();
+      throw e;
+    }
+  } catch (e) {
+    evidence.textContent = e.message;
+  }
+};
+$("executePlan").onclick = async () => {
+  const id = ++runId;
+  evidence.textContent = "Checking the graph and running solvers…";
+  try {
+    const spec = documentSpec(),
+      result = await api("experiment", spec);
+    if (id !== runId) return;
+    evidence.textContent = "Execution order · " + result.order.join(" → ");
+    for (const [name, trace] of Object.entries(result.traces)) {
+      const line = document.createElement("p");
+      line.textContent =
+        name +
+        " · " +
+        trace.engine +
+        " · " +
+        trace.samples.at(-1)[1].toPrecision(6) +
+        " " +
+        trace.unit;
+      evidence.append(line);
+    }
+    button(evidence, "Export run", () =>
+      save("run.json", JSON.stringify({ spec, result }, null, 2)),
+    );
+  } catch (e) {
+    if (id === runId) evidence.textContent = e.message;
+  }
+};

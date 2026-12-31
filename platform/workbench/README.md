@@ -51,3 +51,16 @@ The three RC profiles report peak deviation from 1 − exp(−t/τ) on each engi
 ### OpenUSD
 
 Install usd-core in the workbench Python environment. Mesh and both FEM results then include part.usda. The static exterior mesh uses metres, Z up, display colours and a vertex fieldValue primvar. The prim's custom data records the field name and unverified status. Use field.vtu for interior tetrahedra. Run python test_scene.py for the OpenUSD round trip.
+
+## Phase 1 and 2 review walkthrough
+
+All runs here produce synthetic, unverified data. Build both Rust binaries with the launch command above. Install ngspice for the circuit and RC experiments. Thermal composition also requires the compiled preCICE participant described above.
+
+1. In Signals choose Optical feedback. Run and select sensor, motion and controller. An ideal equal-arm interferometer senses thermal expansion. The photoreceiver changes the drive at the next held interval. This scalar model uses a sampled controller. Changing the sample interval also changes the controller.
+2. Choose RC circuit and open Sweep. Vary source V over 4, 5, 6 and observe filter with a 3.16 V target and 0.01 V tolerance. Only 5 V should pass. Export evidence. The final value uses half the specified time step. The table shows differences and adjacent secants. This is finite grid search. Differences do not bound numerical error.
+3. In Solids choose the original bar. Set the load and Young modulus and run CalculiX. Compare finer mesh reruns at two thirds of the element size and compares the extrema. It leaves the original VTU visible. End groups are planar x extrema. Elmer uses the two end temperatures, conductivity, iterative tolerance and iteration cap. Neither comparison certifies convergence.
+4. In Circuit lab edit V, R and C terminals by net number. Dots denote connections. Acquire the default waveform and check the endpoint near 0.632 V. Export the generated deck and samples. The scope is virtual.
+5. In Experiment run the default source and RC response. Expect about 4.908 V. Insert a resistive heater, thermal body and temperature probe for a second branch. Export the plan, clear it and import it. Run to check the Rust contract, dispatch dependencies and export traces alongside the plan. For a pulsed experiment start with an empty plan and insert voltage_schedule, scheduled_heater, scheduled_body and temperature_probe in order. Expect 5 J and a 0.5 K rise.
+6. Drag signal blocks, move the inspector and store a named copy in Projects. These copies use browser storage on this origin. Save project exports just the signal or solid model. Circuit acquisitions, experiment plans and sweep evidence have separate exports.
+
+The experiment editor supports the current composition registry. Solids, signal feedback and custom circuit networks retain separate formats and cannot yet be wired as arbitrary native solver participants. Layout controls swap or hide side panels. Solid editing uses feature parameters and a rotatable, zoomable result surface. No instrument drivers, proof submission or physical validation are involved.

@@ -250,3 +250,12 @@ main.focus {
   max-height: 220px;
   background: #07121e;
 }
+#plan fieldset {
+  margin: 10px 0;
+  border: 1px solid #304964;
+  color: #a7dcff;
+}
+#evidence {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
