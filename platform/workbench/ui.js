@@ -291,6 +291,32 @@ await safe(async () => {
 function drawPart() {
   const fs = project.features;
   assemblyControls(fs);
+  const step = document.createElement("input");
+  step.type = "file";
+  step.accept = ".step,.stp";
+  const current = project;
+  step.onchange = safe(async () => {
+    const f = step.files[0];
+    if (!f || f.size > 600000) throw Error("Choose a STEP under 600 kB");
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    if (project !== current || fs.length) return;
+    fs.push({
+      shape: "step",
+      op: "add",
+      scale: 0.001,
+      data: btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join("")),
+    });
+    selected = 0;
+    edit();
+  });
+  if (!fs.length) button(lib, "Import STEP", () => step.click());
+  if (fs.length && fs.length < 32)
+    for (const shape of ["fillet", "chamfer"])
+      button(lib, "+ " + shape, () => {
+        selected = fs.length;
+        fs.push({ shape, op: "finish", size: 0.001 });
+        edit();
+      });
   selected = Math.min(selected ?? 0, fs.length - 1);
   for (const [shape, d] of Object.entries({
     box: { dx: 0.1, dy: 0.02, dz: 0.02 },
@@ -350,10 +376,12 @@ function drawPart() {
   );
   const f = fs[selected];
   if (f) {
-    if (selected)
+    if (selected && f.op !== "finish")
       field("Operation", f.op, (v) => (f.op = v), ["add", "cut", "common"]);
     for (const k of Object.keys(f))
-      if (k !== "shape" && k !== "op" && k !== "vertices")
+      if (k === "scale")
+        field("Metres per imported unit", f.scale, (v) => (f.scale = v));
+      else if (k !== "data" && k !== "shape" && k !== "op" && k !== "vertices")
         field(k + " · m", f[k], (v) => (f[k] = v));
     if (f.shape === "extrusion") sketch(f.vertices);
     button(panel, "Remove feature", () => {
@@ -1441,6 +1469,12 @@ function assemblyControls(fs) {
       "y",
       "z",
     ]);
+    field("Rotation axis", mate.spin ?? "z", (v) => (mate.spin = v), [
+      "x",
+      "y",
+      "z",
+    ]);
+    field("Rotation · deg", mate.angle_deg ?? 0, (v) => (mate.angle_deg = v));
     field("Gap " + (i + 2) + " · m", mate.gap, (v) => (mate.gap = v));
     button(panel, "Detach body " + (i + 2), () => {
       project.mates.splice(i, 1);
