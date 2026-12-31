@@ -225,3 +225,28 @@ main.focus {
 .focus aside {
   display: none;
 }
+#elements {
+  overflow: auto;
+}
+#elements > div {
+  display: grid;
+  grid-template-columns: 90px 1fr 1fr 1.4fr auto;
+  gap: 10px;
+  align-items: center;
+  min-width: 415px;
+}
+#elements input {
+  width: 100%;
+}
+#wave svg {
+  width: 100%;
+  background: #06101a;
+}
+#wave {
+  overflow-wrap: anywhere;
+}
+#schematic {
+  overflow: auto;
+  max-height: 220px;
+  background: #07121e;
+}
