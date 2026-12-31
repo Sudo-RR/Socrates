@@ -1,3 +1,5 @@
+import { coupled } from "./coupled.mjs";
+let hasCoupled = false;
 import { designer } from "./designer.mjs";
 let loadedAssembly = false;
 import { studio } from "./studio.mjs";
@@ -599,6 +601,7 @@ function lock(busy) {
   $("reviewTab").disabled = busy;
   $("studioTab").disabled = busy;
   $("assemblyTab").disabled = busy;
+  $("coupledTab").disabled = busy;
   for (const id of ["rate", "target"]) $(id).closest("label,div").hidden = true;
   for (const el of document.querySelectorAll(
     "aside input,aside select,#reset,#run,#save",
@@ -904,10 +907,19 @@ function workspace(id) {
   $("campaign").hidden = !campaignView;
   const assembling = id === "assemblyTab",
     editing = id === "studioTab";
+  const studyMode = id === "coupledTab";
+  $("coupled").hidden = !studyMode;
+  document.querySelector("main > details").hidden = studyMode;
+  if (studyMode && !hasCoupled) {
+    coupled();
+    hasCoupled = true;
+  }
   $("assembly").hidden = !assembling;
-  document.querySelector("h1").textContent = assembling
-    ? "Apparatus design"
-    : "Young’s double slit";
+  document.querySelector("h1").textContent = studyMode
+    ? "Thermal interferometer"
+    : assembling
+      ? "Apparatus design"
+      : "Young’s double slit";
   if (assembling && !loadedAssembly) {
     designer((l) => {
       bindRail(l);
@@ -916,8 +928,10 @@ function workspace(id) {
     loadedAssembly = true;
   }
   $("studio").hidden = !editing;
-  document.querySelector(".grid").hidden = assembling || review || editing;
-  $("actions").hidden = assembling || review || editing || campaignView;
+  document.querySelector(".grid").hidden =
+    studyMode || assembling || review || editing;
+  $("actions").hidden =
+    studyMode || assembling || review || editing || campaignView;
   if (id === "benchTab" && !$("manual").hidden) $("manual").click();
   frameDirty = true;
 }

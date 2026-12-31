@@ -58,3 +58,6 @@ Open **Studio** to design a multi-wavelength study. Edit the objective, drag the
 ## Assembly and solver interchange
 
 Choose **Assembly** in the offline console. [Engineering examples](ASSEMBLY.md) walk through 3D layout, typed signal connections, the Studio bridge, GLB, SPICE and Gmsh exports. Run `npm test` after building. The optional external checks use Gmsh and libngspice separately from the browser.
+
+### Multiphysics
+Open **Multiphysics** for the [thermal interferometer study](COUPLED.md), including CAD exchange, solver assumptions, controller playback and the verification boundary.

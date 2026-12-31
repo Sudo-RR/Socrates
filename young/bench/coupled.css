@@ -1,0 +1,239 @@
+#cGrid {
+  display: grid;
+  grid-template-columns: clamp(244px, 19vw, 330px) minmax(0, 1fr) clamp(
+      290px,
+      23vw,
+      380px
+    );
+  gap: 12px;
+}
+#cGrid .dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+#cGrid section {
+  min-width: 0;
+}
+#coupled button {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+#coupled button[aria-pressed="true"],
+#cRequest {
+  border-color: #428fde;
+  background: #164173;
+  color: #e9f6ff;
+}
+#cTabs {
+  gap: 4px;
+}
+#cForm label,
+#cResults > div,
+#cLevels > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#cForm label {
+  margin: 14px 0;
+}
+#cForm input,
+#cForm select {
+  font: 12px var(--mono);
+  margin: 0;
+  width: 39%;
+  min-width: 64px;
+  padding: 7px;
+}
+#cForm select {
+  width: auto;
+  max-width: 58%;
+}
+#cForm button {
+  width: 100%;
+  margin: 5px 0;
+  background: #185cb2;
+}
+#cHint,
+#cFeatures {
+  line-height: 1.65;
+  font-size: 12px;
+  color: var(--dim);
+}
+#cError,
+#cWarnings {
+  font-size: 12px;
+  color: #ffca8a;
+}
+#cWarnings {
+  margin-top: 10px;
+}
+#cScene {
+  height: clamp(245px, 21vw, 410px);
+  margin: 10px 0;
+  background: radial-gradient(ellipse at center, #163451, #060f1f);
+  overflow: hidden;
+}
+#cSketch,
+#coupled canvas:not(#cScene canvas) {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  background: #051020;
+}
+#cSketch text {
+  font: 11px var(--mono);
+  fill: var(--soft);
+}
+#cTrace {
+  min-height: 106px;
+}
+#cResults > div,
+#cLevels > div {
+  font-size: 12px;
+  padding: 7px 0;
+  color: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+#cLevels {
+  margin: 6px 0;
+}
+#cBalance {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#cProof {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 12px 0;
+}
+#cProof button {
+  text-align: left;
+  padding: 6px;
+}
+#cFlow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 15px 0 10px;
+  color: #7ac7ff;
+}
+#cFlow button {
+  flex: 1;
+  min-width: 68px;
+  background: #0c223c;
+}
+#cFlow button small {
+  display: block;
+  font: 11px var(--mono);
+  margin: 5px 0;
+  color: #87d4ff;
+}
+#cLag {
+  border-left: 2px solid #397aac;
+  padding-left: 8px;
+}
+.cScale i {
+  flex: 1;
+  height: 5px;
+  background: linear-gradient(to right, #388bff, #5ad1db, #ffbd6a);
+}
+.cTime {
+  margin-top: 12px;
+}
+#cTime {
+  flex: 1;
+  min-width: 70px;
+  appearance: auto;
+  background: none;
+  accent-color: #57afff;
+}
+#cPhase {
+  color: #72dabd;
+}
+#cDialog form {
+  float: right;
+}
+#cText {
+  clear: both;
+  padding-top: 12px;
+}
+@media (max-width: 1250px) {
+  #work button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  #work button svg {
+    display: none;
+  }
+}
+@media (max-width: 1140px) {
+  #cGrid {
+    grid-template-columns: 235px minmax(0, 1fr);
+  }
+  #cGrid .dock:last-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 800px) {
+  #cGrid {
+    display: flex;
+    flex-direction: column;
+  }
+  #cGrid .dock:last-child {
+    display: flex;
+  }
+  #cGrid .dock:first-child {
+    order: 0;
+  }
+  #cForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #cForm label {
+    display: block;
+    margin: 5px 0;
+  }
+  #cForm input,
+  #cForm select {
+    width: 100%;
+    max-width: 100%;
+  }
+  #cForm button {
+    grid-column: 1/-1;
+  }
+  #coupled button {
+    padding-inline: 7px;
+  }
+}
+#cStages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 14px;
+}
+#cStages div {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--line);
+}
+#cStages .now {
+  border-bottom-color: var(--blue);
+}
+#coupled #cStages button {
+  background: transparent;
+  border: none;
+  padding: 3px 7px;
+}
+#cStages select {
+  font-size: 12px;
+}
