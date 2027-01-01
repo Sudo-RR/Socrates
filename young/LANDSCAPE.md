@@ -9,3 +9,11 @@ The shared apparatus limits follow the virtual rail, source and detector invento
 Keep the existing 4 pixel / 5 period compile contract for coherent spacing and the stricter 8 / 8 selection policy for precision work. Neither applies universally to a profile comparison. Existing campaign restrictions on inventory, estimator bandwidth and resources still apply to that campaign. Never route these offline predictions to a driver. No execution or dispatch permission follows from admission.
 
 Run from young/ with Python 3.10+ using python3 -m unittest discover. The comparison is additive and leaves the original bench unchanged. Revert the comparison modules together to remove it.
+
+## Replay a campaign
+
+Run `python3 landscape.py /tmp/profiles --seed 42 --extra 20` from young/ using a fresh directory. Open index.html offline. Keep campaign.json and its printed SHA-256 together. Extra draws are seeded detector offsets. Repeat on the same Python and math runtime for byte comparison.
+
+The synthetic signal is sinc²(π a y / λL) times (1 + V cos(2π f d y / λL))/2, averaged at two opposite jitter positions and sampled at pixel midpoints within each subdivision. V and f use percentages. Absolute throughput, shot noise and numerical error certification are excluded. Zero visibility gives a diffraction envelope without a carrier. Rows 0–3 share one apparatus. Changes to the rail or wavelength are separate experiments.
+
+The labelled fixtures in test_landscape.py are regression checks. They do not measure generalisation or B2 performance. Use fresh withheld cases for that comparison after proof review. Keep empirical observations separate from this synthetic export.
