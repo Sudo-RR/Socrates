@@ -1,5 +1,7 @@
 # Young’s double slit
 
+[Start the one-minute demo and independent review walkthrough](DEMO.md)
+
 ## Three-layer simulated sweep
 
 From young/ with Python 3.10+ and Cargo, run

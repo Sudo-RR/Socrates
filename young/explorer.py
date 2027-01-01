@@ -2,12 +2,14 @@
 import json
 from benchmark import evaluate
 from discovery import discover
+from handover import freeze
 from campaign_runner import run
 from landscape import campaign, ROOT
 
 
 def render(data, benchmark, sweeps):
-    payload = json.dumps(dict(data=data, benchmark=benchmark, sweeps=sweeps, discovery=discover()),
+    payload = json.dumps(dict(data=data, benchmark=benchmark, sweeps=sweeps, discovery=discover(),
+                              reviewJSON=json.dumps(freeze(), allow_nan=False)),
                          allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     return (ROOT / "explorer.html").read_text().replace("EXPLORER_PAYLOAD", payload)
 

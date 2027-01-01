@@ -1,38 +1,84 @@
-# Virtual bench demonstration
+# Can a validator admit a prediction with no fringes?
 
-Build in bench/ following its README. Open young-lab.html and use **Design review**. This panel executes a separate deterministic reference experiment. The lower laboratory retains its original conditional photon sampling. Nothing in either view starts a hosted run.
+Open the rebuilt Young bench and select **Experimental landscape** beside **Read proof**.
+For the standalone presentation, use Python 3.10+ and Cargo from this directory.
 
-| Attempt | Condition | Expected decision |
-|---|---|---|
-| Undersampled | 532 nm, 200 mm, 400 µm centres, 200 µm pitch | 266 µm spacing gives 1.33 pixels per period. No exposure. |
-| Overexposure | 1000 virtual power units, divisor 1, 500 ms | Reject independent peak, dose and charge limits before exposing. |
-| Corrected sweep | 100 virtual power units, divisor 100, 10 ms | 450, 532 and 650 nm in sorted order. Expected rounded electron totals 3204, 3722 and 2204. |
-| Inject drift | Corrected sweep with a 350 µm position offset | Flag RMS residual over five electrons per pixel for review. |
-
-Run `node demo.mjs` for the three JSON traces. Use `node demo.mjs --stdin` for one external proposal, for example
-
-```json
-{"request":{"waves":[650,450,532],"target":1600,"tolerance":500,"events":5000,"budget":15000},"proposal":{"power":100,"divisor":100,"ms":10}}
+```sh
+python3 -m unittest discover -v
+python3 explorer.py > /tmp/young-demo.html
+python3 discovery_eval.py
 ```
 
-Target and tolerance are µm. The host owns the original request and equipment state. For this CLI an operator supplies the complete pair. An untrusted agent must only supply the proposal in a deployed integration. Commands can constrain setup with l, d and p. The local search accepts the first feasible geometry across tolerances. The existing agent.mjs evaluates the separate inventory challenge.
+Open the generated HTML offline. The views replay a frozen build. No model API,
+Aristotle account or laboratory equipment is needed.
 
-## Why an exposure can fail
+## One-minute walkthrough
 
-All power and device limits are fictional. At input u and attenuation divisor k, peak irradiance is bounded by 4u/k. Dose multiplies that by milliseconds. A gain-normalized sensor produces two expected electrons per dose unit at a fully illuminated pixel. The three strict limits are 2000, 50000 and 30000 respectively. Pitch changes physical sampling. The toy gain model holds peak responsivity fixed. No absolute SI calibration, shot noise, sensor certification or human safety conclusion follows.
+1. **Predictions.** Compare zero visibility (teal) with the coherent control
+   (amber). Both pass on the same apparatus. Select inadmissible and inspect the
+   travel failure. Admission is independent of in-range visibility and frequency
+   with the other fields fixed. The shared optical envelope remains an assumption.
+2. **Campaign replay.** Select Interlock open. After 1,000 detections, guard
+   mask 4 blocks the next exposure even though the batch budget allows it.
+3. **Discovery.** Inspect the design scores and change the synthetic source.
+   A stuck detector rejects all four candidates. This deliberately injected
+   fault tells us to investigate the detector or models. It cannot identify
+   which failed. In 40 simulated source trials, 23 yielded a matching single
+   survivor and 17 were inconclusive. See [methods](LANDSCAPE.md).
+4. **Benchmark.** Both validators agree with 288 constructed labels. This
+   evaluates the contract, without establishing a performance advantage.
+5. **Handover.** Save the separate review packet. A reviewer can compare
+   independent observations against predictions frozen before data inspection.
 
-The browser evaluates 32 midpoints per pixel, rounds expected charges, and compares them with the aligned envelope. The RMS threshold is illustrative. Drift is injected into the observation only. An integrated full-frame intensity range cannot establish local fringe visibility. Budget is a cap on simulated counts, with a per-frame reservation. The emulator evaluates the frame before committing it. A real exposure cannot be undone this way.
+## What Aristotle contributed
 
-## Trust boundary
+| Standalone library | Reported proved / open | Example | Evidence |
+|---|---:|---|---|
+| Design | 10 / 2 | V10 preserves status across supported hypotheses | [Report](young_protocol/EVIDENCE.md) |
+| Execution | 6 / 2 | E5 combines simultaneous failure bits | [Report](young_execution/stage2_evidence.md) |
+| Dispatch | 11 / 1 | O6 covers model induction and invariant preservation by a Rust step | [Report](young_dispatch/EVIDENCE.md) |
 
-The script uses the existing Rust/WASM apparatus for mounting, calibration, tuning and model spacing. Intent search, exposure, pixel charge and scheduling in this panel are JavaScript references. The three Rust contracts are unimplemented. Returned components must replace those decisions under independent replay before any end-to-end claim. A live planner, hardware readbacks, full scheduler verification, physical measurements and empirical validation remain outside this demonstration.
+These counts are evidence records. One covers the mathematical sweep model.
+The three runs reduced the observed free balance by about 143 credits.
+See the reports for exact release builds and assumptions. Termination remains
+open for each library. Two external bridges remain open. Local [Lean proofs](theory/Bridge.lean)
+connect extracted predicates to optics conditionally. The original Rust proof
+bodies are unavailable for independent replay. The host must provide truthful
+state, enforce locking and propagate returned states. The combined host, optical
+simulator, proposal quality and empirical accuracy have no such proof.
 
-For a fixed host objective use `node proposal.mjs` in bench/. Read one JSON prompt, then send one proposal per line. The process emits structured feedback and permits up to three attempts, stopping after any committed acquisition. Try these lines in order.
+## Independent review protocol
 
-```jsonl
-{"power":100,"divisor":100,"ms":10,"setup":{"l":200,"d":400,"p":200}}
-{"power":1000,"divisor":1,"ms":500}
-{"power":100,"divisor":100,"ms":10}
+Use **Download packet** or run `python3 handover.py > review.json`. Preserve the
+packet, this source revision and its displayed packet ID in a dated independent
+record before examining data. The digest is SHA-256 of the sorted compact Python
+JSON representation of packet, with default ASCII escaping. Keep the exact file.
+A digest alone proves neither timing nor origin.
+
+Only the highest-scoring first setup is frozen. Later simulated choices depend
+on simulated observations. No device adapter, command dispatch or hardware
+authorization is included. A qualified lab must separately establish operating
+safety, calibration, model suitability and measurement uncertainty. The
+calibrated flag in the proposed setup is a required assumption. It certifies
+nothing about an instrument. If any assumption fails, withhold comparison.
+
+For one previously unseen batch, supply a JSON object with exactly these keys.
+
+| Key | Required value |
+|---|---|
+| packet_id | Archived digest |
+| setup | Copy packet.candidate.setup only if independently matched |
+| origin | independent or synthetic |
+| source | Nonempty data record identifier |
+| calibration | Nonempty calibration record identifier |
+| counts | 300 nonnegative integer bins, left to right, sum 120 |
+
+```sh
+python3 handover.py --score review.json observation.json "$ARCHIVED_ID" > comparison.json
 ```
 
-No agent service is bundled. The browser uses presets. This command accepts a live external proposer over standard input. The campaign objective and instrument state remain under host control.
+Do not rescale, cherry-pick batches or retry until a model survives. The
+nominal multinomial rule and three-look adjustment are in the packet and
+[methods](LANDSCAPE.md). Calibration IDs and declared origin are unverified.
+The script checks consistency only. Retain the raw data, scope limitations,
+maximum gaps, threshold and inconclusive or all-rejected outcomes.

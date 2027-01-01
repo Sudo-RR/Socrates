@@ -46,6 +46,11 @@ const chromium = require("@sparticuz/chromium"),
     assert.match(await landscape.locator("#outcome").innerText(), /All rejected/);
     await landscape.getByText("Benchmark", {exact: true}).click();
     assert.match(await landscape.locator("main").innerText(), /Rust/);
+    await landscape.getByText("Handover", {exact: true}).click();
+    assert.match(await landscape.locator("#digest").innerText(), /^[a-f0-9]{64}$/);
+    const packet = p.waitForEvent("download");
+    await landscape.locator("#packet").click();
+    assert.equal((await packet).suggestedFilename(), "young-review.json");
     await p.click("#profilesDialog button");
     await p.click("#inspectProof");
     assert.match(await p.innerText("#content"), /theorem fringe_period/);
