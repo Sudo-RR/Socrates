@@ -114,7 +114,7 @@ def require(ok, message):
 
 def validate(record):
     require(type(record) in SCHEMA.values(), "unknown record")
-    for key, expected in record.__annotations__.items():
+    for key, expected in type(record).__annotations__.items():
         value = getattr(record, key)
         require(type(value) is expected and (expected is not str or value.strip()), key)
     if isinstance(record, (Prediction, Observation)):
