@@ -1,4 +1,4 @@
-# Physical Discovery Lab
+# Socrates
 
 [![Build](https://github.com/Sudo-RR/physical-discovery-lab/actions/workflows/young.yml/badge.svg?branch=main)](https://github.com/Sudo-RR/physical-discovery-lab/actions/workflows/young.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
@@ -11,13 +11,15 @@
 [![Multiphysics](https://img.shields.io/badge/Simulation-Multiphysics-16803c)](platform/workbench/README.md)
 [![Formal Verification](https://img.shields.io/badge/Methods-Formal%20Verification-16803c)](young/REVIEW.md)
 
+**[Start the YDSE investigation](docs/OBSERVATORY.md)** · Search rival explanations and experimental designs, inspect assumptions and rehearse a frozen comparison.
+
 **[Start the interactive physical lab](young/README.md)** · Explore the 3D apparatus, run simulations and review the frozen experiment across twelve workflows.
 
-**The open-source platform for autonomous scientific discovery in the physical sciences.**
+**An open-source research platform exploring autonomous scientific discovery in physics.**
 
 Mathematical physics · AI scientists · Formal verification · Experiment-as-Code · Multiphysics simulation · Autonomous laboratories
 
-Physical Discovery Lab brings theory, computation and experimentation into a unified scientific research environment. Its mission is to enable artificial intelligence to formulate new physical theories, derive their consequences, design experiments that challenge them and acquire new knowledge from nature.
+Socrates brings theory, computation and experimentation into a unified scientific research environment. Its mission is to enable artificial intelligence to formulate new physical theories, derive their consequences, design experiments that challenge them and acquire new knowledge from nature.
 
 > Mathematics establishes what is possible. Formal verification establishes what is assured. Nature determines what survives.
 
@@ -25,7 +27,7 @@ Physical Discovery Lab brings theory, computation and experimentation into a uni
 
 ## A new architecture for scientific discovery
 
-Physical Discovery Lab is built around three complementary layers of scientific inquiry.
+Socrates is built around three complementary layers of scientific inquiry.
 
 | Layer | Foundation | Scientific purpose |
 | --- | --- | --- |
@@ -101,7 +103,7 @@ Formal assurance cuts across all three layers, providing a basis for trustworthy
 
 ## Open scientific computing
 
-Physical Discovery Lab brings together established open scientific computing tools through a modular, local-first architecture.
+Socrates brings together established open scientific computing tools through a modular, local-first architecture.
 
 | Technology | Role |
 | --- | --- |
@@ -153,7 +155,7 @@ Launch the [virtual optical laboratory](young/bench/README.md) or follow the [lo
 
 ## Contribute
 
-Physical Discovery Lab welcomes researchers, physicists, mathematicians, formal methods engineers and scientific software developers. Contributions span mathematical formalisation, experimental design, verification, AI for science, simulation, instrumentation and reproducible scientific computing.
+Socrates welcomes researchers, physicists, mathematicians, formal methods engineers and scientific software developers. Contributions span mathematical formalisation, experimental design, verification, AI for science, simulation, instrumentation and reproducible scientific computing.
 
 Open an issue or pull request to propose a scientific investigation, contribute a solver or strengthen the experimental and mathematical infrastructure.
 

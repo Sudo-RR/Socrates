@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Physical Discovery Lab · Young optical bench</title>
+  <title>Socrates · Young optical bench</title>
   <style>
     /*FONTS*/
     * {
@@ -489,7 +489,7 @@
       >
         <path d="M1 14H8L13 3L21 25L27 14H35" />
         <circle cx="18" cy="14" r="12" opacity=".35" /></svg
-      >Physical Discovery Lab</button
+      >Socrates</button
     ><small>Optics / 01 &nbsp; · &nbsp; Simulation only</small>
   </header>
   <main>
@@ -1186,9 +1186,11 @@
           resolve();
         }),
     );
-    Promise.all([...ready, previewReady]).then(() =>
-      landscape(results.contentWindow.profileCampaign),
-    );
+    Promise.all([...ready, previewReady]).then(() => {
+      landscape(results.contentWindow.profileCampaign);
+      const route = /^#workflow-(\d+)$/.exec(location.hash);
+      if (route && jobs[+route[1]]) show(jobs[+route[1]]);
+    });
     preview.srcdoc = source.replace(
       "<header>",
       "<style>html,body{overflow:hidden!important;margin:0!important;padding:0!important}#stage{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:9999;background:#0a1929!important}body>*:not(#stage){display:none!important}</style><header>",
