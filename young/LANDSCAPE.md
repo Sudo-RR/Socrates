@@ -35,3 +35,25 @@ the simulator and physical validity remain outside local proof replay.
 
 The Young workflow runs unittest discovery (including offline Cargo tests on
 Rust-equipped runners) and Lake. These checks never call Aristotle.
+
+## Interactive explorer and benchmark
+
+Run `python3 explorer.py > /tmp/young-explorer.html`.
+Keep explorer.html intact as the template. The bench build embeds this report
+beside Read proof. Both require Cargo, Python 3.10+ and the local Rust crates.
+Export evidence downloads the frozen data for the three separate views.
+
+* Predictions shows 13 fixed cases plus 12 seeded offset draws. Overlay the
+  control only on identical setups. All profiles share the analytic envelope.
+* Campaign replay runs four synthetic sweeps using the three policy crates.
+  These observations are independent of the displayed candidate list.
+* Benchmark uses 32 visibility, frequency and quadrature combinations crossed
+  with nine prelabelled boundary and fault templates. Unsupported sampling
+  alone remains unresolved. Sixteen distinct visibility/frequency pairs include
+  zero visibility. Run `python3 benchmark.py > results.json` to inspect every row.
+
+Pass-through is a deliberately unchecked baseline. The three injected faults
+alter inputs to the Python reference only. This is deterministic regression
+coverage, with correlated cases and no statistical generalization claim.
+It does not test AI proposals, validate the physical model, replay Rust proofs
+or measure the full scheduler. Reproduce on the same runtime and revision.
