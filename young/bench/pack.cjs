@@ -29,6 +29,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(profiles.length, 25);
     for (const [i, r] of profiles.entries()) {
       await p.locator("#cases button").nth(i).click();
+      for (const id of ["premise", "meaning", "experiment"])
+        assert((await p.locator("#" + id).textContent()).length > 15);
       assert.equal(
         await live.locator("#distance_mm").inputValue(),
         String(r.setup.rail_mm),
@@ -77,13 +79,11 @@ const { chromium } = require("playwright-core"),
     );
     assert.deepEqual(record.candidate, profiles[10]);
     await p.selectOption("#subset", "");
-    await p.click("#theory");
-    assert.match(
-      await p.frameLocator("#lab").locator("#content").textContent(),
-      /theorem robust_design/,
-    );
-    await p.frameLocator("#lab").locator("dialog[open]").waitFor();
-    await p.click("#back");
+    for (const i of [0, 2, 1]) {
+      await p.click('[data-index="' + i + '"]');
+      assert((await p.locator("#premise").textContent()).length > 20);
+      assert(await p.locator("#workspace").isHidden());
+    }
     await p.click("#start");
     const manual = p.frameLocator("#lab");
     assert.equal(await manual.locator("#wave_nm").inputValue(), "532");
@@ -124,6 +124,10 @@ const { chromium } = require("playwright-core"),
       await p.click("#back");
     }
     await p.setViewportSize({ width: 375, height: 810 });
+    if (process.env.SHOTS) {
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.screenshot({ path: "/tmp/mobile.png" });
+    }
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
   } finally {

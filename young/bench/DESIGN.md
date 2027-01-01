@@ -15,3 +15,13 @@ Keep prediction and acquisition distinct. A zero-count preview renders model pro
 ## Interaction
 
 Pause an ongoing manual acquisition when leaving Workbench. Keep Stop accessible during campaigns. Restore editable settings through Manual mode. Keep the main view usable at 320 CSS pixels. Use short press feedback for controls and respect reduced motion. Keep the offline bundle self-contained.
+
+## Experiment pack
+
+Keep the question, case selection, physical setup and predicted signal in one
+continuous view. Explain the changed assumption before its consequences.
+Use plain language for shared assumptions, what the proof establishes and how
+a measurement could challenge the prediction. Show the requested settings
+and the reason whenever a signal is withheld. Keep the raw settings in a
+disclosure and the proof source in the optional tools. On narrow screens,
+put the explanation immediately after the case selector.

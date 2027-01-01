@@ -7,7 +7,8 @@ Open `physical-lab.html` in a WebGL 2 desktop browser. It runs offline.
 The original single-workbench entry point remains `young-lab.html`.
 
 The landing page replays the [profile campaign](LANDSCAPE.md) on an orbitable
-bench. Start with zero visibility and compare the dashed coherent control.
+bench. Switch between full, half and zero contrast. Each selection explains
+the assumption, its consequence and an independent measurement to try.
 Select a different case to inspect the changed assumption, apparatus and
 600 relative pixel means. Only identical setups get a reference overlay.
 Rejected and unresolved records clear the screen and carry no prediction.
