@@ -45,3 +45,5 @@ The [JSON Schema](design.schema.json) describes the design fields. The runtime a
 The Python reference checks the design before the first instrument call. Failed sampling or coverage produces a rejection record with zero operations (exit 1). Invalid input, simulation errors and existing output paths give exit 2. Success (exit 0) records the original design, seed, check results, operation arguments and histogram. Replay with the same Python version, design and seed. Counts are conditional on detector hits.
 
 The [instrument interface](eac.py) separates execution from the CPU bench. The four ordered operations match [the Rust request](HANDOFF.md). The test adapter compares the complete operation list with the expected arguments before dispatch. This checks data consistency only. No Rust compiler, proof authentication or hardware dispatch is included. Every run is labelled unverified-mock and requires an explicit mock flag.
+
+For a separate synthetic profile comparison including no interference, see [candidate admission](LANDSCAPE.md).
