@@ -1,0 +1,16 @@
+[package]
+name = "young_sweep"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+young_protocol = { path = "../young_protocol" }
+young_execution = { path = "../young_execution" }
+young_dispatch = { path = "../young_dispatch" }
+
+[profile.release]
+overflow-checks = true
+
+[profile.dev]
+overflow-checks = true
