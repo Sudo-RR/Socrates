@@ -54,7 +54,7 @@
 <p>Assume F = λL/d. If both inequalities hold, every setting inside the tolerance box has F ≥ 4p and 5F ≤ W. Shown values use nm × mm = µm².</p>
 <output id="ineq1"></output><output id="ineq2"></output>
 <hr style="margin:12px 0">
-<div class="row"><h2>Aristotle</h2><small>Six core claims · Pending</small></div>
+<div class="row"><h2>Aristotle</h2><small>Six local checks · Mock</small></div>
 <div id="claims"></div>
 <p>Local mock only. Expand a claim to inspect its scope. This offline page never submits a run.</p>
 <a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/REVIEW.md" target="_blank" rel="noopener">Review protocol ↗</a>
@@ -76,7 +76,7 @@
 <div id="lemmas"></div>
 <small>Conditional theorems · Source view</small>
 <pre id="snippet"></pre><button id="exploreProfiles" onclick="document.getElementById('profilesDialog').showModal()">Experimental landscape</button> <button id="inspectProof">Read proof</button> <button id="obligations">Rust obligations</button>
-<p>Aristotle verification pending</p></section>
+<p>Separate Rust proof reports in Handover</p></section>
 <section><h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7v6H2zM15 14h7v6h-7zM9 7h7v4M15 17H6v-4"/></svg>Data pipeline <small>Simulation</small></h3><div id="pathway"><span>Source</span>→<span>Slits</span>→<span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Detector</span></div><p id="stream"></p>
 <button id="loadRun">Load run JSON</button><input hidden type="file" id="archive" accept=".json"><p role="status" id="loadStatus"></p>
 </section>
@@ -96,5 +96,5 @@
 <p>Coherent paraxial far-field model. For detector position y, u = πy/(λL). The probability density is proportional to sinc²(au) cos²(du), where sinc(z) = sin(z)/z. Spacing F = λL/d. Rust integrates across each pixel and samples conditional on detection. Heights are illustrative jitter. One open slit and two incoherent slits share the same normalized envelope because we condition on detection. The gate checks geometry for the coherent experiment in all modes. The gold line gives predicted counts at the target before starting, then at the current exposure, rescaled with the bars.</p>
 <p>Controls set lower endpoints. Upper endpoints add 2 nm to wavelength, 4 µm to separation, 6 µm to pitch and 100 µm to width. Distance adds 20 mm in Ready and Custom, 10 mm otherwise. The bench compresses distances and magnifies slits. Wavefronts are schematic. Changing the design resets the run.</p>
 <p><a href="https://github.com/Sudo-RR/physical-discovery-lab/blob/main/young/theory/Optics.lean">Lean theorem</a> covers conditional sampling and geometric coverage. It does not guarantee visibility or establish the diffraction law. The Rust simulation and mock gate are unverified. Separate Rust policies have conditional proof reports. No physical hardware connected.</p></details>
-<footer>Manual seed 42 · Campaign seeds in trace <span>Reference simulator · Software verification pending</span></footer>
+<footer>Manual seed 42 · Campaign seeds in trace <span>Reference simulator · Host integration unverified</span></footer>
 </main><dialog id="profilesDialog" style="width:96vw;max-width:1300px;height:94vh;padding:6px;border:0;border-radius:12px"><form method="dialog"><button>Close landscape</button></form><iframe style="width:100%;height:calc(100% - 50px);border:0" title="Experimental landscape" src="data:text/html;charset=utf-8;base64,LANDSCAPE_BASE64"></iframe></dialog><script>/*BUNDLE*/</script></html>
