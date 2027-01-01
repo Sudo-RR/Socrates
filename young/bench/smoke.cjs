@@ -41,6 +41,9 @@ const chromium = require("@sparticuz/chromium"),
     await landscape.getByText("Campaign replay").click();
     await landscape.locator("select").selectOption({index: 2});
     assert.match(await landscape.locator("main").innerText(), /1000 \/ 3000/);
+    await landscape.getByText("Discovery", {exact: true}).click();
+    await landscape.getByLabel("Synthetic source").selectOption({index: 2});
+    assert.match(await landscape.locator("#outcome").innerText(), /All rejected/);
     await landscape.getByText("Benchmark", {exact: true}).click();
     assert.match(await landscape.locator("main").innerText(), /Rust/);
     await p.click("#profilesDialog button");

@@ -1,0 +1,6 @@
+{
+  "author": "OpenAI Codex",
+  "intent": "Distinguish fringe visibility and frequency on the same detector. Vary wavelength and rail distance. Include short-rail and out-of-range controls.",
+  "wave_nm": [450, 532, 633, 701],
+  "rail_mm": [100, 750, 990, 1800]
+}

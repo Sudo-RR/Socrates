@@ -57,3 +57,54 @@ alter inputs to the Python reference only. This is deterministic regression
 coverage, with correlated cases and no statistical generalization claim.
 It does not test AI proposals, validate the physical model, replay Rust proofs
 or measure the full scheduler. Reproduce on the same runtime and revision.
+
+## Discovery replay
+
+Open Experimental landscape → Discovery in the rebuilt bench. In young/ run
+
+```sh
+python3 discovery.py --grid proposals.json --seed 42 > study.json
+python3 discovery_eval.py
+```
+
+The proposal file is a fixed Codex-authored grid, replaceable by a human or
+agent. No live model call is required. The planner generates combinations and
+selects each next experiment locally. Only the two integer lists are controls.
+Use 1–8 unique entries per list. The text fields are metadata. Every combination
+is checked against all four profiles with Rust. A separate spacing study
+filter imposes the coherent design thresholds on the shared geometry.
+This limits the study domain. It does not require visible fringes.
+The winning proposal still has to pass the three-layer Rust sweep.
+
+Assume equal costs and uniform initial model weights. Maximise expected
+information in one detection (weighted Jensen–Shannon divergence in bits).
+Break ties by grid order. Commit the chosen setup before drawing a batch.
+Update the retained weights by multinomial likelihood, without reusing an
+experiment. A log weight floor of −700 relative to the best avoids underflow.
+Each round is a separate simulated sweep. The Python host carries a budget
+of 360 detections across at most three rounds of 120.
+
+For each candidate distribution p, compare observed mass against p on the
+left detector half and on each of the three sets of bins where a rival assigns
+more mass than p. Reject when any absolute gap exceeds
+sqrt(log(2 × 4 × 3 / 0.01) / (2 × 120)). This uses a two-sided Hoeffding
+bound and a union bound over regions and rounds for a fixed true candidate,
+assuming independent detections and exact conditional probabilities. The
+predictor uses numerical quadrature, so the nominal bound excludes numerical
+and model error. A sole survivor is a provisional selection. Multiple survivors
+at the cap mean inconclusive. Zero survivors trigger review of models and sensors.
+
+The continuous rejection sampler shares optical assumptions with the binned
+predictor. Stuck-detector replay overwrites observed counts after sampling,
+preserving the original sweep in the export. These tests demonstrate software
+behaviour only. The true source label is unavailable to proposal scoring.
+This is neither physical validation nor a benchmark of AI proposal quality.
+
+| Synthetic source | Selected matching model | Inconclusive | All rejected |
+|---|---:|---:|---:|
+| Coherent | 12 | 8 | 0 |
+| Incoherent | 11 | 9 | 0 |
+| Stuck detector | — | 0 | 20 |
+
+Each row uses 20 runs starting at seeds 1000, 1003, …, 1057. The stuck
+detector repeats the same imposed fault. No inference of generalisation follows.
