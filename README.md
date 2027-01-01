@@ -1,5 +1,16 @@
 # Physical Discovery Lab
 
+[![Build](https://github.com/Sudo-RR/physical-discovery-lab/actions/workflows/young.yml/badge.svg?branch=main)](https://github.com/Sudo-RR/physical-discovery-lab/actions/workflows/young.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/Language-Rust-orange?logo=rust)](platform/sim)
+[![Lean 4](https://img.shields.io/badge/Theorem%20prover-Lean%204-2563eb)](young/theory)
+[![Physlib](https://img.shields.io/badge/Mathematical%20physics-Physlib-2563eb)](https://github.com/physlib-community/physlib)
+
+[![AI for Science](https://img.shields.io/badge/AI-Scientific%20Discovery-16803c)](platform/workbench/DISCOVERY.md)
+[![Experiment-as-Code](https://img.shields.io/badge/Architecture-Experiment--as--Code-16803c)](eac/PLAN.md)
+[![Multiphysics](https://img.shields.io/badge/Simulation-Multiphysics-16803c)](platform/workbench/README.md)
+[![Formal Verification](https://img.shields.io/badge/Methods-Formal%20Verification-16803c)](young/REVIEW.md)
+
 **The open-source platform for autonomous scientific discovery in the physical sciences.**
 
 Mathematical physics · AI scientists · Formal verification · Experiment-as-Code · Multiphysics simulation · Autonomous laboratories
