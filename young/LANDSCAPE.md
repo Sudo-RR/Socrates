@@ -17,3 +17,21 @@ Run `python3 landscape.py /tmp/profiles --seed 42 --extra 20` from young/ using 
 The synthetic signal is sinc²(π a y / λL) times (1 + V cos(2π f d y / λL))/2, averaged at two opposite jitter positions and sampled at pixel midpoints within each subdivision. V and f use percentages. Absolute throughput, shot noise and numerical error certification are excluded. Zero visibility gives a diffraction envelope without a carrier. Rows 0–3 share one apparatus. Changes to the rail or wavelength are separate experiments.
 
 The labelled fixtures in test_landscape.py are regression checks. They do not measure generalisation or B2 performance. Use fresh withheld cases for that comparison after proof review. Keep empirical observations separate from this synthetic export.
+
+## Stage 1 comparison
+
+Run `python3 landscape.py /tmp/rust-profiles --rust --extra 1000` with Cargo installed.
+The adapter sends one batch to the release example. Rust supplies the status and
+Python supplies reasons. Any mismatch, process failure or malformed reply aborts
+export. The default remains the Python reference. Neither path authorizes hardware.
+
+The library and evidence come from [the January 1 run](https://aristotle.harmonic.fun/projects/e2f9d141-2356-59e1-8c8e-d6d641087f54)
+on 7e6a642. Consult the original download for Spec and SepLogic. The local
+Bridge module copies Spec/YoungProtocol.lean lines 47–63, 170–172 and 230–257.
+It derives optical guarantees from the natural-number contract, conditional on
+that contract holding. The download omits the Rust proof bodies. Termination,
+the mapping from executable code to those extracted definitions, the adapter,
+the simulator and physical validity remain outside local proof replay.
+
+The Young workflow runs unittest discovery (including offline Cargo tests on
+Rust-equipped runners) and Lake. These checks never call Aristotle.

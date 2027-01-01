@@ -21,6 +21,6 @@ class Inputs(unittest.TestCase):
                     self.assertEqual(set(z.namelist()), {
                         ("HANDOFF.md", "EXECUTION.md", "ORCHESTRATION.md")[i-1],
                         "manifest.json", "lean-toolchain", "lakefile.toml",
-                        "theory/Design.lean", "theory/Optics.lean", "theory/Envelope.lean", "theory/Protocol.lean"})
+                        "theory/Design.lean", "theory/Optics.lean", "theory/Envelope.lean", "theory/Protocol.lean", "theory/Bridge.lean"})
                     for p, digest in meta["sha256"].items():
                         self.assertEqual(hashlib.sha256(z.read(p)).hexdigest(), digest)

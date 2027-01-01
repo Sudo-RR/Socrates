@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 SHARED = ("lean-toolchain", "lakefile.toml", "theory/Design.lean",
-          "theory/Optics.lean", "theory/Envelope.lean", "theory/Protocol.lean")
+          "theory/Optics.lean", "theory/Envelope.lean", "theory/Protocol.lean", "theory/Bridge.lean")
 STAGES = ("HANDOFF", "EXECUTION", "ORCHESTRATION")
 
 
