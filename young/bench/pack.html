@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Physical Discovery Lab · Young optical bench</title>
+  <style>
+    /*FONTS*/
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0;
+      background: #eef2f3;
+      color: #152e3a;
+      font:
+        16px Plex,
+        system-ui,
+        sans-serif;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline: 3px solid #008f93;
+      outline-offset: 3px;
+    }
+    header,
+    .bar,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #102437;
+      color: #f3faff;
+      padding: 14px max(4vw, calc((100% - 1350px) / 2));
+    }
+    #brand {
+      background: none;
+      border: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+      font-weight: 600;
+    }
+    small,
+    .mono {
+      font:
+        12px PlexMono,
+        monospace;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+    header small {
+      color: #8de4cf;
+    }
+    main {
+      width: min(92%, 1350px);
+      margin: 24px auto;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.9fr 1fr;
+      background: #102437;
+      color: white;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #live {
+      min-width: 0;
+      height: 100%;
+      min-height: 344px;
+      position: relative;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      border: 0;
+    }
+    #live iframe {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+    article {
+      padding: clamp(20px, 2.5vw, 42px);
+      align-self: center;
+    }
+    article small {
+      color: #8de4cf;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(30px, 3vw, 44px);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      margin: 14px 0;
+    }
+    article p {
+      color: #c4d6e4;
+      line-height: 1.46;
+      max-width: 41ch;
+    }
+    .action {
+      padding: 11px 19px;
+      border: none;
+      border-radius: 7px;
+      background: #87ebd3;
+      color: #0b3336;
+      font-weight: 600;
+      margin-top: 22px;
+    }
+    .action:hover {
+      background: #bcfff0;
+    }
+    .row {
+      margin: 25px 0 14px;
+    }
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.025em;
+    }
+    #filters {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    #filters button {
+      background: none;
+      border: 0;
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 14px;
+    }
+    #filters [aria-pressed="true"] {
+      background: #163349;
+      color: white;
+    }
+    #tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+    }
+    .tile {
+      text-align: left;
+      border: 1px solid #cedade;
+      border-radius: 12px;
+      background: white;
+      padding: 16px;
+      transition:
+        transform 0.15s,
+        border-color 0.15s;
+    }
+    .tile:hover {
+      transform: translateY(-2px);
+      border-color: #3b8596;
+    }
+    .tile small {
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .tile svg {
+      display: block;
+      width: 100%;
+      height: 75px;
+      margin: 10px 0 12px;
+      color: var(--ink);
+      border-radius: 7px;
+      background-color: var(--wash);
+      background-image: radial-gradient(#23485820 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+    .tile strong {
+      display: block;
+      font-size: 19px;
+      margin-bottom: 5px;
+    }
+    .tile span {
+      display: block;
+      color: #49616e;
+      line-height: 1.4;
+      font-size: 14px;
+      min-height: 2.8em;
+    }
+    footer {
+      margin: 22px 0;
+      color: #455d69;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    #workspace {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar {
+      background: #11283b;
+      color: white;
+      padding: 9px 16px;
+      font-size: 14px;
+    }
+    .bar button {
+      background: #254559;
+      color: white;
+      border: 1px solid #587285;
+      border-radius: 6px;
+      padding: 7px 13px;
+    }
+    #workspace iframe {
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 1000px) {
+      #tiles {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .hero {
+        grid-template-columns: 1.45fr 1fr;
+      }
+    }
+    @media (max-width: 780px) {
+      .hero {
+        display: block;
+      }
+      #live {
+        min-height: 280px;
+      }
+      #tiles {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tile {
+        padding: 12px;
+      }
+      article {
+        padding-top: 16px;
+      }
+      .bar span {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 490px) {
+      #tiles {
+        grid-template-columns: 1fr;
+      }
+      main {
+        margin-top: 14px;
+      }
+      .tile svg {
+        height: 64px;
+      }
+      #filters button {
+        padding: 6px 9px;
+      }
+      .bar {
+        gap: 4px;
+      }
+      header small {
+        font-size: 10px;
+      }
+    }
+  </style>
+  <header>
+    <button id="brand">
+      <svg
+        width="36"
+        height="28"
+        viewBox="0 0 36 28"
+        fill="none"
+        stroke="#87ebd3"
+        stroke-width="2"
+      >
+        <path d="M1 14H8L13 3L21 25L27 14H35" />
+        <circle cx="18" cy="14" r="12" opacity=".35" /></svg
+      >Physical Discovery Lab</button
+    ><small>Optics / 01 &nbsp; · &nbsp; Simulation only</small>
+  </header>
+  <main>
+    <div class="hero">
+      <div id="live">
+        <iframe id="preview" title="Interactive optical apparatus"></iframe>
+      </div>
+      <article>
+        <small>Experiment pack &nbsp; / &nbsp; YDSE</small>
+        <h1>Young’s double slit</h1>
+        <p>
+          Orbit the optical bench, edit its components and test competing
+          predictions. Can a design pass inspection even when it predicts no
+          fringes?
+        </p>
+        <p
+          id="nominal"
+          style="
+            font:
+              13px PlexMono,
+              monospace;
+            color: #8de4cf;
+            margin-top: 16px;
+          "
+        ></p>
+        <button id="start" class="action">Open workbench &nbsp; →</button>
+        <button
+          id="archive"
+          style="
+            background: none;
+            border: 0;
+            color: white;
+            text-decoration: underline;
+          "
+        >
+          Handover
+        </button>
+      </article>
+    </div>
+    <div class="row">
+      <h2>Lab workflows</h2>
+      <div id="filters"></div>
+    </div>
+    <div id="tiles"></div>
+    <footer>
+      <b>Evidence boundary.</b> Lean checks the stated mathematics. Aristotle
+      reports conditional proofs for Rust policy components. The CAD geometry,
+      numerical solvers, host integration and empirical validity remain outside
+      those guarantees. The review packet describes a frozen design, independent
+      of your edits. No hardware connection.
+    </footer>
+  </main>
+  <div id="workspace" hidden>
+    <div class="bar">
+      <button id="back">← All workflows</button><span id="scope"></span
+      ><button id="review">Handover →</button>
+    </div>
+    <iframe id="lab" title="Virtual laboratory"></iframe>
+    <iframe id="results" title="Experimental evidence" hidden></iframe>
+  </div>
+  <script>
+    const source = PACK_SOURCE;
+    const $ = (id) => document.getElementById(id);
+    const bench = $("lab"),
+      results = $("results"),
+      preview = $("preview");
+    const paths = [
+      "M59 25l38-19 38 19-38 20z M59 25v24l38 19 38-19V25 M97 45v23 M77 16l38 20v23 M78 34l38-19 M149 53h30m-15-15v30",
+      "M20 38H180 M38 22v32m8-32v32 M80 10v23m0 10v23 M154 8v60 M80 38l74-25M80 38l74 25 M28 18h28v40H28z",
+      "M33 52l38-36 92 6-38 36z M45 40l92 6 M58 28l92 6 M56 54l38-36 M79 55l38-36 M102 57l38-36 M33 52v9l92 6 38-36v-9 M125 58v9",
+      "M14 38h24l10-19 17 38 17-38 17 38 17-38 10 19h52 M135 17h40v42h-40z",
+      "M26 11h43v20H26z M26 45h43v20H26z M128 28h44v20h-44z M69 21h28v34H69 M97 38h31 M120 31l8 7-8 7",
+      "M23 16h34v44H23z M83 16h34v44H83z M143 16h34v44h-34z M57 38h26m34 0h26 M32 37l7 7 10-13 M93 37l7 7 10-13 M155 28l12 10-12 10z",
+      "M25 12h56v52H25z M37 25h32M37 36h20M37 47h13 M110 35l16 16 38-38 M108 63h60",
+      "M24 12h18v52H24z M52 12h18v52H52z M80 12h18v52H80z M128 40l12 13 27-32",
+      "wave",
+      "M24 60V15 M24 60h150 M37 54l27-12 30-24 25 9 42-17 M37 18l27 11 30 20 25-7 42 13",
+      "M29 59V34h23v25z M66 59V14h23v45z M103 59V14h23v45z M140 59V45h23v14z M20 64h154",
+      "M42 11h65l16 17v38H42z M107 11v17h16 M59 30h28M59 42h37 M59 54h24 M144 38h37m-13-13 13 13-13 13",
+    ];
+    const jobs = [
+      [
+        "Design",
+        "Assembly editor",
+        "Move parts in 3D, wire the signal graph and export GLB.",
+        "assemblyTab",
+      ],
+      [
+        "Design",
+        "Optical studio",
+        "Set tolerances and inspect the detector response.",
+        "studioTab",
+      ],
+      [
+        "Simulate",
+        "Multiphysics",
+        "Explore a thermal interferometer and its support mesh.",
+        "coupledTab",
+      ],
+      [
+        "Simulate",
+        "Optical bench",
+        "Change wavelength and geometry. Simulate detector hits.",
+        "benchTab",
+      ],
+      [
+        "Design",
+        "Design review",
+        "Inspect proposed setups and constraints before execution.",
+        "reviewTab",
+      ],
+      [
+        "Simulate",
+        "Campaign control",
+        "Run a virtual campaign and inject a detector failure.",
+        "campaignTab",
+      ],
+      [
+        "Evidence",
+        "Proof inspector",
+        "Read the Lean statements and inspect their assumptions.",
+        "proof",
+      ],
+      [
+        "Evidence",
+        "Campaign replay",
+        "Trace Rust decisions, interlocks and detection budgets.",
+        1,
+      ],
+      [
+        "Discover",
+        "Prediction explorer",
+        "Overlay alternative signals on the same apparatus.",
+        0,
+      ],
+      [
+        "Discover",
+        "Adaptive discovery",
+        "Inspect information gain and replay a failed detector.",
+        2,
+      ],
+      [
+        "Evidence",
+        "Admission benchmark",
+        "Compare three policies across 288 labelled fixtures.",
+        3,
+      ],
+      [
+        "Evidence",
+        "Lab handover",
+        "Archive the frozen setup, predictions and evidence.",
+        4,
+      ],
+    ];
+    const colors = {
+      Design: ["#295da4", "#edf4ff"],
+      Simulate: ["#08736c", "#e6f7f3"],
+      Discover: ["#6947a9", "#f2edfc"],
+      Evidence: ["#96531c", "#fff3e4"],
+    };
+    let last;
+    function show(j) {
+      if ($("workspace").hidden) last = document.activeElement;
+      const frozen = typeof j[3] === "number";
+      $("workspace").hidden = false;
+      document.body.style.overflow = "hidden";
+      bench.hidden = frozen;
+      results.hidden = !frozen;
+      $("scope").textContent = frozen
+        ? "Frozen study · independent of workbench edits"
+        : "Interactive lab · simulation only";
+      $("review").hidden = j[3] === 4;
+      const frame = frozen ? results : bench;
+      const doc = frame.contentDocument;
+      for (const d of doc.querySelectorAll("dialog[open]")) d.close();
+      if (frozen) doc.querySelectorAll("nav button")[j[3]].click();
+      else {
+        const target = j[3] === "proof" ? "benchTab" : j[3];
+        const tab = doc.getElementById(target);
+        if (tab.disabled) {
+          $("scope").textContent =
+            "Finish or stop the active run to change workspaces";
+        } else {
+          tab.click();
+          if (j[3] === "proof") doc.getElementById("inspectProof").click();
+        }
+      }
+      frame.contentWindow.scrollTo(0, 0);
+      frame.contentWindow.dispatchEvent(new Event("resize"));
+      $("back").focus();
+    }
+    function home() {
+      $("workspace").hidden = true;
+      document.body.style.overflow = "";
+      last?.focus();
+    }
+    $("back").onclick = home;
+    $("review").onclick = () => show(jobs[11]);
+    $("start").onclick = () => show(jobs[3]);
+    $("brand").onclick = () => window.scrollTo(0, 0);
+    function filter(name) {
+      for (const b of $("filters").children)
+        b.setAttribute("aria-pressed", b.textContent === name);
+      for (const b of $("tiles").children)
+        b.hidden = name !== "All" && b.dataset.category !== name;
+    }
+    for (const name of ["All", "Design", "Simulate", "Discover", "Evidence"]) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => filter(name);
+      $("filters").append(b);
+    }
+    jobs.forEach((j, i) => {
+      const b = document.createElement("button");
+      b.className = "tile";
+      b.dataset.category = j[0];
+      const [ink, wash] = colors[j[0]];
+      b.style.setProperty("--ink", ink);
+      b.style.setProperty("--wash", wash);
+      const path =
+        i === 8
+          ? Array.from({ length: 181 }, (_, k) => {
+              const t = (k - 90) / 30;
+              return (
+                (k ? "L" : "M") +
+                (10 + k) +
+                " " +
+                (38 - 29 * Math.exp((-t * t) / 3) * Math.cos(8 * t))
+              );
+            }).join(" ")
+          : paths[i];
+      b.innerHTML =
+        '<div class="barline" style="display:flex;justify-content:space-between"><small>' +
+        String(i + 1).padStart(2, "0") +
+        " / " +
+        j[0] +
+        '</small>→</div><svg aria-hidden="true" viewBox="0 0 200 76" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none"><path d="' +
+        path +
+        '"/></svg><strong>' +
+        j[1] +
+        "</strong><span>" +
+        j[2] +
+        "</span>";
+      b.onclick = () => show(j);
+      $("tiles").append(b);
+    });
+    filter("All");
+    const nominal = PACK_DESIGN;
+    $("nominal").textContent =
+      nominal.wave_nm[0] +
+      " nm · " +
+      nominal.distance_mm[0] +
+      " mm · " +
+      nominal.events +
+      " counts";
+    $("archive").onclick = () => show(jobs[11]);
+    function initialize(frame) {
+      const doc = frame.contentDocument;
+      for (const key of [
+        "wave_nm",
+        "distance_mm",
+        "separation_um",
+        "slit_um",
+        "pitch_um",
+      ]) {
+        const val = key === "slit_um" ? nominal[key] : nominal[key][0];
+        const slider = doc.getElementById(key);
+        slider.value =
+          key === "pitch_um" ? [25, 50, 100, 125, 200, 250].indexOf(val) : val;
+      }
+      const target = doc.getElementById("target");
+      target.add(new Option(nominal.events, nominal.events));
+      target.value = nominal.events;
+      doc.getElementById("wave_nm").dispatchEvent(new Event("input"));
+    }
+    const ready = [bench, results].map(
+      (f) =>
+        new Promise((resolve) => {
+          f.onload = resolve;
+        }),
+    );
+    for (const el of [$("archive"), $("start"), ...$("tiles").children])
+      el.disabled = true;
+    Promise.all(ready).then(() => {
+      initialize(bench);
+      for (const el of [$("archive"), $("start"), ...$("tiles").children])
+        el.disabled = false;
+    });
+    bench.srcdoc = source;
+    results.srcdoc = new TextDecoder().decode(
+      Uint8Array.from(
+        atob(source.match(/data:text\/html;charset=utf-8;base64,([^"]+)/)[1]),
+        (c) => c.charCodeAt(0),
+      ),
+    );
+    preview.onload = () => {
+      initialize(preview);
+      const doc = preview.contentDocument;
+      doc.body.append(doc.getElementById("stage"));
+    };
+    preview.srcdoc = source.replace(
+      "<header>",
+      "<style>html,body{overflow:hidden!important;margin:0!important;padding:0!important}#stage{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:9999;background:#0a1929!important}body>*:not(#stage){display:none!important}</style><header>",
+    );
+  </script>
+</html>

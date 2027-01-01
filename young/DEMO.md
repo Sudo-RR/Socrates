@@ -1,6 +1,6 @@
 # Can a validator admit a prediction with no fringes?
 
-Open the rebuilt Young bench and select **Experimental landscape** beside **Read proof**.
+Build the [physical lab pack](README.md) and open `physical-lab.html`. Start with the optical bench, then open the discovery and handover tiles for the frozen comparison.
 For the standalone presentation, use Python 3.10+ and Cargo from this directory.
 
 ```sh

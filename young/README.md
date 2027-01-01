@@ -1,5 +1,18 @@
 # Young’s double slit
 
+**Start with the physical lab pack.** From this directory run
+`cd bench && npm ci --ignore-scripts && npm run build` with Python 3.10+,
+Node 22, Cargo and the Rust wasm32-unknown-unknown target installed.
+Open `physical-lab.html` in a WebGL 2 desktop browser. It runs offline.
+The original single-workbench entry point remains `young-lab.html`.
+
+The landing page has an independent orbitable preview. The editable workbench
+starts at the frozen proposal settings. Switching lab tiles keeps the workbench
+session. Assembly, thermal and studio templates have their own state.
+Handover downloads the original comparison, never a revised design.
+Save assembly and studio changes with their own export controls. A new
+comparison requires separate review. Nothing in the pack drives equipment.
+
 [Start the one-minute demo and independent review walkthrough](DEMO.md)
 
 ## Three-layer simulated sweep

@@ -11,6 +11,8 @@
 [![Multiphysics](https://img.shields.io/badge/Simulation-Multiphysics-16803c)](platform/workbench/README.md)
 [![Formal Verification](https://img.shields.io/badge/Methods-Formal%20Verification-16803c)](young/REVIEW.md)
 
+**[Start the interactive physical lab](young/README.md)** · Explore the 3D apparatus, run simulations and review the frozen experiment across twelve workflows.
+
 **The open-source platform for autonomous scientific discovery in the physical sciences.**
 
 Mathematical physics · AI scientists · Formal verification · Experiment-as-Code · Multiphysics simulation · Autonomous laboratories

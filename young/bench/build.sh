@@ -9,7 +9,10 @@ from pathlib import Path
 import json, base64, sys
 sys.path.insert(0, str(Path("..").resolve()))
 from explorer import demo
-landscape = base64.b64encode(demo().encode()).decode()
+from handover import freeze
+packet = freeze()
+design = packet["packet"]["candidate"]["design"]
+landscape = base64.b64encode(demo(packet).encode()).decode()
 build = sys.argv[1]
 css = Path("bench.css").read_text() + "\n" + Path("studio.css").read_text() + "\n" + Path("assembly.css").read_text() + "\n" + Path("coupled.css").read_text()
 licenses = []
@@ -27,4 +30,7 @@ Path("young-lab.html").write_text(Path("index.html").read_text().replace("LANDSC
 with Path("young-lab.html").open("a") as f:
     f.write("\n<!-- IBM Plex\n"+"\n".join(licenses)+"\n-->")
     f.write("\n<!-- Three.js\n"+Path("node_modules/three/LICENSE").read_text()+"\n-->")
+source = Path("young-lab.html").read_text()
+fonts = css.split(":root", 1)[0]
+Path("physical-lab.html").write_text(Path("pack.html").read_text().replace("/*FONTS*/", fonts).replace("PACK_DESIGN", json.dumps(design)).replace("PACK_SOURCE", json.dumps(source).replace("<", r"\u003c")))
 PY
