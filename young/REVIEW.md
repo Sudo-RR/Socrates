@@ -57,3 +57,23 @@ Retire v1 and v2 archives. Each v3 archive carries one request, the Lean source 
 For V7 test the chosen geometry and exact events. For V8 inspect the direction from Rust success to the actual hypotheses of Young.robust_design, including positivity, intervals and unit conversions. For E6 check the scaling from integer command values to real dose and charge. For O6 require a reachable-state argument over successive transitions. Matching test examples or a separate handwritten Lean model without a refinement proof cannot close these items.
 
 Require an evidence table with the claim ID, exact formal statement, trusted assumptions, returned source digest, replay command, tool versions and outcome. Keep missing proof, timeout, unsupported bridge, counterexample and passing test distinct. Do not label any UI path verified until the reviewed code is linked and the call sites enforce the contract.
+
+## Stage 2 integration
+
+[Aristotle run](https://aristotle.harmonic.fun/projects/c06136b6-6b52-5359-a477-d793f047487d)
+on 7e49226 returned young_execution. See young_execution/stage2_evidence.md.
+Run `python3 -m unittest test_stage2` with Cargo in young/. The tests copy
+the independent execution_tests.rs into a temporary crate and run both profiles.
+
+Use run_mock with a snapshot callback as in test_stage2.py for simulated
+acquisition checks. It reads the state once after setup, uses lower endpoints
+and the plan event count, and requires both Rust checks before acquisition.
+The host supplies honest live values and owns locking and counter updates.
+Omitting the callback preserves the original unverified mock. The adapter,
+the host and physical safety are outside the verification scope.
+
+ExecutionBridge in theory/Bridge.lean uses the exact predicate text from
+Spec/YoungExecution.lean in the download. It proves the equivalences and
+conditional exposure bound. The executable-to-predicate proof is external.
+Termination remains unresolved. The original evidence hashes refer to the
+run inputs before adding the new bridge theorems.

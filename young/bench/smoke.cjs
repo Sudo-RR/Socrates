@@ -31,8 +31,8 @@ const chromium = require("@sparticuz/chromium"),
     );
     assert.equal(await p.innerText("#displayMode"), "Prediction");
     const lemmas = await p.locator("#lemmas button").allTextContents();
-    assert.equal(lemmas.length, 19);
-    for (const name of ["accepted","rejected","productsFit","compiled_period","mechanical","admitted","compiled","optical"]) assert(lemmas.includes(name));
+    assert.equal(lemmas.length, 22);
+    for (const name of ["accepted","rejected","productsFit","compiled_period","mechanical","admitted","compiled","optical","rail_equiv","exposure_equiv","guarded_exposure"]) assert(lemmas.includes(name));
     await p.click("#inspectProof");
     assert.match(await p.innerText("#content"), /theorem fringe_period/);
     await p.keyboard.press("Escape");
