@@ -34,6 +34,11 @@ def study(rust=True):
     data['lean'] = {p.name: p.read_text() for p in sorted((YOUNG/'theory').glob('*.lean'))}
     data['sha256']['observatory/build.py'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     data['sha256']['policy'] = hashlib.sha256((YOUNG/'young_protocol/src/lib.rs').read_bytes()).hexdigest()
+    data['reports'] = {name: (YOUNG/name).read_text() for name in (
+        'young_protocol/EVIDENCE.md', 'young_execution/stage2_evidence.md',
+        'young_dispatch/EVIDENCE.md')}
+    for name, text in data['reports'].items():
+        data['sha256'][name] = hashlib.sha256(text.encode()).hexdigest()
     data['operations'] = {}
     for file in ['young_execution/src/lib.rs','young_dispatch/src/lib.rs','sweep/src/main.rs','bench/observatory/main.js','bench/observatory/search.mjs']:
         data['sha256'][file] = hashlib.sha256((YOUNG/file).read_bytes()).hexdigest()

@@ -57,6 +57,17 @@ const pad = (n) => String(n).padStart(2, "0");
 const setupEqual = (a, b) =>
   JSON.stringify(a.setup) === JSON.stringify(b.setup);
 import { rank, assess } from "./search.mjs";
+const ledger = {
+  "Source coherence":
+    "Measure coherence independently of the fitted visibility.",
+  "Apparatus geometry":
+    "Measure wavelength, rail length, slit separation and width.",
+  "Detector response":
+    "Calibrate origin, pitch, dark counts, linearity and saturation.",
+  Environment: "Record vibration and alignment drift throughout acquisition.",
+  "Model selection":
+    "Register uncertainty and the rejection rule before collecting blinded data.",
+};
 const historyLog = [];
 let rival = 1,
   frozen = null,
@@ -184,6 +195,8 @@ function freezeStudy() {
     physical_authority: false,
     verification: data.verification,
     sources: data.sha256,
+    independentChecks: ledger,
+    operationalReplays: data.operations[JSON.stringify(c.setup)] ?? null,
     seed: data.seed,
     design: c.setup,
     selected: c,
@@ -308,7 +321,8 @@ function extra(kind) {
       "Inspect Lean evidence",
       () =>
         "<p>Source snapshot · no local proof replay in this interface. Carrier periodicity applies to the coherent carrier alone. The optical design bounds require their stated hypotheses. Neither guarantee establishes calibration or empirical validity.</p>" +
-        Object.entries(data.lean)
+        "<p>Aristotle reports 27 proved and five open records across three runs. Three termination claims and two external bridges remain open. The reports omit Rust proof bodies. Inspect each report below.</p>" +
+        Object.entries({ ...data.reports, ...data.lean })
           .map(
             ([file, src]) =>
               `<details class="row"><summary>${file}</summary><pre class="record">${src.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</pre></details>`,
@@ -1194,7 +1208,13 @@ function openModal(kind) {
       .join("")}</div>`;
   } else {
     $("dialog-title").textContent = "Prepare a frozen empirical record";
-    contents = `<p>Record the selected candidate without treating synthetic output as data from nature. The receiving lab must establish calibration, an uncertainty model, independent observations and an agreed selection rule.</p><div class="row"><div class="statusline ${cls(c)}"><span class="dot"></span>${status(c)} · candidate ${pad(c.id)}</div><b>${name(c)}</b><p>${n[3]}</p></div><pre class="record" id="record"></pre><div class="actions"><button class="primary" id="export">Export case record (JSON) <span>↓</span></button><button class="secondary" id="copy">Copy JSON</button></div>`;
+    contents = `<p>Record the selected candidate without treating synthetic output as data from nature. The receiving lab must establish calibration, an uncertainty model, independent observations and an agreed selection rule.</p><div class="row"><div class="statusline ${cls(c)}"><span class="dot"></span>${status(c)} · candidate ${pad(c.id)}</div><b>${name(c)}</b><p>${n[3]}</p></div><details><summary>Assumption ledger · independent checks</summary>${Object.entries(
+      ledger,
+    )
+      .map(([k, v]) => `<p><b>${k}</b> · ${v}</p>`)
+      .join(
+        "",
+      )}</details><p>This case export documents the current selection. The <a class="source-link" target="_blank" rel="noopener" href="physical-lab.html#workflow-11">digest-bound experimental protocol</a> uses a separate design chosen by information gain. Verify its geometry before use.</p><pre class="record" id="record"></pre><div class="actions"><button class="primary" id="export">Export case record (JSON) <span>↓</span></button><button class="secondary" id="copy">Copy JSON</button></div>`;
   }
   $("dialog-content").innerHTML = contents;
   wireExtra(kind);
@@ -1217,7 +1237,11 @@ function openModal(kind) {
       comparison: data.comparison,
       candidate: c,
       empirical_state: "pending; no independent acquisition",
-      searchGrid: gridIndex,
+      independentChecks: ledger,
+      operationalReplays: c.prediction
+        ? (data.operations[JSON.stringify(c.setup)] ?? null)
+        : null,
+      searchGrid: c.key ? gridIndex : null,
       history: historyLog.slice(),
     };
     let json = JSON.stringify(record, null, 2);
