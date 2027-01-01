@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 SHARED = ("lean-toolchain", "lakefile.toml", "theory/Design.lean",
-          "theory/Optics.lean", "theory/Envelope.lean")
+          "theory/Optics.lean", "theory/Envelope.lean", "theory/Protocol.lean")
 STAGES = ("HANDOFF", "EXECUTION", "ORCHESTRATION")
 
 
@@ -21,7 +21,7 @@ def build(out):
             path: hashlib.sha256(data).hexdigest() for path, data in inputs.items()
         }}
         inputs["manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
-        dest = out / f"young-v2-{i}-{name.lower()}.zip"
+        dest = out / f"young-v3-{i}-{name.lower()}.zip"
         with ZipFile(dest, "x") as archive:
             for path, data in inputs.items():
                 archive.writestr(ZipInfo(path), data)
@@ -34,5 +34,5 @@ def build(out):
 
 
 if __name__ == "__main__":
-    for archive in build(Path(mkdtemp(prefix="young-v2-"))):
+    for archive in build(Path(mkdtemp(prefix="young-v3-"))):
         print(hashlib.sha256(archive.read_bytes()).hexdigest(), archive)
