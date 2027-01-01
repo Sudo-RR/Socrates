@@ -19,9 +19,11 @@ jobs:
       - run: npm run build
       - run: node --test *.test.mjs
       - run: npm test
+      - run: node observatory/browser.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: young-lab
           path: |
+            young/bench/socrates.html
             young/bench/physical-lab.html
             young/bench/young-lab.html

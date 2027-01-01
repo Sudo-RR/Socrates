@@ -34,3 +34,5 @@ source = Path("young-lab.html").read_text()
 fonts = css.split(":root", 1)[0]
 Path("physical-lab.html").write_text(Path("pack.html").read_text().replace("/*FONTS*/", fonts).replace("PACK_DESIGN", json.dumps(design)).replace("PACK_SOURCE", json.dumps(source).replace("<", r"\u003c")))
 PY
+
+python3 observatory/build.py
