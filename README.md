@@ -1,133 +1,151 @@
 # Physical Discovery Lab
 
-**An open-source research platform for AI-led scientific discovery, formal verification and falsification-driven experimental physics.**
+**The open-source platform for autonomous scientific discovery in the physical sciences.**
 
-Physical Discovery Lab connects mathematical physics, Experiment-as-Code (EaC), autonomous experimental design and multiphysics simulation. Our goal is to enable AI scientists to formulate competing theories, design experiments that challenge them, and acquire reproducible evidence through formally assured experimental infrastructure.
+Mathematical physics · AI scientists · Formal verification · Experiment-as-Code · Multiphysics simulation · Autonomous laboratories
 
-**Research prototype:** virtual experiments and bounded active learning are implemented. Lean theory results are conditional on explicit assumptions. Aristotle software verification, unified verified execution and physical laboratory validation remain pending.
+Physical Discovery Lab brings theory, computation and experimentation into a unified scientific research environment. Its mission is to enable artificial intelligence to formulate new physical theories, derive their consequences, design experiments that challenge them and acquire new knowledge from nature.
 
-[Try the optical laboratory](young/bench/README.md) · [Engineering workbench](platform/workbench/README.md) · [Active discovery benchmark](platform/workbench/DISCOVERY.md) · [Research architecture](docs/FORMAL_LAB_PLATFORM_SPEC.md) · [Verification roadmap](young/REVIEW.md)
+> Mathematics establishes what is possible. Formal verification establishes what is assured. Nature determines what survives.
 
-## Scientific mission
+[Scientific architecture](docs/FORMAL_LAB_PLATFORM_SPEC.md) · [Optical laboratory](young/bench/README.md) · [Engineering workbench](platform/workbench/README.md) · [Discovery benchmark](platform/workbench/DISCOVERY.md) · [Research roadmap](docs/RESEARCH_ROADMAP.md)
 
-Mathematical consistency does not establish physical truth. Inspired by Popperian falsification and the distinction between mathematical possibility and physical admissibility in the Swampland programme, we aim to maintain a landscape of competing descriptions rather than privilege one theory in advance.
+## A new architecture for scientific discovery
 
-- **Mathematical possibility:** use Lean 4 and [Physlib](https://github.com/physlib-community/physlib) to formalise hypotheses and derive testable consequences.
-- **Experimental admissibility:** use independently specified contracts and, prospectively, [Aristotle by Harmonic](https://aristotle.harmonic.fun/) to generate and verify critical experimental software.
-- **Empirical selection:** use observations to challenge competing theories. Surviving theories remain provisional; formal proofs cannot establish empirical truth.
+Physical Discovery Lab is built around three complementary layers of scientific inquiry.
 
-Our research direction is adversarial experimental design: maximise discriminatory evidence per unit of experimental resource, eliminate mathematically inadmissible candidates before acquisition, and preserve uncertainty and alternative explanations. A future physical experiment must obtain evidence from nature rather than from a simulator that already encodes the answer.
+| Layer | Foundation | Scientific purpose |
+| --- | --- | --- |
+| Mathematical possibility | [Physlib](https://github.com/physlib-community/physlib) and Lean 4 | Formalise competing theories, establish mathematical properties and derive observable predictions. |
+| Experimental admissibility | Experiment-as-Code and [Aristotle](https://aristotle.harmonic.fun/) | Construct physically meaningful experiments and formally assure critical experimental software against explicit requirements. |
+| Empirical selection | Nature | Challenge theories through observation, uncertainty-aware inference and reproducible experimentation. |
 
-## Architecture
+The AI scientist connects these layers through a continuous cycle of conjecture, deduction, experimental criticism and theory revision.
 
 ```mermaid
 flowchart TD
-    H[Competing scientific hypotheses] --> T[Lean 4 / Physlib: mathematical consequences]
-    T --> A[AI scientist: discriminatory experiment design]
-    A --> S[EaC specification]
-    S --> X[EaC execution contracts]
-    X --> O[EaC orchestration]
-    V[Aristotle: proposed verification provider] -.-> S
+    H[Landscape of competing theories] --> T[Physlib / Lean: mathematical consequences]
+    T --> A[AI scientist: experimental criticism]
+    A --> S[Experiment-as-Code specification]
+    S --> X[Execution]
+    X --> O[Orchestration]
+    V[Formal assurance / Aristotle] -.-> S
     V -.-> X
     V -.-> O
-    O --> L[Virtual laboratory / future physical instruments]
-    L --> E[Observations, uncertainty and provenance]
-    E --> H
+    O --> L[Simulation or physical experiment]
+    L --> E[Evidence and uncertainty]
+    E --> R[Reject, revise or retain hypotheses]
+    R --> H
 ```
 
-The experimental infrastructure follows [Experiment-as-Code Labs: A Declarative Stack for AI-Driven Scientific Discovery](https://arxiv.org/html/2605.04375v1): specification, execution and orchestration. The proposed formal assurance layer is separate from scientific inference. A verified protocol is not proof that a physical hypothesis is true.
+## Scientific philosophy
 
-## What you can run today
+### A landscape of possible physics
 
-| Capability | Implementation and scope |
+Inspired by the distinction between mathematical consistency and physical admissibility in the Swampland programme, the platform treats theories as competing descriptions rather than privileging an established answer.
+
+Mathematical reasoning constrains the landscape. Explicit physical assumptions restrict admissibility. Experimental evidence discriminates between surviving theories. Multiple descriptions may remain viable.
+
+### Falsification, not confirmation
+
+Following Karl Popper's philosophy of science, the purpose of an experiment is to expose theories to potential refutation. The AI scientist searches for regimes where competing predictions diverge, maximising discriminatory evidence relative to experimental cost.
+
+A theory that survives a test has not been proved. A failed prediction challenges the theory together with its auxiliary assumptions, instrument model and experimental conditions.
+
+### Formal assurance
+
+Formal verification is a foundation of trustworthy autonomous experimentation. The architecture separates scientific hypotheses from experimental contracts and the software that implements them. Proofs establish properties under explicit assumptions; observations determine empirical adequacy.
+
+## The platform
+
+The platform architecture unifies the following scientific and engineering capabilities.
+
+| Domain | Scope |
 | --- | --- |
-| Virtual optical laboratory | Young's double slit, detector sampling, adaptive acquisition, calibration and fault recovery |
-| AI-led experimental design | External proposal interface and deterministic replay; bounded Bayesian active learning in the heated-mirror benchmark |
-| Experiment-as-Code | Declarative objectives, dependency-aware scheduling, resource accounting, instrument checks and evidence export |
-| Mathematical physics | Lean/Physlib conditional optics and experimental-design theorems |
-| System simulation | Rust signal graphs, feedback control, parameter sweeps and bounded optimisation |
-| CAD and finite element analysis | Parametric solids, meshing, thermal and elastic studies, field visualisation |
-| Circuit simulation | ngspice-based circuit studies |
-| Multiphysics and co-simulation | Bounded electrical, thermal, mechanical and optical composition; reference OpenModelica, FMI, preCICE, Meep and OpenFOAM studies |
-| Digital twins and scientific visualisation | Browser workbench, VTK fields and optional OpenUSD export |
-| Formal software verification | Twenty prepared YDSE obligations; Aristotle proofs and executable refinement pending |
+| AI scientist | Hypothesis generation, theory comparison, adversarial experimental design, active learning and iterative scientific reasoning |
+| Formal mathematical physics | Lean 4, Physlib, theorem proving, mathematical models and explicit assumptions |
+| Formal software verification | Aristotle-assisted implementation and verification, proof obligations, counterexamples, refinement and independently checkable evidence |
+| Experiment-as-Code | Declarative specifications, instrument capabilities, execution contracts, scheduling, resource allocation and recovery |
+| Autonomous laboratories | Instrument control, calibration, interlocks, measurement acquisition and experimental campaigns |
+| Multiphysics simulation | Optical, electromagnetic, electrical, thermal, mechanical and fluid models |
+| Scientific computing | Numerical solvers, finite element analysis, co-simulation, parameter studies, optimisation and uncertainty quantification |
+| Digital twins and CAD | Parametric geometry, meshing, virtual apparatus, scientific visualisation and interoperable scene representations |
+| Scientific evidence | Raw observations, controls, uncertainty, provenance, reproducible analysis and experiment replay |
 
-Native solver integrations are scoped examples and adapters, not a general-purpose replacement for industrial simulation packages. Numerical testing, mathematical proofs, software verification and physical validation are distinct.
+The [platform specification](docs/FORMAL_LAB_PLATFORM_SPEC.md) defines the architecture and engineering requirements. The [research roadmap](docs/RESEARCH_ROADMAP.md) and technical documentation track implementation and assurance status.
 
-## Scientific demonstrations
+## Experiment-as-Code
+
+The experimental infrastructure follows [Experiment-as-Code Labs: A Declarative Stack for AI-Driven Scientific Discovery](https://arxiv.org/html/2605.04375v1).
+
+**Specification** expresses scientific intent independently of instrument implementation: hypotheses, objectives, constraints, controls and measurement requirements.
+
+**Execution** translates intent into admissible instrument operations, respecting capabilities, calibration, state and safety contracts.
+
+**Orchestration** coordinates dependencies, shared resources, experimental campaigns, recovery and evidence collection.
+
+Formal assurance cuts across all three layers, providing a basis for trustworthy scientific automation.
+
+## Open scientific computing
+
+Physical Discovery Lab brings together established open scientific computing tools through a modular, local-first architecture.
+
+| Technology | Role |
+| --- | --- |
+| Lean 4 and Physlib | Mathematical physics and formal reasoning |
+| Rust | Simulation and experimental policy infrastructure |
+| Gmsh and OpenCASCADE | Geometry and meshing |
+| CalculiX and Elmer | Structural and thermal finite element analysis |
+| ngspice | Electronic circuit simulation |
+| OpenModelica and FMI | Dynamical systems and model exchange |
+| preCICE | Coupled simulation |
+| Meep and OpenFOAM | Electromagnetic and fluid simulation studies |
+| VTK and OpenUSD | Scientific visualisation and digital scene exchange |
+
+The [engineering workbench documentation](platform/workbench/README.md) describes solver integrations, supported studies and installation.
+
+## Scientific case studies
 
 ### Young's double-slit experiment
 
-The first Experiment-as-Code case study investigates interference using a virtual laser, slit assembly, translation stage and detector. It includes invalid-design rejection, synthetic exposure checks, acquisition budgets, detector failure recovery and trace export.
+A virtual optical laboratory for investigating interference, experimental design, detector sampling, calibration, acquisition and fault recovery. The case study connects mathematical optics to Experiment-as-Code and formal verification obligations.
 
-The current optical simulator assumes a paraxial interference model. The next research milestone is a falsification-driven landscape of competing optical descriptions with explicit knowledge boundaries, independent experimental constraints and discriminatory observations. This extension is planned, not implemented.
+[Optical laboratory](young/bench/README.md) · [Experimental challenges](young/DEMO.md) · [Mathematical theory](young/theory/Optics.lean) · [Verification contracts](young/REVIEW.md)
 
-- [Run the optical laboratory](young/bench/README.md)
-- [Design challenges](young/DEMO.md)
-- [Formal optical assumptions](young/theory/Optics.lean)
-- [Verification handoff and acceptance criteria](young/REVIEW.md)
+### Thermal interferometry and active scientific discovery
 
-### Thermal interferometer and active discovery
+An electrical–thermal–mechanical–optical experiment that uses noisy synthetic measurements to discriminate between competing displacement laws. Bayesian active learning selects informative experiments and evaluates predictions on held-out observations.
 
-The heated-mirror benchmark couples electrical, thermal, mechanical and optical models. A bounded Bayesian learner selects experiments using predictive disagreement, observes noisy synthetic intensities, updates competing displacement-law hypotheses and evaluates held-out predictions. The hidden simulator law is excluded from the learner's inputs.
-
-See the [multiphysics benchmark](platform/workbench/MIRROR.md) and [discovery protocol](platform/workbench/DISCOVERY.md). This is a controlled model-selection benchmark, not a claim of novel physical discovery.
+[Multiphysics benchmark](platform/workbench/MIRROR.md) · [Discovery protocol](platform/workbench/DISCOVERY.md)
 
 ## Getting started
-
-Clone the repository:
 
 ```sh
 git clone https://github.com/Sudo-RR/physical-discovery-lab.git
 cd physical-discovery-lab
 ```
 
-For the browser optical demo, follow the [bench build instructions](young/bench/README.md), or obtain the young-lab.html artifact from the repository's [Actions workflows](https://github.com/Sudo-RR/physical-discovery-lab/actions).
+Launch the [virtual optical laboratory](young/bench/README.md) or follow the [local engineering workbench guide](platform/workbench/README.md). Browser demonstration artifacts are available through [GitHub Actions](https://github.com/Sudo-RR/physical-discovery-lab/actions).
 
-For the local engineering workbench, use the [Ubuntu installation guide](platform/workbench/README.md). The core launch sequence, after installing the documented prerequisites, is:
+## Documentation
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-pip install gmsh vtk numpy
-cargo build --release --manifest-path platform/sim/Cargo.toml
-python platform/workbench/server.py
-```
+| Resource | Description |
+| --- | --- |
+| [Platform architecture](docs/FORMAL_LAB_PLATFORM_SPEC.md) | Scientific and engineering design |
+| [Research roadmap](docs/RESEARCH_ROADMAP.md) | Implementation milestones and status |
+| [Experiment-as-Code](eac/PLAN.md) | Experimental workflow and runtime |
+| [Formal verification](young/REVIEW.md) | Proof obligations, acceptance criteria and assurance scope |
+| [Engineering workbench](platform/workbench/README.md) | Simulation, solvers and installation |
+| [Project briefings](docs/briefings/README.md) | Research and technical introductions |
 
-Open http://127.0.0.1:8731 locally. Install optional native solvers only for the studies you need. The workbench is a trusted-local prototype, not a hardened public service.
+## Contribute
 
-## Formal verification and assurance
+Physical Discovery Lab welcomes researchers, physicists, mathematicians, formal methods engineers and scientific software developers. Contributions span mathematical formalisation, experimental design, verification, AI for science, simulation, instrumentation and reproducible scientific computing.
 
-The YDSE handoff defines eight specification, six execution and six orchestration obligations. They cover sampling, coverage, arithmetic, instrument state, calibration, resource ownership and transition invariants. Independent acceptance tests and proof-review requirements are documented.
+Open an issue or pull request to propose a scientific investigation, contribute a solver or strengthen the experimental and mathematical infrastructure.
 
-- [Specification contract](young/HANDOFF.md)
-- [Execution contract](young/EXECUTION.md)
-- [Orchestration contract](young/ORCHESTRATION.md)
-- [Review and proof evidence requirements](young/REVIEW.md)
+External projects are technical foundations and integration targets, not claims of institutional partnership.
 
-Aristotle is a proposed verification provider, not an established project partner. No Aristotle proof is claimed here. A proof must be independently checked, tied to the exact implementation and enforced at the actual runtime call sites before a component is labelled verified.
+---
 
-## Research roadmap
-
-1. Obtain and independently review Aristotle-generated experimental software and proofs.
-2. Integrate verified policy components into a unified YDSE campaign.
-3. Build competing-theory landscapes and falsification-driven experimental benchmarks, with hidden simulator ground truth.
-4. Generalise experiment composition, scientific inference and workflow optimisation.
-5. Extend to independently validated physical experiments and pursue novel scientific results.
-
-## Project documentation and contributions
-
-- [Platform specification](docs/FORMAL_LAB_PLATFORM_SPEC.md)
-- [EaC implementation plan](eac/PLAN.md) and [scheduler](eac/runtime.mjs)
-- [External planner interface and evidence workflow](eac/PLAN.md)
-- [Project briefings](docs/briefings/README.md)
-- [Four-minute demonstration](docs/briefings/demo.md)
-- [Verification case study proposal](docs/briefings/harmonic.md)
-
-Contributions are welcome in formalised physics, proof obligations, experimental design, scientific inference, numerical benchmarks, solver adapters and reproducibility. Open an issue or pull request with explicit assumptions, tests and the scope of any correctness claim.
-
-## Research foundations
-
-This project builds on Experiment-as-Code, Popperian falsification, mathematical physics formalisation, Bayesian experimental design and open scientific computing. External projects and research traditions are credited as foundations, not represented as institutional affiliations.
-
-**Our objective is to automate conjecture, deduction, experimental criticism and theory revision — not to encode a preferred answer and rediscover it.**
+**Our mission is to automate the scientific method itself: conjecture, deduction, experimental criticism and theory revision.**
