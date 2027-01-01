@@ -33,6 +33,17 @@ const chromium = require("@sparticuz/chromium"),
     const lemmas = await p.locator("#lemmas button").allTextContents();
     assert.equal(lemmas.length, 22);
     for (const name of ["accepted","rejected","productsFit","compiled_period","mechanical","admitted","compiled","optical","rail_equiv","exposure_equiv","guarded_exposure"]) assert(lemmas.includes(name));
+    await p.click("#exploreProfiles");
+    const landscape = p.frameLocator("#profilesDialog iframe");
+    await landscape.locator("input").uncheck();
+    await landscape.locator("select").selectOption("inadmissible");
+    assert.match(await landscape.locator("main").innerText(), /Prediction withheld/);
+    await landscape.getByText("Campaign replay").click();
+    await landscape.locator("select").selectOption({index: 2});
+    assert.match(await landscape.locator("main").innerText(), /1000 \/ 3000/);
+    await landscape.getByText("Benchmark", {exact: true}).click();
+    assert.match(await landscape.locator("main").innerText(), /Rust/);
+    await p.click("#profilesDialog button");
     await p.click("#inspectProof");
     assert.match(await p.innerText("#content"), /theorem fringe_period/);
     await p.keyboard.press("Escape");
