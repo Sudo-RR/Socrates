@@ -165,7 +165,8 @@
   </header>
   <nav>
     <button>Predictions</button><button>Campaign replay</button
-    ><button>Discovery</button><button>Benchmark</button>
+    ><button>Discovery</button><button>Benchmark</button
+    ><button>Handover</button>
   </nav>
   <main></main>
   <p>
@@ -482,22 +483,55 @@
         2,
       );
     }
+    function handover() {
+      const bundle = JSON.parse(result.reviewJSON),
+        packet = bundle.packet,
+        s = packet.candidate.setup;
+      main.innerHTML = `<aside><small>OFFLINE REVIEW ONLY</small>
+        <h2>Freeze the comparison</h2>
+        <p>Save this packet and record its ID before inspecting independent counts. It contains predictions and evidence, with no measured observations.</p>
+        <button id="packet">Download packet ↓</button>
+        <p><b>PACKET SHA-256</b></p><pre id="digest"></pre>
+        <p>Archive the ID separately. It detects changes but does not authenticate a laboratory.</p></aside>
+        <section><small>PROPOSED SETUP · 01</small><h2>${s.wave_nm} nm · ${s.rail_mm} mm rail</h2>
+        <p>${s.slit_um} µm slits · ${s.centres_um} µm separation · ${s.width_um / s.pitch_um} pixels · ${packet.events} detections</p>
+        <h2>Four competing predictions</h2>
+        <p>Coherent, no fringes, half visibility and faster fringes. All four can fail. More than one survivor means inconclusive.</p>
+        <h2>Before comparison</h2><ol id="plan"></ol>
+        <details><summary>Calibration and uncertainty</summary><p id="limits"></p></details>
+        <details><summary>What the proofs cover</summary>
+        <p>Aristotle reports 27 proved records and five open across three runs. One proof covers the sweep model. Three termination claims and two external bridges remain open. Local Lean proofs check conditional implications.</p>
+        <p id="scope"></p></details></section>`;
+      $("#digest").textContent = bundle.packet_id;
+      for (const line of packet.plan) {
+        const li = document.createElement("li");
+        li.textContent = line;
+        $("#plan").append(li);
+      }
+      $("#limits").textContent =
+        packet.calibration.join(" · ") + ". " + packet.uncertainty;
+      $("#scope").textContent = packet.limits;
+      $("#packet").onclick = () =>
+        download(result.reviewJSON, "young-review.json");
+    }
     tabs.forEach(
       (el, i) =>
         (el.onclick = () => {
           tabs.forEach((x) => x.setAttribute("aria-pressed", x === el));
-          [profiles, replay, discovery, compare][i]();
+          [profiles, replay, discovery, compare, handover][i]();
         }),
     );
     tabs[0].click();
-    $("#save").onclick = () => {
+    $("#save").onclick = () =>
+      download(JSON.stringify(result), "young-evidence.json");
+    function download(raw, name) {
       let a = document.createElement("a");
       a.href = URL.createObjectURL(
-        new Blob([JSON.stringify(result)], { type: "application/json" }),
+        new Blob([raw], { type: "application/json" }),
       );
-      a.download = "young-evidence.json";
+      a.download = name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    };
+    }
   </script>
 </html>
