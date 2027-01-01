@@ -165,7 +165,7 @@
   </header>
   <nav>
     <button>Predictions</button><button>Campaign replay</button
-    ><button>Benchmark</button>
+    ><button>Discovery</button><button>Benchmark</button>
   </nav>
   <main></main>
   <p>
@@ -363,6 +363,97 @@
       $("select").onchange = show;
       show();
     }
+    function discovery() {
+      const d = result.discovery,
+        names = Object.keys(d.models);
+      main.innerHTML = `<aside><small>SEQUENTIAL DESIGN</small><h2>Choose a replay</h2>
+      <select aria-label="Synthetic source"><option>Coherent source</option><option>Incoherent source</option><option>Stuck detector</option></select>
+      <p>Codex proposed a wavelength and distance grid. The planner ranks eligible pairs by expected information per detection, then updates its ranking after each batch.</p>
+      <b id="pool"></b><div id="rounds"></div>
+      <details><summary>All proposals</summary><div id="proposals"></div></details></aside>
+      <section id="result"></section>`;
+      const setting = (e) =>
+        e.setup.wave_nm + " nm · " + e.setup.rail_mm + " mm";
+      $("#pool").textContent =
+        d.pool.filter((e) => !e.exclusion).length +
+        " of " +
+        d.pool.length +
+        " eligible";
+      function show() {
+        const study = d.studies[$("select").selectedIndex];
+        $("#rounds").replaceChildren();
+        function round(index) {
+          const s = study.steps[index],
+            e = d.pool[s.choice];
+          document
+            .querySelectorAll("#rounds button")
+            .forEach((el, j) => el.setAttribute("aria-pressed", index === j));
+          $("#proposals").innerHTML = d.pool
+            .map(
+              (p, i) =>
+                "<p>" +
+                setting(p) +
+                "<br>" +
+                (p.exclusion ??
+                  (i in s.gains
+                    ? s.gains[i].toExponential(3) + " bits"
+                    : "Previously selected")) +
+                "</p>",
+            )
+            .join("");
+          $("#result").innerHTML =
+            `<small>ROUND ${index + 1} OF ${study.steps.length} · SYNTHETIC</small>
+          <h2>${setting(e)}</h2><p>Expected information · ${s.gains[s.choice].toExponential(3)} bits per detection</p>
+          <div class="line"><label>Prediction <select id="model" aria-label="Compare model"></select></label></div>
+          <canvas aria-label="Observed and predicted cumulative pixel fractions"></canvas>
+          <p>Cumulative fraction across the detector (mm). Teal shows the observed batch and amber shows the selected model.</p>
+          <table><tr><th>Model</th><th>Prior</th><th>After batch</th><th>Max gap</th></tr></table>
+          <p>Reject if the maximum probability gap exceeds ${s.threshold.toFixed(3)}. Remaining weights are relative to the retained models.</p>
+          <h2 id="outcome"></h2><p>120 synthetic detections per round. An empty set calls for a detector or model review. No physical evidence is used.</p>`;
+          const select = $("#model");
+          function cumulative(arr) {
+            let total = 0;
+            return arr.map((x) => (total += x));
+          }
+          select.onchange = () =>
+            chart(
+              cumulative(s.counts.map((x) => x / 120)),
+              cumulative(e.predictions[select.value]),
+            );
+          const pct = (x) =>
+            x === undefined ? "—" : (100 * x).toFixed(2) + "%";
+          for (const name of names) {
+            select.add(new Option(name, name));
+            let row = $("#result table").insertRow();
+            for (let value of [
+              name,
+              pct(s.prior[name]),
+              name in s.weights ? pct(s.weights[name]) : "Rejected",
+              s.gaps[name]?.toFixed(3) ?? "—",
+            ])
+              row.insertCell().textContent = value;
+          }
+          select.value =
+            Object.keys(s.weights).sort(
+              (a, b) => s.weights[b] - s.weights[a],
+            )[0] ?? names[0];
+          select.onchange();
+          $("#outcome").textContent =
+            index === study.steps.length - 1
+              ? "Decision · " + study.outcome
+              : "Continue to next round";
+        }
+        study.steps.forEach((s, j) => {
+          let btn = document.createElement("button");
+          btn.textContent = "Round " + (j + 1);
+          btn.onclick = () => round(j);
+          $("#rounds").append(btn);
+        });
+        round(study.steps.length - 1);
+      }
+      $("aside select").onchange = show;
+      show();
+    }
     function compare() {
       main.innerHTML =
         '<section class="wide"><small>PROFILE ADMISSION / 288 LABELLED FIXTURES</small><h2>How often does each policy disagree with the labels?</h2><table><tr><th>Policy</th><th>Invalid accepted / 160</th><th>Valid lost / 96</th><th>Unresolved retained / 32</th></tr>' +
@@ -395,7 +486,7 @@
       (el, i) =>
         (el.onclick = () => {
           tabs.forEach((x) => x.setAttribute("aria-pressed", x === el));
-          [profiles, replay, compare][i]();
+          [profiles, replay, discovery, compare][i]();
         }),
     );
     tabs[0].click();

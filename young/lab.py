@@ -39,7 +39,7 @@ def check(spec):
                 min_pixels=float(low/p[1]), min_periods=float(width[0]/high))
 
 
-def sample(spec, seed):
+def sample(spec, seed, *, incoherent=False):
     verdict = check(spec)
     if not (verdict["sampling"] and verdict["coverage"]):
         raise ValueError("outside design limits")
@@ -53,7 +53,7 @@ def sample(spec, seed):
         x = rng.random()
         phase = math.pi*(x-.5)*width/(w*l)
         z = phase*spec["slit_um"]
-        amp = math.cos(phase*d)*(math.sin(z)/z if z else 1)
+        amp = (math.sqrt(.5) if incoherent else math.cos(phase*d))*(math.sin(z)/z if z else 1)
         if rng.random() < amp*amp:
             bins[min(int(x*count), count-1)] += 1
             remaining -= 1

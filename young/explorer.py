@@ -1,12 +1,13 @@
 """Build a self-contained offline report from fresh Rust runs."""
 import json
 from benchmark import evaluate
+from discovery import discover
 from campaign_runner import run
 from landscape import campaign, ROOT
 
 
 def render(data, benchmark, sweeps):
-    payload = json.dumps(dict(data=data, benchmark=benchmark, sweeps=sweeps),
+    payload = json.dumps(dict(data=data, benchmark=benchmark, sweeps=sweeps, discovery=discover()),
                          allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     return (ROOT / "explorer.html").read_text().replace("EXPLORER_PAYLOAD", payload)
 
