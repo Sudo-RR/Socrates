@@ -68,14 +68,6 @@
       width: min(92%, 1350px);
       margin: 24px auto;
     }
-    .hero {
-      display: grid;
-      grid-template-columns: 1.9fr 1fr;
-      background: #102437;
-      color: white;
-      border-radius: 16px;
-      overflow: hidden;
-    }
     #live {
       min-width: 0;
       height: 100%;
@@ -92,13 +84,6 @@
       inset: 0;
       height: 100%;
     }
-    article {
-      padding: clamp(20px, 2.5vw, 42px);
-      align-self: center;
-    }
-    article small {
-      color: #8de4cf;
-    }
     h1,
     h2,
     p {
@@ -109,11 +94,6 @@
       line-height: 1.06;
       letter-spacing: -0.04em;
       margin: 14px 0;
-    }
-    article p {
-      color: #c4d6e4;
-      line-height: 1.46;
-      max-width: 41ch;
     }
     .action {
       padding: 11px 19px;
@@ -203,8 +183,8 @@
       line-height: 1.55;
     }
     #workspace {
-      position: fixed;
-      inset: 0;
+      position: relative;
+      height: 90vh;
       background: white;
       display: flex;
       flex-direction: column;
@@ -230,14 +210,8 @@
       #tiles {
         grid-template-columns: repeat(3, 1fr);
       }
-      .hero {
-        grid-template-columns: 1.45fr 1fr;
-      }
     }
     @media (max-width: 780px) {
-      .hero {
-        display: block;
-      }
       #live {
         min-height: 280px;
       }
@@ -246,9 +220,6 @@
       }
       .tile {
         padding: 12px;
-      }
-      article {
-        padding-top: 16px;
       }
       .bar span {
         font-size: 12px;
@@ -274,6 +245,237 @@
         font-size: 10px;
       }
     }
+    .intro {
+      max-width: 88ch;
+      line-height: 1.5;
+      margin: 8px 0 20px;
+      font-size: 17px;
+      color: #425765;
+    }
+    .atlas {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .details p {
+      line-height: 1.5;
+      font-size: 15px;
+    }
+    .details h3 {
+      color: #00675b;
+    }
+    .details summary {
+      padding-top: 12px;
+      border-top: 1px solid #cfdbdc;
+    }
+    #test {
+      border-top: 3px solid #00786a;
+      padding-top: 14px;
+      margin: 16px 0 22px;
+      line-height: 1.55;
+    }
+    #test p {
+      max-width: 85ch;
+    }
+    #test button {
+      background: #103245;
+      color: white;
+      padding: 12px 18px;
+    }
+    #summary {
+      display: block;
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    #cases {
+      scrollbar-width: thin;
+    }
+    #cases button[aria-pressed="true"] {
+      background: #ceeee7;
+    }
+    .middle {
+      min-width: 0;
+    }
+    #alternatives {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    #alternatives button {
+      background: #e4efef;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    #alternatives [aria-pressed="true"] {
+      background: #07594e;
+      color: white;
+    }
+    @media (min-width: 1081px) {
+      main .atlas {
+        grid-template-columns: 215px minmax(0, 1fr) 330px;
+      }
+    }
+    .atlas {
+      display: grid;
+      gap: 14px;
+      margin: 16px 0;
+
+      grid-template-columns: 240px minmax(0, 1fr) 305px;
+      align-items: start;
+    }
+    .pane,
+    .launch {
+      background: white;
+      border: 1px solid #d8e0e3;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 14px;
+    }
+    .atlas h2 {
+      font-size: 20px;
+    }
+    #live {
+      height: 310px;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #0b1726;
+      margin-bottom: 12px;
+    }
+    #subset {
+      width: 100%;
+      font: inherit;
+      padding: 7px;
+      margin: 12px 0;
+      border: 1px solid #ccdadd;
+      border-radius: 6px;
+    }
+    #cases {
+      height: 520px;
+      overflow: auto;
+    }
+    #cases button {
+      display: block;
+      text-align: left;
+      width: 100%;
+      background: white;
+      padding: 10px;
+      border: none;
+      border-bottom: 1px solid #e8edef;
+    }
+    #cases button:hover,
+    #cases [aria-pressed="true"] {
+      background: #daf5ee;
+      box-shadow: inset 3px 0 #087e71;
+    }
+    #cases small {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+    }
+    .admissible,
+    #legend {
+      color: #007360;
+    }
+    .inadmissible {
+      color: #b13a23;
+    }
+    .unresolved {
+      color: #975b00;
+    }
+    .pair {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .details h2 {
+      margin: 9px 0;
+    }
+    .details h3 {
+      font-size: 15px;
+      margin: 14px 0 4px;
+    }
+    .details .pair {
+      padding: 4px 0;
+      border-bottom: 1px solid #edf1f2;
+    }
+    .changed {
+      background: #d6f7ef;
+      color: #00675b;
+      font-weight: bold;
+    }
+    .details p,
+    #legend,
+    #readout {
+      line-height: 1.45;
+      margin: 9px 0;
+    }
+    details {
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #evidence {
+      color: #4a6073;
+      font-size: 13px;
+    }
+    #exportCase {
+      padding: 6px 9px;
+      border: 1px solid #ccdadd;
+      border-radius: 6px;
+      background: white;
+    }
+    #curve svg,
+    #probe {
+      width: 100%;
+      accent-color: #007360;
+      margin: 0;
+    }
+    #readout {
+      font:
+        13px PlexMono,
+        monospace;
+    }
+    .launch .action {
+      margin: 0;
+    }
+    @media (max-width: 1080px) {
+      .atlas {
+        grid-template-columns: 210px minmax(0, 1fr);
+      }
+      .details {
+        grid-column: 1/-1;
+      }
+    }
+    @media (max-width: 740px) {
+      .atlas {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .middle {
+        display: contents;
+      }
+      .details {
+        grid-row: 2;
+      }
+      .details h3 {
+        margin-top: 8px;
+      }
+      .details p {
+        margin: 5px 0;
+      }
+      #cases {
+        height: 145px;
+      }
+      #live {
+        height: 245px;
+      }
+    }
   </style>
   <header>
     <button id="brand">
@@ -291,41 +493,102 @@
     ><small>Optics / 01 &nbsp; · &nbsp; Simulation only</small>
   </header>
   <main>
-    <div class="hero">
-      <div id="live">
-        <iframe id="preview" title="Interactive optical apparatus"></iframe>
+    <small>Young’s double slit</small>
+    <h1>Will the same two slits always produce fringes?</h1>
+    <p class="intro">
+      With a known wavelength, the geometry tells us how far apart bright bands
+      should be if the light waves stay in step. It cannot tell us whether the
+      bands will appear. Change one assumption and watch what the detector would
+      see.
+    </p>
+    <div class="atlas">
+      <section class="pane choices">
+        <h2>Explore the cases</h2>
+        <span id="summary"></span>
+        <select id="subset" aria-label="Filter cases">
+          <option value="">All cases</option>
+          <option value="admissible">Admissible</option>
+          <option value="inadmissible">Rejected</option>
+          <option value="unresolved">Unresolved</option>
+        </select>
+        <div id="cases"></div>
+      </section>
+      <div class="middle">
+        <div id="live">
+          <iframe id="preview" title="Interactive optical apparatus"></iframe>
+        </div>
+        <section class="pane">
+          <div class="pair">
+            <h2>Predicted detector signal</h2>
+          </div>
+          <div id="legend"></div>
+          <div id="curve"></div>
+          <div id="readout"></div>
+          <input
+            id="probe"
+            max="599"
+            aria-label="Inspect detector pixel"
+            type="range"
+            min="0"
+            value="299"
+          />
+        </section>
       </div>
-      <article>
-        <small>Experiment pack &nbsp; / &nbsp; YDSE</small>
-        <h1>Young’s double slit</h1>
-        <p>
-          Orbit the optical bench, edit its components and test competing
-          predictions. Can a design pass inspection even when it predicts no
-          fringes?
-        </p>
-        <p
-          id="nominal"
-          style="
-            font:
-              13px PlexMono,
-              monospace;
-            color: #8de4cf;
-            margin-top: 16px;
-          "
-        ></p>
-        <button id="start" class="action">Open workbench &nbsp; →</button>
-        <button
-          id="archive"
-          style="
-            background: none;
-            border: 0;
-            color: white;
-            text-decoration: underline;
-          "
-        >
-          Handover
-        </button>
-      </article>
+      <section class="pane details">
+        <small id="status"></small>
+        <h2 id="caseName"></h2>
+        <div aria-live="polite">
+          <h3>What we assume</h3>
+          <p id="premise"></p>
+          <h3 id="outcome">What we expect</h3>
+          <p id="meaning"></p>
+        </div>
+        <div id="alternatives" aria-label="Compare fringe contrast">
+          <button data-index="0">Full contrast</button
+          ><button data-index="2">Half</button
+          ><button data-index="1">None</button>
+        </div>
+        <h3>What the theory establishes</h3>
+        <p id="theoryText"></p>
+        <details>
+          <summary>Shared assumptions</summary>
+          <p>
+            Both slits are equally illuminated. The screen is far enough away
+            that the light spreading from either slit follows the same broad
+            pattern. We use a small-angle approximation.
+          </p>
+          <p>
+            Each pixel averages light across its width. We predict relative
+            brightness only. We leave out counting noise and the total amount of
+            light lost in the apparatus.
+          </p>
+          <p>
+            The mathematical proof bounds the reference spacing when the input
+            ranges meet the sampling and coverage conditions. It cannot
+            establish that the real apparatus meets them.
+          </p>
+        </details>
+        <details>
+          <summary>Apparatus and calculation settings</summary>
+          <div id="setup"></div>
+          <div id="assumed"></div>
+        </details>
+        <p id="evidence"></p>
+      </section>
+    </div>
+    <section class="pair" id="test">
+      <div>
+        <small>Independent measurement pending</small>
+        <h2 id="testTitle">How would we test this?</h2>
+        <p id="experiment"></p>
+      </div>
+      <button id="exportCase">Save prediction and assumptions ↓</button>
+    </section>
+    <div class="pair launch">
+      <span
+        >Separate workbench proposal · <span id="nominal"></span> · Edits leave
+        the cases above unchanged.</span
+      ><button class="action" id="start">Open workbench →</button>
     </div>
     <div class="row">
       <h2>Lab workflows</h2>
@@ -333,11 +596,8 @@
     </div>
     <div id="tiles"></div>
     <footer>
-      <b>Evidence boundary.</b> Lean checks the stated mathematics. Aristotle
-      reports conditional proofs for Rust policy components. The CAD geometry,
-      numerical solvers, host integration and empirical validity remain outside
-      those guarantees. The review packet describes a frozen design, independent
-      of your edits. No hardware connection.
+      The checks cover specific calculations and software decisions. All
+      detector signals here are synthetic. No equipment is connected.
     </footer>
   </main>
   <div id="workspace" hidden>
@@ -453,7 +713,7 @@
       if ($("workspace").hidden) last = document.activeElement;
       const frozen = typeof j[3] === "number";
       $("workspace").hidden = false;
-      document.body.style.overflow = "hidden";
+      $("workspace").scrollIntoView();
       bench.hidden = frozen;
       results.hidden = !frozen;
       $("scope").textContent = frozen
@@ -481,7 +741,7 @@
     }
     function home() {
       $("workspace").hidden = true;
-      document.body.style.overflow = "";
+
       last?.focus();
     }
     $("back").onclick = home;
@@ -543,7 +803,7 @@
       " mm · " +
       nominal.events +
       " counts";
-    $("archive").onclick = () => show(jobs[11]);
+
     function initialize(frame) {
       const doc = frame.contentDocument;
       for (const key of [
@@ -569,11 +829,10 @@
           f.onload = resolve;
         }),
     );
-    for (const el of [$("archive"), $("start"), ...$("tiles").children])
-      el.disabled = true;
+    for (const el of [$("start"), ...$("tiles").children]) el.disabled = true;
     Promise.all(ready).then(() => {
       initialize(bench);
-      for (const el of [$("archive"), $("start"), ...$("tiles").children])
+      for (const el of [$("start"), ...$("tiles").children])
         el.disabled = false;
     });
     bench.srcdoc = source;
@@ -583,11 +842,353 @@
         (c) => c.charCodeAt(0),
       ),
     );
-    preview.onload = () => {
-      initialize(preview);
-      const doc = preview.contentDocument;
-      doc.body.append(doc.getElementById("stage"));
+    const labels = {
+      wave_nm: ["Wavelength", "nm"],
+      rail_mm: ["Rail", "mm"],
+      centres_um: ["Slit spacing", "µm"],
+      slit_um: ["Slit width", "µm"],
+      pitch_um: ["Pixel pitch", "µm"],
+      width_um: ["Sensor width", "µm"],
+      calibrated: ["Calibration", ""],
+      visibility_pct: ["Visibility", "%"],
+      frequency_pct: ["Frequency", "%"],
+      vibration_um: ["Jitter", "µm"],
+      offset_um: ["Offset", "µm"],
+      samples: ["Samples / pixel", ""],
+      pitch_nm: ["Declared pitch", "nm"],
     };
+    const describe = (k, v) =>
+      typeof v === "boolean"
+        ? v
+          ? "asserted"
+          : "missing"
+        : v + " " + labels[k][1];
+    function explain(r, same) {
+      const [k, v] = Object.entries(r.change)[0],
+        s = r.setup;
+      const spacing = (s.wave_nm * s.rail_mm) / s.centres_um / 1000;
+      const [premise, effect, test] = {
+        visibility_pct:
+          v === 0
+            ? [
+                "The two paths contribute light, but their interference averages away during the exposure.",
+                "The narrow stripes disappear. Light still spreads through each slit, leaving a broad central peak. The dashed curve shows the same bench with full contrast.",
+                "Look for regularly spaced bright and dark bands within the broad peak. A repeatable pattern above the noise would challenge the zero-contrast prediction.",
+              ]
+            : v === 50
+              ? [
+                  "The two paths still interfere, but the contrast between bright and dark bands is half as strong as in the reference.",
+                  "Dark bands fill in and bright bands weaken. The distance between them stays the same.",
+                  "Compare the difference between bright and dark bands with both the full-contrast and zero-contrast predictions.",
+                ]
+              : [
+                  "The light from both slits keeps a stable phase relationship throughout the exposure.",
+                  "Bright and dark bands alternate within a broad central peak. This is the reference prediction.",
+                  "Measure the spacing and contrast of the bands. Stable spacing alone cannot establish full contrast.",
+                ],
+        frequency_pct: [
+          "We assume the bands repeat 25% more often over the same distance, even though nothing moves.",
+          "The bands move closer together. The broad outline stays fixed.",
+          "Measure several consecutive gaps. This alternative predicts gaps 20% smaller than the reference.",
+        ],
+        wave_nm: [
+          "The source emits 533 nm light instead of 532 nm.",
+          "Both the pattern and the gaps widen slightly. This is a different source setting.",
+          "Check the wavelength independently before comparing measured gaps with the prediction.",
+        ],
+        centres_um: [
+          "The slits are 252 µm apart instead of 248 µm. Their widths stay the same.",
+          "The bands move closer together. Their broad outline stays fixed.",
+          "Measure the slit spacing independently and compare the gaps at this setting.",
+        ],
+        vibration_um: [
+          "The pattern spends equal time 80 µm to either side of its usual position.",
+          "The two shifted patterns overlap, softening the stripes.",
+          "Measure vibration independently and compare contrast with the apparatus stationary.",
+        ],
+        offset_um: [
+          "The pattern falls " +
+            Math.abs(v) +
+            " µm " +
+            (v < 0 ? "left" : "right") +
+            " of the detector centre.",
+          r.prediction
+            ? "The whole pattern shifts sideways. The distance between bands stays fixed."
+            : "This exceeds the allowed 500 µm shift in either direction.",
+          "Locate the detector centre independently. Check whether the entire pattern has shifted by the predicted amount.",
+        ],
+        rail_mm: [
+          "The detector sits 3,981 mm from the slits.",
+          "The rail allows at most 3,980 mm. The requested position cannot be reached.",
+          "Choose a reachable position and repeat the checks.",
+        ],
+        samples: [
+          "We estimate each pixel’s brightness using only its centre.",
+          "The calculation supports 16, 32 or 64 samples per pixel. One sample leaves accuracy unresolved.",
+          "Repeat with supported sample counts and check that the predicted brightness stabilises.",
+        ],
+        pitch_nm: [
+          "The instrument reports 50 nanometres between pixels.",
+          "The detector specification says 50 micrometres, a thousand times larger.",
+          "Resolve the unit mismatch against the detector specification.",
+        ],
+        calibrated: [
+          "We have no confirmation that the detector is calibrated.",
+          "The comparison requires a calibration record before it can admit a prediction.",
+          "Obtain independent calibration evidence and repeat the checks.",
+        ],
+      }[k];
+      $("premise").textContent = premise;
+      $("meaning").textContent = effect;
+      $("outcome").textContent = r.prediction
+        ? "What the detector would see"
+        : "Why there is no prediction";
+      $("theoryText").textContent =
+        "At this geometry, the standard model puts neighbouring bright bands " +
+        spacing.toFixed(3) +
+        " mm apart if visible. " +
+        (k === "frequency_pct"
+          ? "This case deliberately changes that rule."
+          : "That spacing alone says nothing about contrast.");
+      $("testTitle").textContent = r.prediction
+        ? "How would we test this?"
+        : "What needs to change?";
+      $("experiment").textContent =
+        test +
+        (r.prediction
+          ? " Set the noise threshold before taking data. The measurements could rule out every prediction."
+          : " No signal has been calculated.");
+      $("exportCase").textContent = r.prediction
+        ? "Save prediction and assumptions ↓"
+        : "Save case and decision ↓";
+      $("evidence").textContent =
+        (same
+          ? "Same setup as the reference."
+          : "The setup or calibration differs, so the reference curve is hidden.") +
+        " Calibration is a supplied assumption.";
+      for (const b of $("alternatives").children)
+        b.setAttribute("aria-pressed", +b.dataset.index === r.id);
+    }
+    function landscape(data) {
+      const rows = data.candidates,
+        base = rows[0],
+        doc = preview.contentDocument;
+      $("summary").textContent =
+        rows.length + " cases · " + data.counts.admissible + " admissible";
+      const buttons = rows.map((r) => {
+        const b = document.createElement("button"),
+          [k, v] = Object.entries(r.change)[0];
+        b.textContent = r.id
+          ? labels[k][0] + " " + describe(k, v)
+          : "Coherent control";
+        const tag = document.createElement("small");
+        tag.className = r.decision.status;
+        tag.textContent =
+          "#" +
+          r.id +
+          " · " +
+          r.category +
+          " · " +
+          (r.decision.status === "inadmissible"
+            ? "rejected"
+            : r.decision.status);
+        b.append(tag);
+        b.onclick = () => select(r);
+        $("cases").append(b);
+        return b;
+      });
+      $("subset").onchange = () => {
+        buttons.forEach(
+          (b, i) =>
+            (b.hidden =
+              !!$("subset").value &&
+              rows[i].decision.status !== $("subset").value),
+        );
+        buttons.find((b) => !b.hidden).click();
+        $("cases").scrollTop = 0;
+      };
+      function select(r) {
+        const s = r.setup,
+          ys = r.prediction,
+          [k, v] = Object.entries(r.change)[0],
+          same = Object.keys(s).every((key) => s[key] === base.setup[key]);
+        buttons.forEach((b, i) =>
+          b.setAttribute("aria-pressed", rows[i] === r),
+        );
+        $("status").className = r.decision.status;
+        $("status").textContent =
+          "#" + r.id + " / " + r.category + " · " + r.decision.status;
+        $("caseName").textContent =
+          buttons[rows.indexOf(r)].firstChild.textContent;
+        explain(r, same);
+        for (const [id, record] of [
+          ["setup", s],
+          ["assumed", r.profile],
+        ]) {
+          $(id).innerHTML = Object.entries(record)
+            .map(([key, val]) => {
+              const prior = (id === "setup" ? base.setup : base.profile)[key],
+                diff = val !== prior;
+              return (
+                '<div class="pair ' +
+                (diff ? "changed" : "") +
+                '"><span>' +
+                labels[key][0] +
+                "</span><b>" +
+                (diff ? describe(key, prior) + " → " : "") +
+                describe(key, val) +
+                "</b></div>"
+              );
+            })
+            .join("");
+        }
+        for (const [id, val] of Object.entries({
+          wave_nm: s.wave_nm,
+          distance_mm: s.rail_mm,
+          separation_um: s.centres_um,
+          slit_um: s.slit_um,
+          pitch_um: [25, 50, 100, 125, 200, 250].indexOf(s.pitch_um),
+        }))
+          doc.getElementById(id).value = val;
+        doc.getElementById("wave_nm").dispatchEvent(new Event("input"));
+        preview.contentWindow.dispatchEvent(
+          new CustomEvent("profile-preview", { detail: ys }),
+        );
+        doc.querySelector("#stage .tag").textContent =
+          "#" + r.id + " · " + s.wave_nm + " nm · " + s.rail_mm + " mm";
+        $("exportCase").onclick = () => {
+          const a = document.createElement("a");
+          a.download = "young-profile-" + r.id + ".json";
+          a.href = URL.createObjectURL(
+            new Blob(
+              [
+                JSON.stringify(
+                  {
+                    ...data,
+                    candidates: undefined,
+                    counts: undefined,
+                    candidate: r,
+                    explanation: {
+                      assumption: $("premise").textContent,
+                      outcome: $("meaning").textContent,
+                      test: $("experiment").textContent,
+                    },
+                    control: base,
+                    units: "relative pixel means, left to right",
+                  },
+                  null,
+                  2,
+                ),
+              ],
+              { type: "application/json" },
+            ),
+          );
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+        const probe = $("probe");
+        probe.hidden = !ys;
+        $("readout").textContent = "";
+        if (!ys) {
+          $("legend").textContent =
+            "Prediction withheld · " + r.decision.reasons.join(", ");
+          $("curve").textContent =
+            "The apparatus shows the requested settings. No detector data were generated.";
+          return;
+        }
+        const compare = same && r.id !== 0;
+        $("legend").textContent =
+          "━ Selected brightness" +
+          (compare ? "     ┄ Full contrast" : "") +
+          " · " +
+          ys.length +
+          " pixels";
+        const line = (arr, style) =>
+          '<polyline fill="none" ' +
+          style +
+          ' points="' +
+          arr.map((y, i) => 40 + i + 0.5 + "," + (166 - 130 * y)).join(" ") +
+          '"/>';
+        $("curve").innerHTML =
+          '<svg viewBox="0 0 670 196" role="img" aria-label="Synthetic relative intensity across detector in millimetres"><rect x="40" width="600" height="24" fill="#061621"/>' +
+          ys
+            .map(
+              (v, i) =>
+                '<rect shape-rendering="crispEdges" x="' +
+                (40 + i) +
+                '" width="1" height="24" fill="#50ffda" opacity="' +
+                v +
+                '"/>',
+            )
+            .join("") +
+          [0, 0.5, 1]
+            .map(
+              (y) =>
+                '<path stroke="#d7e2e6" d="M40 ' +
+                (166 - 130 * y) +
+                'h600"/><text y="' +
+                (171 - 130 * y) +
+                '" x="4">' +
+                y +
+                "</text>",
+            )
+            .join("") +
+          [-15, -10, -5, 0, 5, 10, 15]
+            .map(
+              (x) =>
+                '<text text-anchor="middle" y="190" x="' +
+                (340 + 20 * x) +
+                '">' +
+                x +
+                (x === 15 ? " mm" : "") +
+                "</text>",
+            )
+            .join("") +
+          (compare
+            ? line(
+                base.prediction,
+                'stroke="#975411" stroke-width="2" stroke-dasharray="5 4"',
+              )
+            : "") +
+          line(ys, 'stroke="#00786a" stroke-width="2"') +
+          '<path id="cursor" d="M0 0V166" stroke="#43566f"/></svg>';
+        probe.max = ys.length - 1;
+        probe.oninput = () => {
+          const i = +probe.value;
+          $("cursor").setAttribute(
+            "transform",
+            "translate(" + (40 + i + 0.5) + " 0)",
+          );
+          $("readout").textContent =
+            "x = " +
+            (((i + 0.5) * s.pitch_um - s.width_um / 2) / 1000).toFixed(3) +
+            " mm · " +
+            ys[i].toFixed(5) +
+            (compare ? " · control " + base.prediction[i].toFixed(5) : "");
+        };
+        probe.oninput();
+      }
+      for (const b of $("alternatives").children)
+        b.onclick = () => {
+          $("subset").value = "";
+          buttons.forEach((btn) => (btn.hidden = false));
+          buttons[+b.dataset.index].click();
+          $("cases").scrollTop = 0;
+        };
+      select(rows[1]);
+    }
+    const previewReady = new Promise(
+      (resolve) =>
+        (preview.onload = () => {
+          initialize(preview);
+          const doc = preview.contentDocument;
+          doc.body.append(doc.getElementById("stage"));
+          resolve();
+        }),
+    );
+    Promise.all([...ready, previewReady]).then(() =>
+      landscape(results.contentWindow.profileCampaign),
+    );
     preview.srcdoc = source.replace(
       "<header>",
       "<style>html,body{overflow:hidden!important;margin:0!important;padding:0!important}#stage{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:9999;background:#0a1929!important}body>*:not(#stage){display:none!important}</style><header>",

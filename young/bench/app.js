@@ -951,3 +951,18 @@ const bindRail = studio(
     if (!$("studioTab").disabled) onStudyEnd = null;
   },
 );
+
+// The pack preview uses frozen relative pixel means, never simulated hits.
+window.addEventListener("profile-preview", ({detail}) => {
+  ink.fillStyle = "#020913";
+  ink.fillRect(0, 0, strip.width, strip.height);
+  if (detail) {
+    const width = strip.width / detail.length;
+    detail.forEach((y,i) => {
+      ink.fillStyle = "rgba(80,255,218," + y + ")";
+      ink.fillRect(i*width,0,width,strip.height);
+    });
+  }
+  if (texture) texture.needsUpdate = true;
+  frameDirty = true;
+});

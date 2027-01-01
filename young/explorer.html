@@ -177,6 +177,7 @@
     const result = EXPLORER_PAYLOAD,
       { data, benchmark: b, sweeps } = result,
       rows = data.candidates;
+    window.profileCampaign = data;
     const $ = (s) => document.querySelector(s),
       main = $("main"),
       tabs = [...document.querySelectorAll("nav button")];
