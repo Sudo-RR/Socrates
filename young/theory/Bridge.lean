@@ -79,3 +79,26 @@ theorem optical {d : DesignM} (h : theoryHyps d)
   Protocol.compiled_period (compiled h) wave l s p b hw hw' hl hl' hs hs' hp hb
 
 end Young.Bridge
+
+namespace Young.ExecutionBridge
+
+-- Natural-number predicates from Stage 2 Spec/YoungExecution.lean, lines 136–151.
+abbrev mechanicalOK (l d a : ℕ) : Prop :=
+  100 ≤ l ∧ l + 20 ≤ 4000 ∧ 5 ≤ a ∧ a ≤ 90 ∧ a < d ∧
+  100 ≤ d ∧ d + 4 ≤ 800
+abbrev envelopeOK (u k t : ℕ) : Prop :=
+  1 ≤ u ∧ u ≤ 1000 ∧ (k = 1 ∨ k = 100) ∧ 1 ≤ t ∧ t ≤ 500 ∧
+  4 * u < 2000 * k ∧ 4 * u * t < 50000 * k ∧
+  8 * u * t < 30000 * k
+
+theorem rail_equiv (l d a : ℕ) : mechanicalOK l d a ↔ Mechanical l d a := Iff.rfl
+
+theorem exposure_equiv (u k t : ℕ) : envelopeOK u k t ↔ EnvelopeOK u k t := Iff.rfl
+
+-- Synthetic exposure only. The guard-to-predicate step is external.
+theorem guarded_exposure {u k t : ℕ} (h : envelopeOK u k t) (A F y : ℝ) :
+    intensity (8 * (u : ℝ) / k) A F y * t < 30000 :=
+  detector_exposure_bound (by positivity) (by positivity)
+    (charge_bound ((exposure_equiv u k t).mp h)) A F y
+
+end Young.ExecutionBridge

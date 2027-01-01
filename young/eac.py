@@ -47,7 +47,7 @@ def operations(d):
     ]
 
 
-def run_mock(design, seed, bench: Instruments, plan=None):
+def run_mock(design, seed, bench: Instruments, plan=None, *, snapshot=None):
     """Optional plan input exercises the future adapter boundary in tests."""
     verdict = check(design)
     record = dict(schema="young/run-v1", mode="unverified-mock", seed=seed,
@@ -65,6 +65,14 @@ def run_mock(design, seed, bench: Instruments, plan=None):
     bench.source(tuple(source[1]))
     bench.slits(slits[1], tuple(slits[2]))
     bench.detector(*(tuple(pair) for pair in detector[1:]))
+    if snapshot is not None:
+        from execution import authorize
+        # The command uses lower endpoints of the validated tolerance box.
+        record["execution"] = "denied"
+        if not authorize(w=source[1][0], l=detector[1][0], d=slits[2][0],
+                         a=slits[1], batch=acquire[1], **snapshot()):
+            return record
+        record["execution"] = "allowed"
     counts = bench.acquire(acquire[1], seed)
     pixels = design["width_um"][0] // design["pitch_um"][0]
     if (len(counts) != pixels or any(type(n) is not int or n < 0 for n in counts)

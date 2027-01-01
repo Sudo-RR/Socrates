@@ -1,0 +1,19 @@
+[package]
+name = "young_execution"
+version = "0.1.0"
+edition = "2021"
+description = "Stage 2 virtual instrument authorization policy (synthetic units, fictional limits)"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+# Any integer overflow panics instead of wrapping, in every profile, so the
+# verified absence of panics also rules out wraparound.
+[profile.dev]
+overflow-checks = true
+
+[profile.release]
+overflow-checks = true
