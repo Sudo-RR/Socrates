@@ -6,7 +6,15 @@ Node 22, Cargo and the Rust wasm32-unknown-unknown target installed.
 Open `physical-lab.html` in a WebGL 2 desktop browser. It runs offline.
 The original single-workbench entry point remains `young-lab.html`.
 
-The landing page has an independent orbitable preview. The editable workbench
+The landing page replays the [profile campaign](LANDSCAPE.md) on an orbitable
+bench. Start with zero visibility and compare the dashed coherent control.
+Select a different case to inspect the changed assumption, apparatus and
+600 relative pixel means. Only identical setups get a reference overlay.
+Rejected and unresolved records clear the screen and carry no prediction.
+Case JSON exports the selected record, control and campaign provenance.
+
+The 990 mm profile control and 1,800 mm handover proposal are separate.
+The profile campaign has no measured data. The editable workbench
 starts at the frozen proposal settings. Switching lab tiles keeps the workbench
 session. Assembly, thermal and studio templates have their own state.
 Handover downloads the original comparison, never a revised design.

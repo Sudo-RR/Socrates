@@ -274,6 +274,184 @@
         font-size: 10px;
       }
     }
+    .steps,
+    .atlas {
+      display: grid;
+      gap: 14px;
+      margin: 16px 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .steps > * {
+      background: #102437;
+      color: #c5d6df;
+      text-align: left;
+      border: none;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 14px;
+    }
+    .steps b {
+      display: block;
+      color: white;
+      font-size: 17px;
+      margin: 5px 0;
+    }
+    .steps small {
+      color: #8de4cf;
+    }
+    .steps button:hover {
+      background: #17415a;
+    }
+    .atlas {
+      grid-template-columns: 240px minmax(0, 1fr) 305px;
+      align-items: start;
+    }
+    .pane,
+    .launch {
+      background: white;
+      border: 1px solid #d8e0e3;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 14px;
+    }
+    .atlas h2 {
+      font-size: 20px;
+    }
+    #live {
+      height: 310px;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #0b1726;
+      margin-bottom: 12px;
+    }
+    #subset {
+      width: 100%;
+      font: inherit;
+      padding: 7px;
+      margin: 12px 0;
+      border: 1px solid #ccdadd;
+      border-radius: 6px;
+    }
+    #cases {
+      height: 520px;
+      overflow: auto;
+    }
+    #cases button {
+      display: block;
+      text-align: left;
+      width: 100%;
+      background: white;
+      padding: 10px;
+      border: none;
+      border-bottom: 1px solid #e8edef;
+    }
+    #cases button:hover,
+    #cases [aria-pressed="true"] {
+      background: #daf5ee;
+      box-shadow: inset 3px 0 #087e71;
+    }
+    #cases small {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+    }
+    .admissible,
+    #legend {
+      color: #007360;
+    }
+    .inadmissible {
+      color: #b13a23;
+    }
+    .unresolved {
+      color: #975b00;
+    }
+    .pair {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .details h2 {
+      margin: 9px 0;
+    }
+    .details h3 {
+      font-size: 15px;
+      margin: 14px 0 4px;
+    }
+    .details .pair {
+      padding: 4px 0;
+      border-bottom: 1px solid #edf1f2;
+    }
+    .changed {
+      background: #d6f7ef;
+      color: #00675b;
+      font-weight: bold;
+    }
+    .details p,
+    #legend,
+    #readout {
+      line-height: 1.45;
+      margin: 9px 0;
+    }
+    details {
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #evidence {
+      color: #4a6073;
+      font-size: 13px;
+    }
+    #exportCase {
+      padding: 6px 9px;
+      border: 1px solid #ccdadd;
+      border-radius: 6px;
+      background: white;
+    }
+    #curve svg,
+    #probe {
+      width: 100%;
+      accent-color: #007360;
+      margin: 0;
+    }
+    #readout {
+      font:
+        13px PlexMono,
+        monospace;
+    }
+    .launch .action {
+      margin: 0;
+    }
+    @media (max-width: 1080px) {
+      .atlas {
+        grid-template-columns: 210px minmax(0, 1fr);
+      }
+      .details {
+        grid-column: 1/-1;
+      }
+    }
+    @media (max-width: 740px) {
+      .atlas,
+      .steps {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #cases {
+        height: 145px;
+      }
+      #live {
+        height: 245px;
+      }
+      .steps > * {
+        padding: 10px;
+      }
+      .steps b {
+        font-size: 15px;
+      }
+    }
   </style>
   <header>
     <button id="brand">
@@ -291,41 +469,84 @@
     ><small>Optics / 01 &nbsp; · &nbsp; Simulation only</small>
   </header>
   <main>
-    <div class="hero">
-      <div id="live">
-        <iframe id="preview" title="Interactive optical apparatus"></iframe>
+    <h1>Young’s double slit</h1>
+    <div class="steps">
+      <button id="theory">
+        <small>01 / Theory ↗</small><b>Conditional spacing theorem</b>Λ = λL/d
+        · inspect Lean assumptions
+      </button>
+      <div>
+        <small>02 / Virtual apparatus</small><b id="summary"></b>One change per
+        case · synthetic profiles
       </div>
-      <article>
-        <small>Experiment pack &nbsp; / &nbsp; YDSE</small>
-        <h1>Young’s double slit</h1>
-        <p>
-          Orbit the optical bench, edit its components and test competing
-          predictions. Can a design pass inspection even when it predicts no
-          fringes?
-        </p>
-        <p
-          id="nominal"
-          style="
-            font:
-              13px PlexMono,
-              monospace;
-            color: #8de4cf;
-            margin-top: 16px;
-          "
-        ></p>
-        <button id="start" class="action">Open workbench &nbsp; →</button>
-        <button
-          id="archive"
-          style="
-            background: none;
-            border: 0;
-            color: white;
-            text-decoration: underline;
-          "
-        >
-          Handover
-        </button>
-      </article>
+      <button id="archive">
+        <small>03 / Empirical handover ↗</small
+        ><b>Awaiting independent measurements</b>Separate frozen proposal ·
+        <span id="nominal"></span>
+      </button>
+    </div>
+    <div class="atlas">
+      <section class="pane choices">
+        <h2>Landscape</h2>
+        <select id="subset" aria-label="Filter cases">
+          <option value="">All cases</option>
+          <option value="admissible">Admissible</option>
+          <option value="inadmissible">Rejected</option>
+          <option value="unresolved">Unresolved</option>
+        </select>
+        <div id="cases"></div>
+      </section>
+      <div class="middle">
+        <div id="live">
+          <iframe id="preview" title="Interactive optical apparatus"></iframe>
+        </div>
+        <section class="pane">
+          <div class="pair">
+            <h2>Predicted detector signal</h2>
+            <button id="exportCase">Case JSON ↓</button>
+          </div>
+          <div id="legend"></div>
+          <div id="curve"></div>
+          <div id="readout"></div>
+          <input
+            id="probe"
+            max="599"
+            aria-label="Inspect detector pixel"
+            type="range"
+            min="0"
+            value="299"
+          />
+        </section>
+      </div>
+      <section class="pane details">
+        <small id="status"></small>
+        <h2 id="caseName"></h2>
+        <p id="meaning"></p>
+        <h3>Apparatus</h3>
+        <div id="setup"></div>
+        <h3>Model assumptions</h3>
+        <div id="assumed"></div>
+        <details>
+          <summary>Signal model &amp; proof scope</summary>
+          <p>
+            Average sinc²(πay/λL) × [1 + V cos(2πfdy/λL)] / 2 over each pixel,
+            with y = x − offset ± jitter. Both positions have equal weight. V
+            and f are fractions. No noise or absolute throughput model.
+          </p>
+          <p>
+            Young.robust_design bounds the stipulated reference period under
+            interval and sampling hypotheses. It does not certify these
+            intensity curves or select a true model.
+          </p>
+        </details>
+        <p id="evidence"></p>
+      </section>
+    </div>
+    <div class="pair launch">
+      <span
+        >Editable workbench · Starts from the separate handover proposal. Edits
+        leave these cases unchanged.</span
+      ><button class="action" id="start">Open workbench →</button>
     </div>
     <div class="row">
       <h2>Lab workflows</h2>
@@ -569,11 +790,21 @@
           f.onload = resolve;
         }),
     );
-    for (const el of [$("archive"), $("start"), ...$("tiles").children])
+    for (const el of [
+      $("theory"),
+      $("archive"),
+      $("start"),
+      ...$("tiles").children,
+    ])
       el.disabled = true;
     Promise.all(ready).then(() => {
       initialize(bench);
-      for (const el of [$("archive"), $("start"), ...$("tiles").children])
+      for (const el of [
+        $("theory"),
+        $("archive"),
+        $("start"),
+        ...$("tiles").children,
+      ])
         el.disabled = false;
     });
     bench.srcdoc = source;
@@ -583,11 +814,273 @@
         (c) => c.charCodeAt(0),
       ),
     );
-    preview.onload = () => {
-      initialize(preview);
-      const doc = preview.contentDocument;
-      doc.body.append(doc.getElementById("stage"));
+    const labels = {
+      wave_nm: ["Wavelength", "nm"],
+      rail_mm: ["Rail", "mm"],
+      centres_um: ["Slit spacing", "µm"],
+      slit_um: ["Slit width", "µm"],
+      pitch_um: ["Pixel pitch", "µm"],
+      width_um: ["Sensor width", "µm"],
+      calibrated: ["Calibration", ""],
+      visibility_pct: ["Visibility", "%"],
+      frequency_pct: ["Frequency", "%"],
+      vibration_um: ["Jitter", "µm"],
+      offset_um: ["Offset", "µm"],
+      samples: ["Samples / pixel", ""],
+      pitch_nm: ["Declared pitch", "nm"],
     };
+    const describe = (k, v) =>
+      typeof v === "boolean"
+        ? v
+          ? "asserted"
+          : "missing"
+        : v + " " + labels[k][1];
+    const notes = {
+      visibility_pct:
+        "Visibility scales fringe contrast inside the same diffraction envelope.",
+      frequency_pct:
+        "The carrier oscillates faster while the diffraction envelope stays fixed.",
+      wave_nm:
+        "Changing the wavelength rescales both the envelope and fringe spacing.",
+      centres_um: "Increasing slit spacing brings fringes closer together.",
+      rail_mm: "The requested rail exceeds the 3,980 mm travel limit.",
+      vibration_um:
+        "Average equal exposures at opposite displacements. Jitter softens contrast.",
+      offset_um:
+        "Shift the detector profile laterally without changing its period.",
+      samples:
+        "One midpoint per pixel is unsupported. Only 16, 32 or 64 are admitted.",
+      pitch_nm:
+        "The declared pitch conflicts with the 50 µm pixel size (50,000 nm).",
+      calibrated: "The supplied calibration flag is false.",
+    };
+    function landscape(data) {
+      const rows = data.candidates,
+        base = rows[0],
+        doc = preview.contentDocument;
+      $("summary").textContent =
+        rows.length + " cases · " + data.counts.admissible + " admissible";
+      const buttons = rows.map((r) => {
+        const b = document.createElement("button"),
+          [k, v] = Object.entries(r.change)[0];
+        b.textContent = r.id
+          ? labels[k][0] + " " + describe(k, v)
+          : "Coherent control";
+        const tag = document.createElement("small");
+        tag.className = r.decision.status;
+        tag.textContent =
+          "#" +
+          r.id +
+          " · " +
+          r.category +
+          " · " +
+          (r.decision.status === "inadmissible"
+            ? "rejected"
+            : r.decision.status);
+        b.append(tag);
+        b.onclick = () => select(r);
+        $("cases").append(b);
+        return b;
+      });
+      $("subset").onchange = () => {
+        buttons.forEach(
+          (b, i) =>
+            (b.hidden =
+              !!$("subset").value &&
+              rows[i].decision.status !== $("subset").value),
+        );
+        buttons.find((b) => !b.hidden).click();
+        $("cases").scrollTop = 0;
+      };
+      function select(r) {
+        const s = r.setup,
+          ys = r.prediction,
+          [k, v] = Object.entries(r.change)[0],
+          same = Object.keys(s).every((key) => s[key] === base.setup[key]);
+        buttons.forEach((b, i) =>
+          b.setAttribute("aria-pressed", rows[i] === r),
+        );
+        $("status").className = r.decision.status;
+        $("status").textContent =
+          "#" + r.id + " / " + r.category + " · " + r.decision.status;
+        $("caseName").textContent =
+          buttons[rows.indexOf(r)].firstChild.textContent;
+        $("meaning").textContent = !r.id
+          ? "Full contrast at the reference frequency. Select another case to change one assumption."
+          : k === "visibility_pct" && v === 0
+            ? "Zero contrast removes interference fringes. The single-slit diffraction envelope remains."
+            : k === "offset_um" && !ys
+              ? "The detector offset exceeds ±500 µm."
+              : notes[k];
+        for (const [id, record] of [
+          ["setup", s],
+          ["assumed", r.profile],
+        ]) {
+          $(id).innerHTML = Object.entries(record)
+            .map(([key, val]) => {
+              const prior = (id === "setup" ? base.setup : base.profile)[key],
+                diff = val !== prior;
+              return (
+                '<div class="pair ' +
+                (diff ? "changed" : "") +
+                '"><span>' +
+                labels[key][0] +
+                "</span><b>" +
+                (diff ? describe(key, prior) + " → " : "") +
+                describe(key, val) +
+                "</b></div>"
+              );
+            })
+            .join("");
+        }
+        $("evidence").textContent =
+          data.verification +
+          " · " +
+          (same
+            ? "Same apparatus as control."
+            : "Different setup or calibration. Control overlay disabled.") +
+          " No measurements.";
+        for (const [id, val] of Object.entries({
+          wave_nm: s.wave_nm,
+          distance_mm: s.rail_mm,
+          separation_um: s.centres_um,
+          slit_um: s.slit_um,
+          pitch_um: [25, 50, 100, 125, 200, 250].indexOf(s.pitch_um),
+        }))
+          doc.getElementById(id).value = val;
+        doc.getElementById("wave_nm").dispatchEvent(new Event("input"));
+        preview.contentWindow.dispatchEvent(
+          new CustomEvent("profile-preview", { detail: ys }),
+        );
+        doc.querySelector("#stage .tag").textContent =
+          "#" + r.id + " · " + s.wave_nm + " nm · " + s.rail_mm + " mm";
+        $("exportCase").onclick = () => {
+          const a = document.createElement("a");
+          a.download = "young-profile-" + r.id + ".json";
+          a.href = URL.createObjectURL(
+            new Blob(
+              [
+                JSON.stringify(
+                  {
+                    ...data,
+                    candidates: undefined,
+                    counts: undefined,
+                    candidate: r,
+                    control: base,
+                    units: "relative pixel means, left to right",
+                  },
+                  null,
+                  2,
+                ),
+              ],
+              { type: "application/json" },
+            ),
+          );
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+        const probe = $("probe");
+        probe.hidden = !ys;
+        $("readout").textContent = "";
+        if (!ys) {
+          $("legend").textContent =
+            "Prediction withheld · " + r.decision.reasons.join(", ");
+          $("curve").textContent =
+            "The apparatus shows the requested settings. No detector data were generated.";
+          return;
+        }
+        const compare = same && r.id !== 0;
+        $("legend").textContent =
+          "━ Selected · relative signal" +
+          (compare ? "     ┄ Control" : "") +
+          " · " +
+          ys.length +
+          " pixels";
+        const line = (arr, style) =>
+          '<polyline fill="none" ' +
+          style +
+          ' points="' +
+          arr.map((y, i) => 40 + i + 0.5 + "," + (166 - 130 * y)).join(" ") +
+          '"/>';
+        $("curve").innerHTML =
+          '<svg viewBox="0 0 670 196" role="img" aria-label="Synthetic relative intensity across detector in millimetres"><rect x="40" width="600" height="24" fill="#061621"/>' +
+          ys
+            .map(
+              (v, i) =>
+                '<rect shape-rendering="crispEdges" x="' +
+                (40 + i) +
+                '" width="1" height="24" fill="#50ffda" opacity="' +
+                v +
+                '"/>',
+            )
+            .join("") +
+          [0, 0.5, 1]
+            .map(
+              (y) =>
+                '<path stroke="#d7e2e6" d="M40 ' +
+                (166 - 130 * y) +
+                'h600"/><text y="' +
+                (171 - 130 * y) +
+                '" x="4">' +
+                y +
+                "</text>",
+            )
+            .join("") +
+          [-15, -10, -5, 0, 5, 10, 15]
+            .map(
+              (x) =>
+                '<text text-anchor="middle" y="190" x="' +
+                (340 + 20 * x) +
+                '">' +
+                x +
+                (x === 15 ? " mm" : "") +
+                "</text>",
+            )
+            .join("") +
+          (compare
+            ? line(
+                base.prediction,
+                'stroke="#975411" stroke-width="2" stroke-dasharray="5 4"',
+              )
+            : "") +
+          line(ys, 'stroke="#00786a" stroke-width="2"') +
+          '<path id="cursor" d="M0 0V166" stroke="#43566f"/></svg>';
+        probe.max = ys.length - 1;
+        probe.oninput = () => {
+          const i = +probe.value;
+          $("cursor").setAttribute(
+            "transform",
+            "translate(" + (40 + i + 0.5) + " 0)",
+          );
+          $("readout").textContent =
+            "x = " +
+            (((i + 0.5) * s.pitch_um - s.width_um / 2) / 1000).toFixed(3) +
+            " mm · " +
+            ys[i].toFixed(5) +
+            (compare ? " · control " + base.prediction[i].toFixed(5) : "");
+        };
+        probe.oninput();
+      }
+      select(rows[1]);
+    }
+    $("theory").onclick = () => {
+      Array.from(bench.contentDocument.querySelectorAll("#lemmas button"))
+        .find((b) => b.textContent === "robust_design")
+        .click();
+      show(jobs[6]);
+    };
+    const previewReady = new Promise(
+      (resolve) =>
+        (preview.onload = () => {
+          initialize(preview);
+          const doc = preview.contentDocument;
+          doc.body.append(doc.getElementById("stage"));
+          resolve();
+        }),
+    );
+    Promise.all([...ready, previewReady]).then(() =>
+      landscape(results.contentWindow.profileCampaign),
+    );
     preview.srcdoc = source.replace(
       "<header>",
       "<style>html,body{overflow:hidden!important;margin:0!important;padding:0!important}#stage{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:9999;background:#0a1929!important}body>*:not(#stage){display:none!important}</style><header>",

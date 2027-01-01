@@ -20,6 +20,70 @@ const { chromium } = require("playwright-core"),
     const live = p.frameLocator("#preview");
     await live.locator("#stage canvas").waitFor();
     await live.locator("#top").click();
+    await p.locator("#cases button").first().waitFor();
+    const profiles = await p.evaluate(
+      () =>
+        document.querySelector("#results").contentWindow.profileCampaign
+          .candidates,
+    );
+    assert.equal(profiles.length, 25);
+    for (const [i, r] of profiles.entries()) {
+      await p.locator("#cases button").nth(i).click();
+      assert.equal(
+        await live.locator("#distance_mm").inputValue(),
+        String(r.setup.rail_mm),
+      );
+      assert.equal(
+        await live.locator("#wave_nm").inputValue(),
+        String(r.setup.wave_nm),
+      );
+      assert.equal(
+        await live.locator("#separation_um").inputValue(),
+        String(r.setup.centres_um),
+      );
+      assert.equal(await p.locator("#probe").isVisible(), !!r.prediction);
+      if (r.prediction) {
+        const same =
+          JSON.stringify(r.setup) === JSON.stringify(profiles[0].setup);
+        assert.equal(
+          await p.locator("#curve polyline").count(),
+          same && i !== 0 ? 2 : 1,
+        );
+        const points = await p
+          .locator("#curve polyline")
+          .last()
+          .getAttribute("points");
+        assert.equal(points.split(" ").length, r.prediction.length);
+        assert(
+          (await p.locator("#readout").textContent()).includes(
+            r.prediction[299].toFixed(5),
+          ),
+        );
+      } else {
+        assert.equal(await p.locator("#curve svg").count(), 0);
+        assert(
+          (await p.locator("#legend").textContent()).includes(
+            r.decision.reasons[0],
+          ),
+        );
+      }
+    }
+    await p.selectOption("#subset", "unresolved");
+    assert.equal(await p.locator("#cases button:visible").count(), 1);
+    const file = p.waitForEvent("download");
+    await p.click("#exportCase");
+    const record = JSON.parse(
+      require("node:fs").readFileSync(await (await file).path(), "utf8"),
+    );
+    assert.deepEqual(record.candidate, profiles[10]);
+    await p.selectOption("#subset", "");
+    await p.click("#theory");
+    assert.match(
+      await p.frameLocator("#lab").locator("#content").textContent(),
+      /theorem robust_design/,
+    );
+    await p.frameLocator("#lab").locator("dialog[open]").waitFor();
+    await p.click("#back");
     await p.click("#start");
     const manual = p.frameLocator("#lab");
     assert.equal(await manual.locator("#wave_nm").inputValue(), "532");
