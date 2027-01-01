@@ -1,5 +1,36 @@
 # Young’s double slit
 
+## Three-layer simulated sweep
+
+From young/ with Python 3.10+ and Cargo, run
+
+```sh
+python3 campaign_runner.py > sweep.json
+python3 campaign_runner.py --fault interlock:2 > stopped.json
+python3 campaign_runner.py --fault busy:1
+python3 campaign_runner.py --budget 2999
+python3 -m unittest test_stage3 -v
+```
+
+The private single-station runner compiles every design before dispatch. A failed
+design rejects the batch. It sorts by nominal wavelength, preserving input order
+within ties. Device masks represent a dedicated virtual bench. Faults use original
+zero-based request IDs. Commands use lower endpoints and synthetic live readings.
+Each exposure requires both execution checks and a successful transition.
+The Rust trace records gate (ID, failure mask, allowance) and step (ID, old phase,
+new phase, cumulative detections). Python replays authorized exposures through
+the existing optical sampler. A stop preserves earlier observations. The default
+case spends 3000 detections in order 1, 2, 0. The interlock case stops at 1000.
+Replacement eligibility is tested separately. The runner never retries.
+
+[Stage 3 evidence](young_dispatch/EVIDENCE.md) covers the standalone dispatch
+library under its stated assumptions. Its release proof target is Rust 1.99.1.
+The returned pin is 1.99.0. Run tests from young/ with your active compiler.
+The combined binary, host decisions, termination and simulator remain outside
+those proofs. Synthetic counts cannot independently validate wave optics.
+
+## Reference runner
+
 Run from this directory with Python 3.10+ and no dependencies.
 
 ```sh

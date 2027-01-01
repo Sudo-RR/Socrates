@@ -1,0 +1,17 @@
+[package]
+name = "young_dispatch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Stage 3 dispatch and recovery policy (ORCHESTRATION.md O1-O6): pure, dependency-free decision functions."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.dev]
+overflow-checks = true
+
+[profile.release]
+overflow-checks = true
