@@ -1,0 +1,19 @@
+[package]
+name = "young_protocol"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+# Arithmetic overflow is a panic in every profile of this crate, so the
+# verified "no panic" results also exclude any wraparound.
+[profile.dev]
+overflow-checks = true
+
+[profile.release]
+overflow-checks = true

@@ -52,7 +52,7 @@ Before replacing the mock gate, compare returned Rust decisions to campaign trac
 
 ## Version 3 evidence boundary
 
-Retire v1 and v2 archives. Each v3 archive carries one request, the four Lean source files, Lean toolchain, Lake configuration with pinned Physlib revision and a digest manifest. Build the Lean project with the commands in the Young workflow. Record dependency resolutions with proof results. A digest checks identity, never proof validity.
+Retire v1 and v2 archives. Each v3 archive carries one request, the Lean source files including the local bridge, Lean toolchain, Lake configuration with pinned Physlib revision and a digest manifest. Build the Lean project with the commands in the Young workflow. Record dependency resolutions with proof results. A digest checks identity, never proof validity.
 
 For V7 test the chosen geometry and exact events. For V8 inspect the direction from Rust success to the actual hypotheses of Young.robust_design, including positivity, intervals and unit conversions. For E6 check the scaling from integer command values to real dose and charge. For O6 require a reachable-state argument over successive transitions. Matching test examples or a separate handwritten Lean model without a refinement proof cannot close these items.
 
