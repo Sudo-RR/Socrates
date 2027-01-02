@@ -559,16 +559,17 @@ class Scientist:
         return code_explorer.proposals(record)
 
     def _posterior(self, post):
-        names, out = [t.formula for t in self.population], {}
-        for n, p in zip(names, post):
-            out[n] = out.get(n, 0.) + float(p)
+        """Journal form: merged by formula, in [0, 1], summing to 1 within 1e-12."""
+        out = {}
+        for t, p in zip(self.population, post):
+            v = float(p) if np.isfinite(p) and p > 0 else 0.
+            out[t.formula] = out.get(t.formula, 0.) + v
         total = sum(out.values())
         if total <= 0:
             return {n: 1/len(out) for n in out}
         out = {n: v/total for n, v in out.items()}
-        # Absorb rounding so the journal's exact normalisation check passes.
-        first = next(iter(out))
-        out[first] += 1 - sum(out.values())
+        top = max(out, key=out.get)  # absorb rounding where it cannot go negative
+        out[top] = min(1., max(0., out[top] + 1 - sum(out.values())))
         return out
 
     def _stop(self, fits, post, final=False):

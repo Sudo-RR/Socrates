@@ -61,3 +61,19 @@ class Inference(unittest.TestCase):
         f = Fit(Named("p", "jones", True, True), [])
         self.assertTrue(f.supported)
         self.assertAlmostEqual(sum(f.binning_posterior.values()), 1)
+
+
+class JournalPosterior(unittest.TestCase):
+    def test_posterior_record_is_always_valid(self):
+        from types import SimpleNamespace
+        from agents.scientist import Scientist
+        from investigation import Posterior, validate
+        rng = np.random.default_rng(0)
+        for _ in range(500):
+            k = int(rng.integers(1, 12))
+            post = rng.dirichlet(np.full(k, .05))
+            post[rng.random(k) < .3] = 0.
+            post[rng.random(k) < .1] = 1e-300
+            names = [f"t{int(i)}" for i in rng.integers(0, 6, k)]
+            fake = SimpleNamespace(population=[SimpleNamespace(formula=n) for n in names])
+            validate(Posterior(Scientist._posterior(fake, post)))
