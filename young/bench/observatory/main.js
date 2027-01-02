@@ -1,3 +1,4 @@
+import { overview } from "./atlas.js";
 import { replayFrame, wireReplay } from "./replay.mjs";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -291,6 +292,10 @@ function extra(kind) {
  <label>Scenario <select id="fault"><option value="none">Nominal</option><option value="busy:0">Station busy</option><option value="interlock:0">Interlock open</option><option value="budget">999-event budget</option></select></label>
  <pre id="trace" class="record" aria-live="polite"></pre>`,
     ],
+    studio: [
+      "Optical bench · reference render",
+      () => '<p>Fixed view of case 00 at the original geometry. This ray-traced illustration does not follow bench edits or represent a physical observation.</p><img alt="Studio render of a finned laser, slit plate and detector on a circular optical table" style="width:100%;border-radius:18px" src="data:image/webp;base64,__STUDIO__">',
+    ],
     search: ["Search experimental designs", search],
     atlas: [
       "Which assumptions can fail?",
@@ -366,6 +371,7 @@ function wireExtra(kind) {
   if (kind === "search") {
     byId("rival").onchange = (e) => {
       rival = Number(e.target.value);
+      refreshOverview();
       openModal("search");
     };
     byId("resetGrid").onclick = () => {
@@ -574,7 +580,13 @@ function renderLens() {
       ) +
       `<button class="secondary" data-open="method">Inspect methodology ↗</button>`;
 }
+function refreshOverview() {
+  overview(data, cases, cases[selected], rival, i => {
+    select(i, true);
+  }, narrative(cases[selected]), setupEqual);
+}
 function select(i, fromOrbit = false) {
+  if (i > 0 && i < 4) rival = i;
   selected = i;
   let c = cases[i];
   log("Selected " + name(c));
@@ -586,14 +598,17 @@ function select(i, fromOrbit = false) {
         b.classList.toggle("active", b.dataset.filter === filter),
       );
   }
+  const active = document.activeElement;
   renderList();
-  let node = document.querySelector('[data-case="' + i + '"]');
-  if (fromOrbit && node)
-    node.scrollIntoView({ block: "nearest", behavior: "instant" });
+  const node = document.querySelector('[data-case="' + i + '"]');
+  if (node && active.matches("[data-case]")) node.focus({preventScroll:true});
+  refreshOverview();
   renderOrbit();
+  if (active.matches(".orbital-node"))
+    $("orbit").querySelector(".selected")?.focus({preventScroll:true});
   renderLens();
   $("stage-title").textContent = name(c);
-  $("case-category").textContent = cats[c.category] + " / " + pad(c.id);
+  $("case-category").textContent = "03 · " + cats[c.category] + " / " + pad(c.id);
   $("m-wave").textContent = c.setup.wave_nm + " nm";
   $("m-slit").textContent = c.setup.centres_um + " μm";
   $("m-rail").textContent = c.setup.rail_mm.toLocaleString() + " mm";
@@ -650,8 +665,8 @@ function fitCanvas(el) {
   ctx.scale(dpr, dpr);
   return { ctx, w, h };
 }
-function drawGraph() {
-  let { ctx, w, h } = fitCanvas($("chart")),
+function drawGraph(canvas = $("chart")) {
+  let { ctx, w, h } = fitCanvas(canvas),
     c = cases[selected];
   let x0 = 37,
     y0 = 9,
@@ -786,8 +801,8 @@ function initScene() {
     scene.environmentIntensity = 0.68;
     env.dispose();
     pmrem.dispose();
-    scene.add(new THREE.HemisphereLight(0xd8eee7, 0x283b39, 2.15));
-    let main = new THREE.DirectionalLight(0xeaf5e0, 3.0);
+    scene.add(new THREE.HemisphereLight(0xd8eee7, 0x283b39, 1.25));
+    let main = new THREE.DirectionalLight(0xffebcb, 3.4);
     main.position.set(-4, 9, 6);
     main.castShadow = true;
     main.shadow.mapSize.set(1024, 1024);
@@ -801,7 +816,7 @@ function initScene() {
     });
     main.shadow.bias = -0.0004;
     scene.add(main);
-    let back = new THREE.DirectionalLight(0xaac9dc, 1.7);
+    let back = new THREE.DirectionalLight(0x99cfff, 2.6);
     back.position.set(4, 5, -5);
     scene.add(back);
     root = new THREE.Group();
@@ -813,17 +828,35 @@ function initScene() {
         roughness: rough,
         ...extra,
       });
-    const metal = mat(0x758b8b, 0.76, 0.27),
+    const metal = mat(0xa5b5bf, 0.83, 0.34),
       dark = mat(0x243c40, 0.65, 0.35),
       black = mat(0x152529, 0.35, 0.5),
       silver = mat(0xb8c7c2, 0.7, 0.28),
-      brass = mat(0xba9b68, 0.73, 0.28),
+      brass = mat(0xe4a048, 0.8, 0.28),
       lens = mat(0x164636, 0.35, 0.12),
       mint = mat(0x91f5ba, 0.18, 0.3, {
         emissive: 0x52c78a,
         emissiveIntensity: 1.35,
       }),
       hole = mat(0x101f21, 0.15, 0.8);
+    // Deterministic directional grain on machined parts. No texture downloads.
+    const grain = new Uint8Array(256 * 256);
+    let seed = 42;
+    for (let i = 0; i < grain.length; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      grain[i] = 125 + (seed >>> 26) + 46 * Math.sin(8.13 * (i >> 8));
+    }
+    const finish = new THREE.DataTexture(grain, 256, 256, THREE.RedFormat);
+    finish.wrapS = finish.wrapT = THREE.RepeatWrapping;
+    finish.repeat.set(0.65, 3);
+    finish.generateMipmaps = true;
+    finish.minFilter = THREE.LinearMipmapLinearFilter;
+    finish.magFilter = THREE.LinearFilter;
+    finish.needsUpdate = true;
+    for (const surface of [silver, metal, brass]) {
+      surface.bumpMap = finish;
+      surface.bumpScale = 0.002;
+    }
     const mesh = (g, m, x, y, z, parent = root) => {
       let o = new THREE.Mesh(g, m);
       o.position.set(x, y, z);
@@ -922,6 +955,17 @@ function initScene() {
     torus(0.205, 0.028, brass, 1.02, 1.18, 0, lm, "x");
     cyl(0.17, 0.17, 0.018, lens, 1.04, 1.18, 0, lm, "x");
     cyl(0.051, 0.051, 0.025, mint, 1.055, 1.18, 0, lm, "x");
+    // Strain relief and braided power lead on the rear of the source.
+    cyl(0.14, 0.14, 0.18, brass, -1.04, 1.18, 0, lm, "x");
+    const lead = new THREE.CatmullRomCurve3([
+      [-1.1,1.18,0],[-1.42,1.14,0.12],[-1.48,0.65,0.4],
+      [-1.22,0.16,0.74],[-0.85,0.09,1.19],[0.1,0.05,1.42],
+    ].map(a => new THREE.Vector3(...a)));
+    mesh(new THREE.TubeGeometry(lead,48,0.048,12,false),black,0,0,0,lm);
+    for (let i=0;i<5;i++) torus(0.068,0.016,dark,-1.14-i*0.026,1.18,0,lm,"x");
+    const spill = new THREE.PointLight(0x60ffc0,0.32,1.5);
+    spill.position.set(1.23,1.18,0);
+    lm.add(spill);
     // Slit plate with twin illuminated narrow openings (magnified).
     slit = new THREE.Group();
     root.add(slit);
@@ -1023,6 +1067,7 @@ function initScene() {
       if (b.width < 2 || b.height < 2) return;
       renderer.setSize(b.width, b.height, false);
       camera.aspect = b.width / b.height;
+      camera.zoom = Math.min(1.18, camera.aspect * 0.7);
       camera.updateProjectionMatrix();
       dirty = true;
     }
@@ -1160,12 +1205,17 @@ const link = (file, text) =>
   `<a class="source-link" href="${source + file}" target="_blank" rel="noopener">${text} ↗</a>`;
 function openModal(kind) {
   if (kind === "investigation") kind = "guide";
-  focusBefore = document.activeElement;
+  if ($("modal").hidden) focusBefore = document.activeElement;
   let c = cases[selected],
     n = narrative(c),
     contents = "";
   $("dialog-label").textContent = "Socrates / " + kind;
-  if (kind === "discovery") {
+  if (kind === "plot") {
+    $("dialog-title").textContent = name(c);
+    contents = c.prediction
+      ? '<p>Predicted relative intensity · position in mm · ' + $("chart-compare").textContent + '</p><canvas id="largePlot" style="width:100%;height:40vh"></canvas><p>' + n[3] + '</p>'
+      : '<p>' + $("empty-graph").textContent + '</p>';
+  } else if (kind === "discovery") {
     $("dialog-title").textContent = "How did the evidence change?";
     contents = replayFrame;
   } else if (extra(kind)) {
@@ -1224,6 +1274,7 @@ function openModal(kind) {
   wireExtra(kind);
   if (kind === "discovery") wireReplay(data.discovery);
   $("modal").hidden = false;
+  if ($("largePlot")) drawGraph($("largePlot"));
   $("close").focus();
   if (kind === "hypotheses")
     $("proxy").onclick = () => {
@@ -1315,8 +1366,9 @@ document.addEventListener("click", (e) => {
   let b = e.target.closest("[data-open]");
   if (b) openModal(b.dataset.open);
 });
+$("zoomPlot").onclick = $("chart").onclick = () => openModal("plot");
 initScene();
-select(0);
+select(2);
 new ResizeObserver(() => {
   drawGraph();
   drawField();
@@ -1324,8 +1376,10 @@ new ResizeObserver(() => {
 window.addEventListener("resize", () => {
   drawGraph();
   drawField();
+  if (!$("modal").hidden && $("largePlot")) drawGraph($("largePlot"));
 });
 document.fonts.ready.then(() => {
   drawGraph();
   drawField();
+  if (!$("modal").hidden && $("largePlot")) drawGraph($("largePlot"));
 });

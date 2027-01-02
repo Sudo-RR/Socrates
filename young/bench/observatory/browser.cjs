@@ -20,6 +20,30 @@ const { chromium } = require("playwright-core"),
     await p.goto("file://" + process.cwd() + "/socrates.html");
     await p.locator("#stage canvas").waitFor();
     const data = await p.evaluate(() => window.CAMPAIGN);
+    for (const id of [0, 1, 3, 2]) {
+      const row = p.locator("#model-" + id);
+      await row.focus();
+      await p.keyboard.press("Enter");
+      assert.equal(await row.getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await p.innerText("#m-vis"),
+        data.candidates[id].profile.visibility_pct + "%",
+      );
+      assert.equal(await p.evaluate(() => scrollY), 0);
+      const points = await row.locator("polyline").getAttribute("points");
+      const expected = data.candidates[id].prediction
+        .map((v, i) => i + "," + (100 - 98 * v))
+        .join(" ");
+      assert.equal(points, expected);
+    }
+    assert.equal(await p.locator("#scores i").count(), 12);
+    assert.equal(await p.locator("#scores .denied").count(), 3);
+    await p.click("[data-open=studio]");
+    await p.locator("#dialog-content img").evaluate((img) => img.decode());
+    await p.keyboard.press("Escape");
+    await p.click("#zoomPlot");
+    assert(await p.isVisible("#largePlot"));
+    await p.keyboard.press("Escape");
     const latencies = await p.evaluate(() =>
       [...document.querySelectorAll("[data-case]")].map((node) => {
         const start = performance.now();
@@ -31,6 +55,12 @@ const { chromium } = require("playwright-core"),
     for (const c of data.candidates) {
       await p.locator('[data-case="' + c.id + '"]').click();
       assert.equal(await p.locator("#empty-graph").isVisible(), !c.prediction);
+      if (!c.prediction) {
+        assert(!(await p.innerText("#difference")).includes("RMS gap"));
+        assert(
+          (await p.textContent("#decision")).includes(c.decision.reasons[0]),
+        );
+      }
     }
     await p.click("[data-open=search]");
     assert.equal(await p.locator("[data-grid]:disabled").count(), 3);
@@ -58,6 +88,9 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.locator('a[href^="physical-lab"]').count(), 12);
     await p.keyboard.press("Escape");
     await p.click("[data-open=discovery]");
+    await p.selectOption("#chapter", {index: 6});
+    assert.equal(await p.inputValue("#step"), "6");
+    assert(await p.isVisible("#reading svg"));
     const slide = async (id, value) =>
       p.locator(id).evaluate((node, v) => {
         node.value = v;
