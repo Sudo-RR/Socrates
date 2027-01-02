@@ -70,6 +70,7 @@ def build(rust=True):
     data["discovery"] = json.loads(archive)
     script = subprocess.check_output(['node_modules/.bin/esbuild', 'observatory/main.js',
         '--bundle', '--minify', '--format=iife'], cwd=BENCH, text=True)
+    script = script.replace('__STUDIO__', base64.b64encode((HERE/'studio.webp').read_bytes()).decode())
     fonts = (BENCH/'bench.css').read_text().split(':root', 1)[0]
     licenses = [(BENCH/'node_modules/three/LICENSE').read_text()]
     for key, package, weight in [('Plex', '@fontsource-variable/ibm-plex-sans', 'wght'),
@@ -79,6 +80,7 @@ def build(rust=True):
         fonts = fonts.replace('__'+key+'__', base64.b64encode(font.read_bytes()).decode())
         licenses.append((folder/'LICENSE').read_text())
     page = (HERE/'template.html').read_text().replace('__FONTS__', fonts)
+    page = page.replace('/*ATLAS*/', (HERE/'atlas.css').read_text())
     page = page.replace('__DATA__', json.dumps(data, separators=(',', ':')).replace('<',r'\u003c'))
     page = page.replace('__BUNDLE__',script.replace('</script',r'<\/script'))
     page += '\n<!--\n'+'\n'.join(licenses)+'\n-->'

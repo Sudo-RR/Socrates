@@ -1,6 +1,14 @@
-# Socrates · What explains the fringes?
+# Socrates · What makes the fringes fade?
 
 Open the **young-lab** artifact from the [Bench workflow](https://github.com/Sudo-RR/Socrates/actions/workflows/bench.yml). Extract all files together and open **socrates.html**. The publication and search run offline. The twelve engineering and evidence workflows open in physical-lab.html with their own independent settings. Paper and repository links require internet access.
+
+## Read the instrument panel
+
+Start with the partial-coherence profile (case 02, V = 0.5). Choose a miniature curve to change the bench, synthetic detector, comparison and review together. Each miniature uses the same 600 linear pixel means as the expanded plot. The orbit and Investigation records reach all 25 cases. A blocked or unresolved case withholds the prediction.
+
+The striped design bars are excluded geometries. Solid bars show RMS separation relative to the best admissible pair for the named rival. The separate discovery panel reports the archived noisy search and its information utility per cost. Changing the campaign does not re-run discovery. In Discovery replay, jump to posterior comparisons, the guard revision, the recorded probe and Elo, detector calibration or polarisation pruning. The critic on the home screen gives case-specific review prompts. No model service runs in the browser.
+
+The rendered Studio plate is a fixed illustration of case 00. It was generated from the Observatory scene exported through Three.js GLTFExporter and rendered in Blender 4.3 Cycles with area lighting. Component sizes, rays and aperture spacing are schematic. Use the interactive bench for the selected setup and the linear graph for numerical comparisons.
 
 ## Reproduce locally
 

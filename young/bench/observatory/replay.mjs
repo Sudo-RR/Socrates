@@ -3,6 +3,16 @@ export const replayFrame = `<section id="playback">
 <label>Investigation step<input type="range" min="0" max="6" value="0" id="step"></label>
 <output class="readout" id="sequence"></output></div>
 <p class="label">Archived simulation · seed 42 · independent of bench edits</p>
+<label>Jump to a result
+<select id="chapter">
+<option>Search utility and rejected designs</option>
+<option>Particles vs waves · posterior</option>
+<option>Finite slits · envelope test</option>
+<option>Sampling guard · revision</option>
+<option>Coherence · Fourier probe and Elo</option>
+<option>Detector fault · calibration</option>
+<option>Polarisation · graph pruning</option>
+</select></label>
 <div id="frame" aria-live="polite"></div>
 <details><summary>Evidence and assumptions</summary>
 <p>These runs share a paraxial field law. Independent calibration and measured counts are required to test it. Lean checks conditional mathematics. The virtual guards here extend beyond the verified hardware policy.</p>
@@ -38,6 +48,7 @@ export function wireReplay(trace) {
     const step = Number(el("step").value),
       run = events[el("backend").value];
     el("sequence").textContent = `${step + 1} / 7`;
+    el("chapter").selectedIndex = step;
     const view = el("frame");
     view.innerHTML = `<h2>${titles[step]}</h2><div id="controls"></div><div id="reading"></div>`;
     const reading = el("reading");
@@ -126,6 +137,10 @@ export function wireReplay(trace) {
     }
   };
   el("backend").onchange = show;
+  el("chapter").onchange = () => {
+    el("step").value = el("chapter").selectedIndex;
+    show();
+  };
   el("step").oninput = show;
   show();
 }

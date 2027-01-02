@@ -1232,10 +1232,11 @@
       #playback .track label { flex:1; min-width:115px; }
       #playback .readout { color:var(--amber); font:13px var(--mono); }
       #playback :focus-visible { outline:2px solid var(--mint); outline-offset:3px }
+    /*ATLAS*/
     </style>
   </head>
   <body>
-    <main class="shell">
+    <main class="shell" id="home">
       <header class="header">
         <div class="brand">
           <div aria-hidden="true" class="brand-mark"></div>
@@ -1243,9 +1244,9 @@
         </div>
         <nav aria-label="Workspace">
           <button class="nav-btn active" data-open="investigation">
-            Investigation</button
-          ><button class="nav-btn" data-open="method">Methodology</button
-          ><button class="nav-btn" data-open="sources">Research</button>
+            Guided paper</button
+          ><button class="nav-btn" data-open="method">Methods</button
+          ><button class="nav-btn" data-open="sources">Research</button><button class="nav-btn" data-open="platform">12 workflows</button>
         </nav>
         <div class="session">
           <span class="dot"></span> IN SILICO <span>·</span> SYNTHETIC
@@ -1256,59 +1257,16 @@
           <div class="overline">
             <span class="dot"></span> OPTICS / YOUNG'S DOUBLE SLIT
           </div>
-          <h1>What explains the fringes?</h1>
+          <h1>What makes the fringes fade?</h1>
         </div>
         <p class="title-brief">
-          Compare rival explanations of light on one optical bench. Which
-          measurement could rule them out?
+          Select a curve to change the model. Drag the bench to rotate it. <a href="#inspect">Explore all 25 cases ↓</a>
         </p>
       </div>
-      <nav class="journey" aria-label="Investigation tools">
-        <button class="secondary" data-open="guide">Guided paper</button>
-        <button class="secondary" data-open="atlas">Assumptions</button>
-        <button class="secondary" data-open="search">Search designs</button>
-        <button class="secondary" data-open="discovery">Discovery replay</button>
-<button class="secondary" data-open="operations">Policy replay</button>
-        <button class="secondary" data-open="evidence">Lean evidence</button>
-        <button class="secondary" data-open="rehearse">Test outcomes</button>
-        <button class="secondary" data-open="journal">History</button>
-        <button class="secondary" data-open="platform">12 workflows</button>
-        <button class="secondary" data-open="sources">Papers</button>
-      </nav>
-      <div class="workspace">
-        <aside class="panel left">
-          <div class="panelhead">
-            <div class="label">Search space · 25 cases</div>
-            <h2>Interventions</h2>
-            <p>Select a candidate to interrogate.</p>
-          </div>
-          <div class="distribution">
-            <div class="distribution-bar"><i></i><i></i><i></i></div>
-            <div class="legendline">
-              <span class="ok">16 admitted</span
-              ><span class="bad">8 blocked</span
-              ><span class="pending">1 unknown</span>
-            </div>
-          </div>
-          <div class="casefilters" aria-label="Filter cases">
-            <button data-filter="all" class="active">All</button
-            ><button data-filter="model">Models</button
-            ><button data-filter="apparatus">Apparatus</button
-            ><button data-filter="blocked">Blocked</button>
-          </div>
-          <div
-            id="cases"
-            class="case-list"
-            aria-label="Experiment candidates"
-          ></div>
-          <button class="hypotheses" data-open="hypotheses">
-            Further model hypotheses <span>↗</span>
-          </button>
-          <div class="left-foot">
-            <span class="dot pending"></span> Synthetic campaign · seed 42
-          </div>
-        </aside>
-        <section class="panel centre" aria-label="Experimental stage">
+      <section class="atlas" aria-label="Investigation overview">
+<section class="rivals tile"><button data-open="hypotheses">01　Rival theories ↗</button><div id="curves"></div></section>
+<button class="tile designs" data-open="search"><b>02　Design search ↗</b><span id="scores"></span><span id="ranking"></span></button>
+<section class="panel centre" aria-label="Experimental stage">
           <div class="visual">
             <div class="stage-top">
               <div class="stage-title">
@@ -1318,7 +1276,7 @@
               <div class="view-control" aria-label="Apparatus view">
                 <button data-view="cad" class="active">3D bench</button
                 ><button data-view="top">Plan</button
-                ><button data-view="field">Detector</button>
+                ><button data-view="field">Detector</button><button data-open="studio">Studio ↗</button>
               </div>
             </div>
             <div
@@ -1373,7 +1331,7 @@
           </div>
           <section class="chart-card">
             <div class="chart-title">
-              <h3>Predicted detector response</h3>
+              <button id="zoomPlot">04　Detector prediction ↗</button>
               <div class="chart-legend">
                 <span><i></i> Candidate</span
                 ><span class="ref" id="reflegend"><i></i>Reference</span>
@@ -1393,6 +1351,62 @@
             </div>
           </section>
         </section>
+        
+<button class="tile challenge" data-open="rehearse"><b>05　Falsification test ↗</b><strong id="question"></strong><span id="difference"></span><small>Freeze a test · synthetic outcomes</small></button>
+<button class="tile critic" data-open="atlas"><b>06　Socratic critic ↗</b><strong id="objection"></strong><span id="check"></span><small>Rule-based review · unresolved</small></button>
+</section>
+<section class="instruments" aria-label="Evidence and methods">
+<button class="tile" data-open="theory"><b>07　Theory &amp; proof ↗</b><strong>I ∝ sinc²(αx) [1 + V cos(2βx)]</strong><span id="period"></span><small>Conditional Lean results</small></button>
+<button class="tile" data-open="operations"><b>08　Experiment as Code ↗</b><span id="spec"></span><span id="decision"></span><small>Inspect execution &amp; dispatch</small></button>
+<button class="tile" data-open="discovery"><b>09　Discovery replay ↗</b><span id="proposal"></span><span id="utility"></span><small>Archived · independent of bench</small></button>
+<button class="tile" data-open="handover"><b>10　Physical test ↗</b><strong>No observations yet</strong><span>Calibrate the sensor and collect blinded counts.</span><small>Inspect handover packet</small></button>
+</section>
+<div class="workhead" id="inspect"><h2>Investigation records</h2><a href="#home">↑ Back to bench</a></div>
+<nav class="journey" aria-label="Investigation tools">
+        <button class="secondary" data-open="guide">Guided paper</button>
+        <button class="secondary" data-open="atlas">Assumptions</button>
+        <button class="secondary" data-open="search">Search designs</button>
+        <button class="secondary" data-open="discovery">Discovery replay</button>
+<button class="secondary" data-open="operations">Policy replay</button>
+        <button class="secondary" data-open="evidence">Lean evidence</button>
+        <button class="secondary" data-open="rehearse">Test outcomes</button>
+        <button class="secondary" data-open="journal">History</button>
+        <button class="secondary" data-open="platform">12 workflows</button>
+        <button class="secondary" data-open="sources">Papers</button>
+      </nav>
+      <div class="workspace">
+        <aside class="panel left">
+          <div class="panelhead">
+            <div class="label">Search space · 25 cases</div>
+            <h2>Interventions</h2>
+            <p>Select a candidate to interrogate.</p>
+          </div>
+          <div class="distribution">
+            <div class="distribution-bar"><i></i><i></i><i></i></div>
+            <div class="legendline">
+              <span class="ok">16 admitted</span
+              ><span class="bad">8 blocked</span
+              ><span class="pending">1 unknown</span>
+            </div>
+          </div>
+          <div class="casefilters" aria-label="Filter cases">
+            <button data-filter="all" class="active">All</button
+            ><button data-filter="model">Models</button
+            ><button data-filter="apparatus">Apparatus</button
+            ><button data-filter="blocked">Blocked</button>
+          </div>
+          <div
+            id="cases"
+            class="case-list"
+            aria-label="Experiment candidates"
+          ></div>
+          <button class="hypotheses" data-open="hypotheses">
+            Further model hypotheses <span>↗</span>
+          </button>
+          <div class="left-foot">
+            <span class="dot pending"></span> Synthetic campaign · seed 42
+          </div>
+        </aside>
         <aside class="panel right">
           <div class="panelhead">
             <div class="label">Socratic review</div>
@@ -1411,33 +1425,6 @@
             </button>
           </div>
         </aside>
-      </div>
-      <div class="lower">
-        <button class="ribbon" data-open="theory">
-          <span class="ribbon-icon">ƒ</span
-          ><span
-            ><b>Formal theory</b
-            ><small>Lean / Physlib · conditional consequences</small></span
-          ><span class="chev">↗</span>
-        </button>
-        <button class="ribbon" data-open="method">
-          <span class="ribbon-icon">∴</span
-          ><span
-            ><b>Experiment as Code</b
-            ><small
-              >Aristotle · specification, execution, orchestration</small
-            ></span
-          ><span class="chev">↗</span>
-        </button>
-        <button class="ribbon" data-open="handover">
-          <span class="ribbon-icon">⊙</span
-          ><span
-            ><b>Empirical frontier</b
-            ><small class="pending"
-              >Independent measurement required</small
-            ></span
-          ><span class="chev">↗</span>
-        </button>
       </div>
       <footer class="footnote">
         <span>YOUNG.PROFILES/1 · SYNTHETIC · NO HARDWARE AUTHORITY</span
