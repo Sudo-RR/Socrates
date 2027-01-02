@@ -11,7 +11,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m pip install -r young/requirements.txt
+      - name: Test and build the manifest checker (delegates to the reviewed crates)
+        working-directory: young/young_manifest
+        run: |
+          cargo test --locked --offline
+          cargo build --release --locked --offline
       - run: python3 -m unittest discover -s young -v
+      - name: Verify the archived replay trace against its pinned head
+        working-directory: young
+        run: python3 benchmarks/run_full_demo.py --out benchmarks --verify "$(cat benchmarks/replay_trace.pin)"
       - run: cd young && python3 preview.py
       - uses: actions/upload-artifact@v4
         with:
@@ -51,7 +59,11 @@ jobs:
           lake update
           lake exe cache get Physlib.Optics.Wavelength
           lake build Young
-          lake env lean theories/Models.lean
+          set -o pipefail
+          lake env lean theories/Models.lean | tee axioms.txt
+          # Only the standard Lean/Mathlib axioms are allowed; sorryAx or new axioms fail.
+          if grep -o "depends on axioms: \[[^]]*\]" axioms.txt | grep -vE "^depends on axioms: \[(propext|Classical.choice|Quot.sound)(, (propext|Classical.choice|Quot.sound))*\]$"; then exit 1; fi
+          grep -q "depends on axioms" axioms.txt
           python3 protocol_cases.py > ProtocolCases.lean
           lake env lean ProtocolCases.lean
           lake env lean bench/Interferometer.lean

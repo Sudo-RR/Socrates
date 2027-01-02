@@ -133,17 +133,19 @@ export function overview(
       " · " +
       (admitted ? "synthetic prediction" : current.decision.reasons.join(", ")),
   );
-  const run = data.discovery.events.find((e) => e.id === "shot-read").data
-    .results.landscape;
-  const b = run.best;
-  write(
-    "proposal",
-    run.evaluations.length +
-      " proposals · " +
-      b.specification.slits +
-      " slits at " +
-      b.specification.wavelength_nm.toFixed(1) +
-      " nm selected",
+  const events = data.discovery.events;
+  const searches = events.filter(
+    (e) => e.kind === "Analysis" && e.data.method === "design search",
   );
-  write("utility", "Best utility " + b.utility.toFixed(4) + " bits / cost");
+  const candidates = searches.reduce((n, e) => n + e.data.results.candidates.length, 0);
+  const runs = new Set(events.map((e) => e.id.split("/").slice(0, 2).join("/"))).size;
+  write("proposal", runs + " investigations · " + candidates + " designs judged by the guard");
+  const outcomes = events.filter(
+    (e) => e.kind === "Analysis" && e.data.method === "evaluator disclosure after the run",
+  );
+  write(
+    "utility",
+    outcomes.filter((e) => e.data.results.category === "correct").length +
+      " / " + outcomes.length + " replayed runs scored correct",
+  );
 }

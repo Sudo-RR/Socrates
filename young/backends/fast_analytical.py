@@ -37,12 +37,16 @@ def jones(design):
     return fields
 
 
-def profile(design, x, visibility, order=64, point=False):
+def parts(design, x, order=64, point=False, phase=0.):
+    """Coherent and independent path sums, each divided by N squared.
+    phase (radians) delays every odd slit; evaluator-side truths only."""
     a = design.bench
-    if not 0 <= visibility <= 1 or type(order) is not int or not 2 <= order <= 512:
-        raise ValueError("visibility or order")
+    if type(order) is not int or not 2 <= order <= 512 or not np.isfinite(phase):
+        raise ValueError("order or phase")
     x = np.asarray(x, dtype=float)
-    if not np.isfinite(x).all() or np.any(abs(x) > 50*a.distance_mm):
+    # Pixel centres obey |x/L| <= 0.05 (manifest check); integration samples of
+    # a binned pixel may reach 0.06 before the profile refuses to extrapolate.
+    if not np.isfinite(x).all() or np.any(abs(x) > 60*a.distance_mm):
         raise ValueError("outside paraxial window")
     centres = (np.arange(a.slits)-(a.slits-1)/2)*a.separation_um
     if design.propagation == "far":
@@ -58,13 +62,22 @@ def profile(design, x, visibility, order=64, point=False):
         for t in (np.arange(order)+.5)/order-.5:
             y = centres+t*a.slit_um
             amp += np.exp(1j*np.pi*(y*y-2*x[..., None]*y)/a.scale_um2)/order
+    if phase:
+        amp = amp*np.exp(1j*phase*(np.arange(a.slits) % 2))
     fields = jones(design)
     coherent = np.sum(abs(amp @ fields)**2, axis=-1)
     independent = abs(amp)**2 @ np.sum(fields**2, axis=1)
-    return (visibility*coherent + (1-visibility)*independent)/a.slits**2
+    return coherent/a.slits**2, independent/a.slits**2
 
 
-def electrons(design, positions, visibility=1., *, point=False, density=None):
+def profile(design, x, visibility, order=64, point=False, phase=0.):
+    if not 0 <= visibility <= 1:
+        raise ValueError("visibility or order")
+    coherent, independent = parts(design, x, order, point, phase)
+    return visibility*coherent + (1-visibility)*independent
+
+
+def electrons(design, positions, visibility=1., *, point=False, density=None, phase=0.):
     a, d = design.bench, design.sensor
     if not sampling_ok(a, d) and not design.protocol.diagnostic:
         raise ValueError("undersampled")
@@ -73,7 +86,8 @@ def electrons(design, positions, visibility=1., *, point=False, density=None):
         raise ValueError("pixel window")
     offset = ((np.arange(d.integration_samples)+.5)/d.integration_samples-.5)*d.pitch_um
     x = positions[:, None]+offset
-    values = profile(design, x, visibility, point=point) if density is None else density(x)
+    values = (profile(design, x, visibility, point=point, phase=phase) if density is None
+              else density(x))
     if not np.isfinite(values).all() or np.any(values < 0):
         raise ValueError("invalid intensity")
     return design.protocol.exposure_s * (values.mean(axis=1)*a.photons_per_um_s*
