@@ -103,3 +103,31 @@ def review(rivals, design, raised):
                   proposed_test=str(i.get("proposed_test", ""))[:300])
              for i in items[:3] if isinstance(i, dict)]
     return items, transcript
+
+
+def session_source(directory, theory_summary):
+    """Probe code written by an interactive Claude Code session instead of an API call.
+
+    Each request is written to <digest>.request.json; the session authors
+    <digest>.py without seeing the hidden truth. Until that file exists the
+    probe reports 'awaiting author' and the loop carries on without it. The
+    journal labels the result as session-authored, not an autonomous API call."""
+    from hashlib import sha256
+    from pathlib import Path
+    folder = Path(directory)
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def write(data):
+        digest = sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
+        source = folder/f"{digest}.py"
+        if not source.exists():
+            request = dict(instructions=PROBE_PROMPT.format(
+                theory=theory_summary, meta=json.dumps(data["meta"]), n=len(data["x"]),
+                head=json.dumps(list(zip(data["x"][:8], data["y"][:8])))), data=data)
+            (folder/f"{digest}.request.json").write_text(json.dumps(request, indent=1))
+            raise LiveUnavailable(f"awaiting session author for {digest}")
+        text = source.read_text()
+        return text, dict(mode="session", author="interactive Claude Code session "
+                          "(subscription), not an autonomous API call", request=digest,
+                          prompt_sha256=sha256(text.encode()).hexdigest())
+    return write

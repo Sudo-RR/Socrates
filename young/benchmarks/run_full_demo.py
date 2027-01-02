@@ -341,8 +341,25 @@ if __name__ == "__main__":
     parser.add_argument("--evaluate")
     parser.add_argument("--seeds", default="1000:1030")
     parser.add_argument("--aggregate", type=Path)
+    parser.add_argument("--session", type=Path, help="probe requests/sources folder")
+    parser.add_argument("--scenario")
+    parser.add_argument("--seed", type=int)
     args = parser.parse_args()
-    if args.aggregate:
+    if args.session:
+        # Session-authored probes: prints outcome only; truth stays in the journal file.
+        METHODS["session"] = dict(live=f"session:{args.session}")
+        log = Journal("0"*40, args.seed, {"mode": "session probe"})
+        result, truth = investigate(args.scenario, args.seed, "shot-read", "session", journal=log)
+        (args.session/"journal.json").write_bytes(log.export())
+        (args.session/"truth.sealed.json").write_text(json.dumps(dict(truth=truth,
+                                                                      category=result["category"])))
+        probes = [e["data"]["results"] for e in json.loads(log.export())["events"]
+                  if e["kind"] == "Analysis" and e["data"]["method"] == "generated probe"]
+        print(json.dumps(dict(outcome=result["outcome"], probes=[(p.get("mode"), p.get("status"),
+                              p.get("error")) for p in probes],
+                              pending=sorted(x.name for x in args.session.glob("*.request.json")
+                                             if not x.with_suffix("").with_suffix(".py").exists()))))
+    elif args.aggregate:
         report = aggregate(args.aggregate)
         print(json.dumps([{k: r[k] for k in ("scenario", "backend", "method", "correct", "wrong",
                                              "inconclusive", "rejected")} for r in report["results"]],

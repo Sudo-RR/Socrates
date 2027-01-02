@@ -446,7 +446,8 @@ class Scientist:
                 verdict = check(manifest)
                 objections = self._audit(fits, post, rivals if target is None else
                                          _pick(fits, post), manifest, verdict, store)
-                if self.config["live"] and self.config["critic"] and revision == 0:
+                if (self.config["live"] is True and self.config["critic"]
+                        and revision == 0):
                     self._live_review(fits, post, spec, objections, proposal)
                 for o in objections:
                     self._append("critique", inv.Critique(
@@ -543,11 +544,13 @@ class Scientist:
         if self.config["live"]:
             from agents import live as provider
             leader = self.population[int(np.argmax(post))].formula if len(post) else "none"
-            live = provider.probe_source(leader)
+            mode = str(self.config["live"])
+            live = (provider.session_source(mode.split(":", 1)[1], leader)
+                    if mode.startswith("session:") else provider.probe_source(leader))
         try:
             record = code_explorer.probe(data, live)
         except Exception as exc:  # live provider failures must not stop the loop
-            record = dict(status="failed", mode="live", error=type(exc).__name__)
+            record = dict(status="failed", mode="live", error=f"{type(exc).__name__}: {exc}")
         self._append("probe", inv.Analysis("generated probe", {k: v for k, v in record.items()
                                                                if k != "stderr"}), [obs])
         return code_explorer.proposals(record)

@@ -1,0 +1,1 @@
+{"truth": {"physics": {"response": "jones", "envelope": true, "visibility": 0.620524899026472}, "faults": {"dark_e_s": 5749.995584942673, "binning": 4}, "seed": 2001, "backend": "shot-read", "budget": 1024}, "category": "correct"}
