@@ -1,0 +1,55 @@
+{
+ "instructions": "You are writing a data-analysis probe for a simulated optics bench.\nReturn ONE python code block and nothing else of substance.\nThe code runs in a sandbox with only `np` (numpy), `math` and a read-only dict `data`:\n  data[\"x\"]   pixel centres in micrometres (1-D array)\n  data[\"y\"]   detector counts in ADU at those pixels\n  data[\"dark\"] ADU readings with the shutter closed (may be empty)\n  data[\"meta\"] wavelength_nm, distance_mm, separation_um, slit_um, slits, tag_deg\n               (odd slits polarised at this angle, slit 0 at 0; null = none),\n               analyser_deg (null = none), pitch_um, exposure_ms, dark_exposure_ms\nNo imports, no files, no underscores in names. Assign a dict to `result` with:\n  \"observables\": up to 20 named finite numbers you measured (FFT peaks, envelope\n      zeros, contrast, residual structure...),\n  \"proposals\": a list of candidate intensity factors, each a dict\n      {\"function\": \"cos\"|\"sinc2\"|\"gauss\", \"multiple\": 1-4, \"length\": \"a\"|\"d\",\n        \"role\": \"term\"|\"envelope\"}\n      meaning function(multiple * length * k) with k = pi*x/(wavelength_nm*distance_mm).\nPropose only what the data support. Summary of the current best theory: finite-slit erase wave, V=V\nMetadata: {\"wavelength_nm\": 497, \"distance_mm\": 450, \"separation_um\": 121, \"slit_um\": 40, \"slits\": 1, \"tag_deg\": null, \"analyser_deg\": 0, \"pitch_um\": 750, \"exposure_ms\": 8, \"dark_exposure_ms\": 10}\nData length: 12 pixels. First pixels: [[-6056.0, 13.0], [-5607.0, 10.0], [-5158.0, 23.0], [-4710.0, 93.0], [-4261.0, 199.0], [-3813.0, 343.0], [3813.0, 333.0], [4261.0, 190.0]]",
+ "data": {
+  "x": [
+   -6056.0,
+   -5607.0,
+   -5158.0,
+   -4710.0,
+   -4261.0,
+   -3813.0,
+   3813.0,
+   4261.0,
+   4710.0,
+   5158.0,
+   5607.0,
+   6056.0
+  ],
+  "y": [
+   13.0,
+   10.0,
+   23.0,
+   93.0,
+   199.0,
+   343.0,
+   333.0,
+   190.0,
+   77.0,
+   24.0,
+   6.0,
+   22.0
+  ],
+  "dark": [
+   0.0,
+   2.0,
+   0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "meta": {
+   "wavelength_nm": 497,
+   "distance_mm": 450,
+   "separation_um": 121,
+   "slit_um": 40,
+   "slits": 1,
+   "tag_deg": null,
+   "analyser_deg": 0,
+   "pitch_um": 750,
+   "exposure_ms": 8,
+   "dark_exposure_ms": 10
+  }
+ }
+}

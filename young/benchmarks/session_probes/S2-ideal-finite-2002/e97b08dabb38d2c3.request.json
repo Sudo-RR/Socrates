@@ -1,0 +1,55 @@
+{
+ "instructions": "You are writing a data-analysis probe for a simulated optics bench.\nReturn ONE python code block and nothing else of substance.\nThe code runs in a sandbox with only `np` (numpy), `math` and a read-only dict `data`:\n  data[\"x\"]   pixel centres in micrometres (1-D array)\n  data[\"y\"]   detector counts in ADU at those pixels\n  data[\"dark\"] ADU readings with the shutter closed (may be empty)\n  data[\"meta\"] wavelength_nm, distance_mm, separation_um, slit_um, slits, tag_deg\n               (odd slits polarised at this angle, slit 0 at 0; null = none),\n               analyser_deg (null = none), pitch_um, exposure_ms, dark_exposure_ms\nNo imports, no files, no underscores in names. Assign a dict to `result` with:\n  \"observables\": up to 20 named finite numbers you measured (FFT peaks, envelope\n      zeros, contrast, residual structure...),\n  \"proposals\": a list of candidate intensity factors, each a dict\n      {\"function\": \"cos\"|\"sinc2\"|\"gauss\", \"multiple\": 1-4, \"length\": \"a\"|\"d\",\n        \"role\": \"term\"|\"envelope\"}\n      meaning function(multiple * length * k) with k = pi*x/(wavelength_nm*distance_mm).\nPropose only what the data support. Summary of the current best theory: point-slit jones wave, V=1\nMetadata: {\"wavelength_nm\": 554, \"distance_mm\": 1038, \"separation_um\": 151, \"slit_um\": 47, \"slits\": 2, \"tag_deg\": 45, \"analyser_deg\": null, \"pitch_um\": 375, \"exposure_ms\": 4, \"dark_exposure_ms\": 10}\nData length: 12 pixels. First pixels: [[-26558.0, 591.0], [-18832.0, 652.0], [-11106.0, 627.0], [-7243.0, 578.0], [-483.0, 559.0], [4346.0, 566.0], [7243.0, 612.0], [8209.0, 525.0]]",
+ "data": {
+  "x": [
+   -26558.0,
+   -18832.0,
+   -11106.0,
+   -7243.0,
+   -483.0,
+   4346.0,
+   7243.0,
+   8209.0,
+   11106.0,
+   14969.0,
+   22695.0,
+   26558.0
+  ],
+  "y": [
+   591.0,
+   652.0,
+   627.0,
+   578.0,
+   559.0,
+   566.0,
+   612.0,
+   525.0,
+   617.0,
+   634.0,
+   635.0,
+   647.0
+  ],
+  "dark": [
+   0.0,
+   0.0,
+   4.0,
+   1.0,
+   0.0,
+   4.0,
+   2.0,
+   2.0
+  ],
+  "meta": {
+   "wavelength_nm": 554,
+   "distance_mm": 1038,
+   "separation_um": 151,
+   "slit_um": 47,
+   "slits": 2,
+   "tag_deg": 45,
+   "analyser_deg": null,
+   "pitch_um": 375,
+   "exposure_ms": 4,
+   "dark_exposure_ms": 10
+  }
+ }
+}

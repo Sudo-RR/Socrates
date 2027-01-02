@@ -536,9 +536,12 @@ class Scientist:
     def _probe(self, batch, obs, fits, post):
         dark = [v for b in self.batches if not b.open for v in b.y.tolist()]
         s = batch.manifest["specification"]
+        darks = [b for b in self.batches if not b.open]
         meta = dict(wavelength_nm=s["wavelength_nm"], distance_mm=s["distance_mm"],
-                    separation_um=s["separation_um"], slit_um=s["slit_um"],
-                    pitch_um=s["pitch_um"], exposure_ms=batch.manifest["execution"]["exposure_ms"])
+                    separation_um=s["separation_um"], slit_um=s["slit_um"], slits=s["slits"],
+                    tag_deg=s["tag_deg"], analyser_deg=s["analyser_deg"],
+                    pitch_um=s["pitch_um"], exposure_ms=batch.manifest["execution"]["exposure_ms"],
+                    dark_exposure_ms=darks[-1].manifest["execution"]["exposure_ms"] if darks else None)
         data = code_explorer.summarise(batch.x[batch.keep], batch.y[batch.keep], dark, meta)
         live = None
         if self.config["live"]:
