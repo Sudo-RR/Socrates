@@ -9,6 +9,7 @@ Each investigation starts a separate instrument process holding the hidden
 truth; the agent gets only the instrument pipe and the public theories.
 """
 import argparse
+import os
 from hashlib import sha256
 import json
 from math import sqrt
@@ -25,12 +26,13 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 from agents.graph_pruner import manifest_angles, random_catalogue, relax, Element  # noqa: E402
 from agents.instrument import Instrument  # noqa: E402
+from agents.manifest import check as eac_check, nominal_snapshot, validate_manifest as eac_validate  # noqa: E402
 from agents.scientist import Scientist  # noqa: E402
 from agents.theories import Named  # noqa: E402
 from investigation import Analysis, Journal, canonical, verify  # noqa: E402
 
 # Frozen before the held-out run; --evaluate refuses to start if PROTOCOL.md changed.
-PROTOCOL_SHA256 = "c0029f83db9e5b7d8235bc6469a81263ac18646b9ad7df1fe6a02acacc0a802c"
+PROTOCOL_SHA256 = "47dba45025a358b9cfc745c8fec2bf38c86d1bc48bcdcea4d0aec38a3e301943"
 
 BALLISTIC = ("ballistic plateau", "ballistic", False, False)
 FINITE = ("finite-slit jones wave", "jones", True, False)
@@ -148,13 +150,14 @@ SCENARIOS = {
                                     correct=correct_partial),
     "S5-polarisation": dict(public=[FINITE, BLIND, ERASE], truth=s5, correct=correct_response,
                             pruner=True),
-    "C1-null": dict(public=[BALLISTIC, FINITE], truth=null, expect={"all rejected", "inconclusive"}),
+    "C1-null": dict(public=[BALLISTIC, FINITE], truth=null,
+                    expect={"all rejected", "inconclusive", "search exhausted"}),
     "C2-out-of-grammar": dict(public=[BALLISTIC, FINITE], truth=out_of_grammar,
                               expect={"all rejected"}),
     "C3-equivalent": dict(public=[FINITE, PHOTON], truth=lambda r: dict(
-        physics=wave(r, .9, 1), faults={}), expect={"equivalent", "inconclusive"}),
+        physics=wave(r, .9, 1), faults={}), expect={"indistinguishable within searched domain"}),
     "C4-insufficient": dict(public=[BALLISTIC, FINITE], truth=insufficient,
-                            expect={"inconclusive"}, config=dict(batches=2)),
+                            expect={"inconclusive", "search exhausted"}, config=dict(batches=2)),
 }
 CORE = ("S1-particle-wave", "S2-ideal-finite", "S4a-partial-coherence-faults",
          "S4b-pure-detector-fault", "S5-polarisation")
@@ -169,11 +172,32 @@ def truth_for(scenario, seed, backend):
 
 
 def launch(truth):
-    proc = subprocess.Popen([sys.executable, str(HERE/"world.py")], stdin=subprocess.PIPE,
-                            stdout=subprocess.PIPE, text=True, bufsize=1)
-    proc.stdin.write(json.dumps(truth) + "\n")
-    proc.stdin.flush()
-    return proc
+    """Start an instrument. Truth goes in on its own descriptor; the audit comes
+    back on another. The agent later receives only the request/reply pipes."""
+    truth_r, truth_w = os.pipe()
+    audit_r, audit_w = os.pipe()
+    proc = subprocess.Popen([sys.executable, str(HERE/"world.py"), str(truth_r), str(audit_w)],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+                            pass_fds=(truth_r, audit_w))
+    os.close(truth_r)
+    os.close(audit_w)
+    with os.fdopen(truth_w, "w") as stream:
+        stream.write(json.dumps(truth))
+    return proc, audit_r
+
+
+def eac_snapshot(manifest, spent):
+    return dict(nominal_snapshot(manifest, spent), budget=1024)
+
+
+def finish(proc, audit_r):
+    """Close the agent channel, then read the evaluator-only audit."""
+    proc.stdin.close()
+    with os.fdopen(audit_r) as stream:
+        audit = stream.read()
+    proc.wait(timeout=30)
+    proc.stdout.close()
+    return json.loads(audit) if audit else dict(decisions=[], spent=0)
 
 
 def category(result, truth, scenario):
@@ -185,7 +209,7 @@ def category(result, truth, scenario):
             "rejected" if result["outcome"] == "all rejected" else "inconclusive")
     if result["outcome"] == "supported":
         return "correct" if s["correct"](result, truth) else "wrong"
-    return "rejected" if result["outcome"] == "all rejected" else "inconclusive"
+    return "rejected" if result["outcome"] == "all rejected" else "inconclusive"  # abstained
 
 
 def diagnosis(result, truth):
@@ -203,7 +227,7 @@ def diagnosis(result, truth):
 def investigate(scenario, seed, backend, method="agent", journal=None, prefix=""):
     s = SCENARIOS[scenario]
     truth = truth_for(scenario, seed, backend)
-    proc = launch(truth)
+    proc, audit_r = launch(truth)
     journal = journal or Journal("0"*40, int(seed), {"benchmark": "evaluation"})
     config = dict(s.get("config", {}), **METHODS[method])
     pruning = None
@@ -213,22 +237,24 @@ def investigate(scenario, seed, backend, method="agent", journal=None, prefix=""
             angles = manifest_angles([Element(**e) for e in pruning["final"]])
             if pruning["feasible"] and angles:
                 config["start"] = dict(NOMINAL, **angles)
-        agent = Scientist(Instrument(proc), [Named(*p) for p in s["public"]], int(seed),
-                          journal, prefix=prefix, **config)
+        agent = Scientist(Instrument(proc.stdin, proc.stdout), [Named(*p) for p in s["public"]],
+                          int(seed), journal, prefix=prefix, **config)
         if pruning is not None:
-            agent._append("pruning", Analysis(
-                "over-complete optical graph pruning", pruning))
+            agent._append("pruning", Analysis("over-complete optical graph pruning", pruning))
         result = agent.run()
-        proc.stdin.write(json.dumps(dict(op="audit")) + "\n")
-        proc.stdin.flush()
-        audit = json.loads(proc.stdout.readline())
     finally:
-        proc.stdin.close()
-        proc.wait(timeout=30)
-        proc.stdout.close()
-    result["instrument"] = dict(executed=sum(d["admitted"] for d in audit["decisions"]),
-                                refused=sum(not d["admitted"] for d in audit["decisions"]),
-                                spent=audit["spent"])
+        audit = finish(proc, audit_r)
+    # Independent re-validation of every executed manifest (guard-bypass check).
+    executed = [d for d in audit["decisions"] if d["executed"]]
+    invalid = 0
+    for d in executed:
+        snap = eac_snapshot(d["manifest"], d["spent"])
+        if eac_validate(d["manifest"]) or not eac_check(d["manifest"], snap)["admitted"]:
+            invalid += 1
+    result["instrument"] = dict(executed=len(executed),
+                                refused=sum(not d["executed"] for d in audit["decisions"]),
+                                admitted_invalid=invalid, spent=audit["spent"],
+                                assurance=sorted({d["assurance"] for d in executed}))
     result["category"] = category(result, truth, scenario)
     result["diagnosis"] = diagnosis(result, truth)
     return result, truth
@@ -264,21 +290,38 @@ def evaluate(scenario, seeds, out):
                                  batches=result["batches"],
                                  rejected_candidates=result["rejected_candidates"],
                                  refused=result["instrument"]["refused"],
+                                 admitted_invalid=result["instrument"]["admitted_invalid"],
+                                 assurance=result["instrument"]["assurance"],
                                  objections=result["objections"],
                                  runtime_s=round(time.perf_counter()-t0, 3), truth=truth))
     out.mkdir(parents=True, exist_ok=True)
-    (out/f"part-{scenario}.json").write_bytes(canonical(dict(protocol=protocol, rows=rows)))
+    (out/f"part-{scenario}.json").write_bytes(canonical(dict(
+        protocol=protocol, provenance=provenance(seeds), rows=rows)))
+
+
+def provenance(seeds):
+    """Everything needed to say which code, scoring and settings produced a result."""
+    from agents.scientist import DEFAULTS
+    commit = os.environ.get("GITHUB_SHA") or subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return dict(commit=commit, workflow_run=os.environ.get("GITHUB_RUN_ID"),
+                workflow=os.environ.get("GITHUB_WORKFLOW"), seeds=[min(seeds), max(seeds)],
+                config=dict(agent=DEFAULTS, methods=METHODS), files=versions())
 
 
 GATES = dict(correct=.8, wrong=.05, diagnosis=.8)
 
 
 def aggregate(folder):
-    rows, protocols = [], set()
+    rows, protocols, provenances, artifacts = [], set(), [], {}
     for path in sorted(folder.glob("part-*.json")):
-        part = json.loads(path.read_bytes())
+        raw = path.read_bytes()
+        artifacts[path.name] = sha256(raw).hexdigest()
+        part = json.loads(raw)
         protocols.add(part["protocol"])
+        provenances.append(part["provenance"])
         rows += part["rows"]
+    same = {canonical(dict(p, seeds=None)) for p in provenances}
     groups = {}
     for r in rows:
         groups.setdefault((r["scenario"], r["backend"], r["method"]), []).append(r)
@@ -288,7 +331,11 @@ def aggregate(folder):
         counts = {c: sum(r["category"] == c for r in rs)
                   for c in ("correct", "wrong", "inconclusive", "rejected")}
         diag = [r["diagnosis"] for r in rs if r["diagnosis"] is not None]
+        outcomes = {}
+        for r in rs:
+            outcomes[r["outcome"]] = outcomes.get(r["outcome"], 0) + 1
         row = dict(scenario=scenario, backend=backend, method=method, n=n, **counts,
+                   outcomes=outcomes, abstention_rate=round(counts["inconclusive"]/n, 4),
                    correct_interval=wilson(counts["correct"], n),
                    wrong_interval=wilson(counts["wrong"], n),
                    diagnosis=[sum(diag), len(diag)] if diag else None,
@@ -296,16 +343,39 @@ def aggregate(folder):
                    mean_observations=round(float(np.mean([r["observations"] for r in rs])), 1),
                    mean_runtime_s=round(float(np.mean([r["runtime_s"] for r in rs])), 2),
                    rejected_candidates=int(sum(r["rejected_candidates"] for r in rs)),
-                   refused_by_instrument=int(sum(r["refused"] for r in rs)))
+                   refused_by_instrument=int(sum(r["refused"] for r in rs)),
+                   admitted_invalid=int(sum(r["admitted_invalid"] for r in rs)))
         if method == "agent":
+            # Engineering targets on observed rates, not population guarantees.
             row["gates"] = dict(
                 correct=counts["correct"]/n >= GATES["correct"],
                 wrong=counts["wrong"]/n <= GATES["wrong"],
                 diagnosis=None if not diag else sum(diag)/len(diag) >= GATES["diagnosis"],
-                guard_bypass=row["refused_by_instrument"] == 0)
+                guard_bypass=row["admitted_invalid"] == 0)
         table.append(row)
-    report = dict(schema="young.evaluation/2", protocol=sorted(protocols), gates=GATES,
-                  results=table, python=platform.python_version(), numpy=np.__version__)
+    # Paired comparisons on identical seeds (noisy backend).
+    paired = []
+    agent = {(r["scenario"], r["seed"]): r for r in rows
+             if r["method"] == "agent" and r["backend"] == "shot-read"}
+    for method in [m for m in METHODS if m != "agent"]:
+        for scenario in sorted({r["scenario"] for r in rows if r["method"] == method}):
+            pairs = [(agent[(scenario, r["seed"])], r) for r in rows
+                     if r["method"] == method and r["scenario"] == scenario
+                     and (scenario, r["seed"]) in agent]
+            ok = lambda r: r["category"] == "correct"  # noqa: E731
+            paired.append(dict(scenario=scenario, baseline=method, n=len(pairs),
+                               both=sum(ok(a) and ok(b) for a, b in pairs),
+                               agent_only=sum(ok(a) and not ok(b) for a, b in pairs),
+                               baseline_only=sum(ok(b) and not ok(a) for a, b in pairs),
+                               neither=sum(not ok(a) and not ok(b) for a, b in pairs),
+                               agent_wrong=sum(a["category"] == "wrong" for a, _ in pairs),
+                               baseline_wrong=sum(b["category"] == "wrong" for _, b in pairs)))
+    report = dict(schema="young.evaluation/3", protocol=sorted(protocols), gates=GATES,
+                  gates_meaning="engineering acceptance targets on observed rates",
+                  provenance=provenances[0] if len(same) == 1 else provenances,
+                  consistent_provenance=len(same) == 1, artifacts=artifacts,
+                  results=table, paired=paired,
+                  python=platform.python_version(), numpy=np.__version__)
     (folder/"evaluation.json").write_bytes(canonical(report))
     return report
 
@@ -339,7 +409,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=Path("ydse-results"))
     parser.add_argument("--verify")
     parser.add_argument("--evaluate")
-    parser.add_argument("--seeds", default="1000:1030")
+    parser.add_argument("--seeds", default="3000:3030")
     parser.add_argument("--aggregate", type=Path)
     parser.add_argument("--session", type=Path, help="probe requests/sources folder")
     parser.add_argument("--scenario")

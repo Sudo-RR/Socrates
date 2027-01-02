@@ -29,7 +29,7 @@ jobs:
       - run: python3 -m pip install -r young/requirements.txt
       - run: cargo build --release --locked --offline
         working-directory: young/young_manifest
-      - run: python3 benchmarks/run_full_demo.py --evaluate ${{ matrix.scenario }} --seeds 1000:1030 --out parts
+      - run: python3 benchmarks/run_full_demo.py --evaluate ${{ matrix.scenario }} --seeds 3000:3030 --out parts
         working-directory: young
       - uses: actions/upload-artifact@v4
         with:

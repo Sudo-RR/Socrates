@@ -320,8 +320,8 @@ class Scientist:
 
     def _execute(self, manifest, parents, label):
         verdict = check(manifest)
-        guard = self._append("guard", inv.Decision("admitted" if verdict["admitted"] else
-                                                   "rejected", verdict["reasons"]), parents)
+        status = f"admitted ({verdict['assurance']})" if verdict["admitted"] else "rejected"
+        guard = self._append("guard", inv.Decision(status, verdict["reasons"]), parents)
         if not verdict["admitted"]:
             return None, guard
         reply = self.instrument.execute(manifest)
@@ -334,8 +334,9 @@ class Scientist:
         self.observations += len(batch.y)
         spec = self._spec_of(manifest)
         self.cost += 1 + 100*spec["exposure_s"]
-        obs = self._append("observation", inv.Observation([float(v) for v in batch.y], "ADU",
-                                                          f"synthetic instrument, {label}"),
+        obs = self._append("observation", inv.Observation(
+            [float(v) for v in batch.y], "ADU",
+            f"synthetic instrument, {label}, {reply.get('assurance', 'unknown')}"),
                            [guard])
         return batch, obs
 
@@ -427,13 +428,30 @@ class Scientist:
                     # Widen the topology sweep once before declaring the search exhausted.
                     choice, rivals, prior, store = self._plan(
                         fits, post, target, budget=3*self.config["search_budget"])
+            if choice is None and target is None and len(_pick(fits, post)) >= 2:
+                # Before giving up, search directly for a design separating the top pair.
+                top = _pick(fits, post)[:2]
+                pair_budget = 2*self.config["search_budget"]
+                choice, rivals, prior, store = self._plan(fits, post, ("pair", *top),
+                                                          budget=pair_budget)
+                best = float(np.max(store.get("searched", np.zeros((2, 2)))))
+                if choice is None and best < critic.EQUIVALENT:
+                    self.equivalent = self._indistinguishable(top, best, pair_budget)
+                    self._append("decision", inv.Decision(
+                        "indistinguishable within searched domain",
+                        [self.population[i].formula for i in top]), [posterior_id])
+                    outcome, reason = ("indistinguishable within searched domain",
+                                       "no admissible design found that separates the rivals")
+                    break
+                if choice is not None:
+                    target = ("pair", *top)
             if choice is None:
                 self._append("decision", inv.Decision("no admissible informative design",
                                                       ["search exhausted"]), [posterior_id])
-                if target is not None:
+                if target is not None and target[0] != "pair":
                     self.open.pop(("pixel-response", None), None)
                     continue
-                outcome, reason = "inconclusive", "no admissible informative design"
+                outcome, reason = "search exhausted", "no admissible informative design found"
                 break
             spec = choice["specification"]
             positions = np.asarray(candidate_positions(spec))[choice["selected"]].tolist()
@@ -485,6 +503,18 @@ class Scientist:
             if stop:
                 outcome, reason = stop
         return self._finish(fits, post, outcome, reason, posterior_id, time.perf_counter()-start)
+
+    def _indistinguishable(self, idx, separation, budget):
+        """What was actually established: a finite search, not an equivalence proof."""
+        return dict(rivals=[self.population[i].formula for i in idx],
+                    best_separation=separation, evaluations=budget,
+                    domain=dict(bounds={k: list(v) for k, v in BOUNDS.items()},
+                                modes=list(self.caps["modes"]), slits=[1, 2, 3],
+                                angles=[None, 0, 45, 90]),
+                    claim="No admissible design in the searched domain separated these rivals "
+                          "by one standard deviation. This is not mathematical or observational "
+                          "equivalence; a larger search, other apparatus or more precision may "
+                          "separate them.")
 
     def _live_review(self, fits, post, spec, objections, parent):
         from agents import live as provider
@@ -600,8 +630,10 @@ class Scientist:
                 idx = [i for i, t in enumerate(self.population) if t.formula in names]
                 classes = {tuple(sorted(self.population[i].klass().items())) for i in idx}
                 if len(classes) > 1 and sum(post[i] for i in idx) >= THRESHOLD:
-                    self.equivalent = names
-                    return "equivalent", "rivals coincide on every searched admissible design"
+                    self.equivalent = self._indistinguishable(idx, float(o["evidence"]),
+                                                              2*self.config["search_budget"])
+                    return ("indistinguishable within searched domain",
+                            "no admissible design found that separates the rivals")
             blocking = [k for k in self.open if k[0] in ("untested-rival", "pixel-response",
                                                          "dark-calibration")]
             if concl or blocking:

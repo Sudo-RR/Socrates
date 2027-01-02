@@ -73,25 +73,89 @@ def execute(data, source, timeout=10):
     if len(payload) >= 1 << 20 or len(source) > 16384:
         return dict(record, error="input too large")
     try:
-        proc = subprocess.run([sys.executable, "-I", "-S", "-B", str(WORKER), SITE],
-                              input=payload, capture_output=True, cwd="/", timeout=timeout,
-                              env=dict(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1"),
-                              close_fds=True)
-        record.update(stderr=proc.stderr.decode(errors="replace")[:400], code=proc.returncode)
-        if proc.returncode == 0:
-            result = json.loads(proc.stdout)
-            record.update(status="ok", result=result)
-    except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+        out, err, code = _bounded_run([sys.executable, "-I", "-S", "-B", str(WORKER), SITE],
+                                      payload, timeout)
+        record.update(stderr=err.decode(errors="replace")[:400], code=code)
+        if code == 0:
+            result = json.loads(out)
+            problem = malformed(result)
+            if problem:
+                record["error"] = f"malformed result: {problem}"
+            else:
+                record.update(status="ok", result=result)
+    except (OSError, subprocess.TimeoutExpired, ValueError, OutputLimit) as exc:
         record["error"] = type(exc).__name__
     return record
+
+
+OUTPUT_LIMIT = 64 << 10   # bytes kept from the worker's stdout; more kills it
+ERROR_LIMIT = 4 << 10
+
+
+class OutputLimit(RuntimeError):
+    pass
+
+
+def _bounded_run(argv, payload, timeout):
+    """Run the worker and read at most OUTPUT_LIMIT / ERROR_LIMIT bytes.
+    The parent never buffers more than that, whatever the worker writes."""
+    import selectors
+    import time
+    proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, cwd="/", close_fds=True,
+                            env=dict(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1"))
+    try:
+        proc.stdin.write(payload)
+        proc.stdin.close()
+        buffers = {proc.stdout: bytearray(), proc.stderr: bytearray()}
+        limits = {proc.stdout: OUTPUT_LIMIT, proc.stderr: ERROR_LIMIT}
+        sel = selectors.DefaultSelector()
+        for stream in buffers:
+            sel.register(stream, selectors.EVENT_READ)
+        deadline = time.monotonic() + timeout
+        while sel.get_map():
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise subprocess.TimeoutExpired(argv, timeout)
+            for key, _ in sel.select(left):
+                chunk = os.read(key.fileobj.fileno(), 8192)
+                if not chunk:
+                    sel.unregister(key.fileobj)
+                    continue
+                buffers[key.fileobj] += chunk
+                if len(buffers[key.fileobj]) > limits[key.fileobj]:
+                    raise OutputLimit("worker output exceeded its limit")
+        code = proc.wait(timeout=max(.1, deadline - time.monotonic()))
+        return bytes(buffers[proc.stdout]), bytes(buffers[proc.stderr]), code
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        for stream in (proc.stdout, proc.stderr):
+            stream.close()
+
+
+def malformed(result):
+    """Full structure check of a probe result; returns a reason or None."""
+    if type(result) is not dict or not set(result) <= {"observables", "proposals"}:
+        return "result must be {observables, proposals}"
+    obs = result.get("observables", {})
+    if type(obs) is not dict or len(obs) > 32 or not all(
+            type(k) is str and type(v) in (int, float) and math.isfinite(v) for k, v in obs.items()):
+        return "observables must map names to finite numbers"
+    props = result.get("proposals", [])
+    if type(props) is not list or len(props) > 6 or not all(type(p) is dict for p in props):
+        return "proposals must be a short list of objects"
+    return None
 
 
 def proposals(record):
     """Validated factor proposals (function, multiple, length, role) from a probe."""
     out = []
-    if record.get("status") != "ok":
+    result = record.get("result")
+    if record.get("status") != "ok" or malformed(result):
         return out
-    for p in record["result"].get("proposals", [])[:6]:
+    for p in result.get("proposals", [])[:6]:
         if (type(p) is dict and p.get("function") in ("cos", "sinc2", "gauss")
                 and type(p.get("multiple")) is int and 1 <= p["multiple"] <= 4
                 and p.get("length") in ("a", "d") and p.get("role") in ("term", "envelope")):

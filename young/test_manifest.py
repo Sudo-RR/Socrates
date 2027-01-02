@@ -13,7 +13,8 @@ class Manifest(unittest.TestCase):
 
     def test_rejections_are_deterministic_and_named(self):
         cases = [(dict(separation_um=40.), "geometry"), (dict(distance_mm=450., separation_um=400.),
-                 "far_field"), (dict(tag=30), "polarisation"), (dict(slits=1, tag=90), "polarisation")]
+                 "far_field"), (dict(tag=30), "structure: unsupported tag_deg"),
+                (dict(slits=1, tag=90), "polarisation")]
         for patch, reason in cases:
             spec = dict(REF, **patch)
             m = compile_manifest(spec, candidate_positions(spec))

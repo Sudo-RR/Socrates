@@ -10,7 +10,10 @@ c0_j  t*G times the declared dark current;
       allowance, evaluated at the observed count (plug-in).
 Priors: A ~ N(1, 1) (flux scale), δ ~ N(0, 10^4), binning b ∈ {1, 2, 4} with
 a uniform prior, θ uniform on the theory's grid. A and δ are integrated
-analytically, θ and b by exact quadrature. Saturated pixels are censored out.
+analytically, θ and b by exact quadrature. A saturated pixel contributes the
+censored term log P(Y >= ceiling), evaluated at the flux and dark means fitted to
+the unsaturated pixels (a plug-in approximation to the full censored marginal;
+the Gaussian tail ignores quantisation at the ceiling).
 """
 from math import log, pi, sqrt
 import numpy as np
@@ -91,13 +94,14 @@ class Fit:
             self.censored = 0
             self._prior_only()
             return
-        y = np.concatenate([b.y[k] for b, k in zip(batches, keep)])
-        h = np.concatenate([b.h[k] for b, k in zip(batches, keep)])
-        c0 = np.concatenate([b.c0[k] for b, k in zip(batches, keep)])
-        self.censored = int(sum((~k).sum() for k in keep))
-        if not len(y):
-            self._prior_only()
-            return
+        y_all = np.concatenate([b.y for b in batches])
+        h_all = np.concatenate([b.h for b in batches])
+        c0_all = np.concatenate([b.c0 for b in batches])
+        free = np.concatenate(keep)
+        y, h, c0 = y_all[free], h_all[free], c0_all[free]
+        self.censored = int((~free).sum())
+        top = ceiling(caps)
+        cens_sd = noise_sd(np.array([top]), caps)[0]
         sd = noise_sd(y, caps)
         w = 1/sd**2
         self.n = len(y)
@@ -118,16 +122,17 @@ class Fit:
                     if value is None:
                         rows.append(None)
                     else:
-                        rows.append(value[0][:, keep[j]])
+                        rows.append(value[0])
                         coef = value[1]
             except Unsupported:
                 continue
             if coef is None:
                 coef = np.ones((len(grid), 1))
             m = coef.shape[1]
-            basis = np.concatenate([np.zeros((m, k.sum())) if r is None else r
+            basis = np.concatenate([np.zeros((m, len(k))) if r is None else r
                                     for r, k in zip(rows, keep)], axis=1)
-            g = coef @ basis  # (G, N)
+            g_all = coef @ basis  # (G, all pixels)
+            g, g_cens = g_all[:, free], g_all[:, ~free]
             u = y - c0 - g
             ggg, ggh, ghh = (w*g*g).sum(1), (w*g*h).sum(1), (w*h*h).sum()
             bg, bh, uu = (w*g*u).sum(1), (w*h*u).sum(1), (w*u*u).sum(1)
@@ -141,9 +146,15 @@ class Fit:
             # The flux scale is positive: truncate its Gaussian prior at zero.
             z = a_mean/np.sqrt(s22/det)
             value = value + _log_phi(z) - _log_phi(np.array([1/A_SD]))[0]
-            valid = (g >= -1e-9).all(1) & np.isfinite(value)
+            if g_cens.shape[1]:
+                # Censored pixels: the true count reached the ceiling, P(Y >= c).
+                # Plug-in at the flux and dark means fitted to uncensored pixels.
+                mu_c = c0_all[~free] + a_mean[:, None]*g_cens + dark[:, None]*h_all[~free]
+                value = value + _log_phi(((mu_c - top)/cens_sd).ravel()).reshape(
+                    mu_c.shape).sum(1)
+            valid = (g_all >= -1e-9).all(1) & np.isfinite(value)
             logz[i] = np.where(valid, value, -np.inf)
-            stats[b] = dict(g=g, a=a_mean, dark=dark, dark_sd=np.sqrt(s11/det))
+            stats[b] = dict(g=g, g_cens=g_cens, a=a_mean, dark=dark, dark_sd=np.sqrt(s11/det))
         self.logz = logz + LOG_BIN_PRIOR[:, None] - log(len(grid))
         self.log_evidence = float(np.logaddexp.reduce(self.logz, axis=None))
         self.supported = np.isfinite(self.log_evidence)
@@ -163,9 +174,12 @@ class Fit:
         self.amplitude, self.dark = float(s["a"][j]), float(s["dark"][j])
         self.dark_sd = float(s["dark_sd"][j])
         mu = c0 + self.amplitude*s["g"][j] + self.dark*h
-        z = (y - mu)/sd
-        self.max_z = float(np.max(abs(z))) if len(z) else 0.
-        self.cutoff = sqrt(2*log(2*max(self.n, 1)/ALPHA))
+        z = list(abs((y - mu)/sd))
+        if self.censored:
+            mu_c = c0_all[~free] + self.amplitude*s["g_cens"][j] + self.dark*h_all[~free]
+            z += list(np.maximum(0., (top - mu_c)/cens_sd))  # a clipped pixel the fit says is dim
+        self.max_z = float(max(z)) if z else 0.
+        self.cutoff = sqrt(2*log(2*max(self.n + self.censored, 1)/ALPHA))
         self.adequate = self.max_z <= self.cutoff
         post = np.exp(self.logz - self.log_evidence)
         self.binning_posterior = dict(zip(BINNING, post.sum(1).tolist()))

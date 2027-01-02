@@ -77,3 +77,38 @@ class JournalPosterior(unittest.TestCase):
             names = [f"t{int(i)}" for i in rng.integers(0, 6, k)]
             fake = SimpleNamespace(population=[SimpleNamespace(formula=n) for n in names])
             validate(Posterior(Scientist._posterior(fake, post)))
+
+
+class Censoring(unittest.TestCase):
+    def test_saturated_pixels_carry_information(self):
+        from agents.inference import ceiling
+        rng = np.random.default_rng(4)
+        x = np.linspace(-9000, 9000, 48)
+        bright = dict(REF, power=149., exposure_s=.025, mode="coarse")
+        m = compile_manifest(bright, x)
+        d = design_of(m)
+        n = d.sensor.integration_samples
+        s = np.asarray(m["specification"]["positions_um"], float)[:, None] + \
+            ((np.arange(n)+.5)/n-.5)*d.sensor.pitch_um
+        c, i = parts(d, s)
+        e = 5*d.protocol.exposure_s*((.6*c+.4*i).mean(1)*d.bench.photons_per_um_s*200*.8) + .25
+        y = np.minimum(np.rint(rng.poisson(e) + rng.normal(0, 2, e.shape)), ceiling())
+        batch = Batch(m, y)
+        self.assertGreater((~batch.keep).sum(), 0)
+        partial, coherent = Named("p", "jones", True, True), Named("c", "jones", True, False)
+        fits, post = compare([partial, coherent, Named("b", "ballistic", False, False)], [batch])
+        self.assertEqual(int(np.argmax(post)), 0)
+        self.assertTrue(fits[0].adequate)
+        self.assertGreater(fits[0].censored, 0)
+        # A censored pixel counts against a fit that predicts it dim.
+        dim = Fit(Named("b", "ballistic", False, False), [batch])
+        self.assertFalse(dim.adequate)
+        # Compared with discarding the clipped pixels, censoring adds evidence against
+        # the rival that predicts them dim.
+        kept = batch.keep.copy()
+        m2 = dict(m, specification=dict(m["specification"], positions_um=[
+            int(v) for v, k in zip(batch.x, kept) if k]), orchestration=dict(
+            batch=int(kept.sum()), order="as listed"))
+        dropped = Batch(m2, y[kept])
+        lbf = lambda data: Fit(partial, data).log_evidence - Fit(Named("b", "ballistic", False, False), data).log_evidence  # noqa: E731
+        self.assertGreater(lbf([batch]), lbf([dropped]))

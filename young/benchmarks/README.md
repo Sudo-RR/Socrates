@@ -47,7 +47,11 @@ See `evaluation.json` and the table below, copied from the CI run named in the
 commit that added them. The targets are engineering gates, not measured claims.
 Failed gates stay reported.
 
-### Held-out run: seeds 1000–1029, commit 52c464c, Actions run 53314131993
+### v2 held-out run: seeds 1000–1029, commit 52c464c, Actions run 53314131993 (now inspected)
+
+Review of these results guided the v3 changes, so seeds 1000–1029 are no longer
+untouched. The v3 protocol is evaluated on seeds 3000–3029; see below once that run
+completes.
 
 `PROTOCOL.md` hash `c0029f83…` matched. An earlier run of the same protocol
 crashed in S2, S4a and S5 on a journal rounding bug. It was fixed in 52c464c

@@ -1,10 +1,15 @@
 """Evaluator-side simulated instrument. Run as a separate process.
 
-The first stdin line is the hidden truth (physics, faults, seed, backend).
-Each later line is a request; each reply is one JSON line. The agent only
-holds the pipe, never the truth. Every manifest is re-checked here with the
-Rust guard on the instrument's own live snapshot before anything is simulated.
+    world.py TRUTH_FD AUDIT_FD
+
+The hidden truth arrives once on TRUTH_FD. The agent channel (stdin/stdout)
+accepts only `capabilities` and `execute`; anything else is refused. When the
+agent channel closes, the evaluator audit (every decision and every executed
+manifest) is written to AUDIT_FD, which only the evaluator holds. Every
+manifest is validated structurally and by the Rust guard on the instrument's
+own snapshot before anything is simulated. Execution mode is simulation only.
 """
+import os
 import json
 from pathlib import Path
 import sys
@@ -48,10 +53,20 @@ class World:
         return snap
 
     def execute(self, manifest):
-        verdict = eac.check(manifest, self.snapshot(manifest))
-        self.log.append(dict(admitted=verdict["admitted"], reasons=verdict["reasons"]))
-        if not verdict["admitted"]:
-            return dict(status="refused", reasons=verdict["reasons"])
+        if not isinstance(manifest, dict):
+            return dict(status="refused", reasons=["structure: manifest must be an object"],
+                        assurance="rejected")
+        errors = eac.validate_manifest(manifest)
+        verdict = (dict(admitted=False, reasons=["structure: " + e for e in errors],
+                        assurance="rejected") if errors
+                   else eac.check(manifest, self.snapshot(manifest)))
+        allowed = eac.authorise_execution(verdict, "simulation")
+        self.log.append(dict(admitted=verdict["admitted"], reasons=verdict["reasons"],
+                             assurance=verdict["assurance"], executed=allowed,
+                             manifest=manifest if allowed else None, spent=self.spent))
+        if not allowed:
+            return dict(status="refused", reasons=verdict["reasons"],
+                        assurance=verdict["assurance"])
         f = self.truth["faults"]
         design = eac.design_of(manifest, binning=f.get("binning", 1))
         from dataclasses import replace
@@ -73,28 +88,33 @@ class World:
         adu = np.clip(np.rint(np.minimum(electrons, d.saturation_e)*d.gain_adu_per_e),
                       0, 2**d.bit_depth-1)
         self.spent += len(x)
-        return dict(status="ok", adu=adu.tolist())
+        return dict(status="ok", adu=adu.tolist(), assurance=verdict["assurance"],
+                    mode="simulation")
 
 
-def serve(stream_in, stream_out):
-    world = World(json.loads(stream_in.readline()))
+AGENT_OPERATIONS = ("capabilities", "execute")
+
+
+def serve(truth_stream, stream_in, stream_out, audit_stream):
+    world = World(json.loads(truth_stream.read()))
     for raw in stream_in:
-        request = json.loads(raw)
         try:
-            if request["op"] == "capabilities":
+            request = json.loads(raw)
+            op = request.get("op") if isinstance(request, dict) else None
+            if op not in AGENT_OPERATIONS:
+                reply = dict(status="error", reasons=["operation not available to the agent"])
+            elif op == "capabilities":
                 reply = eac.CAPABILITIES
-            elif request["op"] == "execute":
-                reply = world.execute(request["manifest"])
-            elif request["op"] == "audit":
-                # Evaluator only: every decision the instrument took.
-                reply = dict(decisions=world.log, spent=world.spent)
             else:
-                reply = dict(status="error", reasons=["unknown request"])
-        except (KeyError, TypeError, ValueError) as exc:
+                reply = world.execute(request.get("manifest"))
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
             reply = dict(status="error", reasons=[type(exc).__name__])
         stream_out.write(json.dumps(reply) + "\n")
         stream_out.flush()
+    audit_stream.write(json.dumps(dict(decisions=world.log, spent=world.spent)))
+    audit_stream.flush()
 
 
 if __name__ == "__main__":
-    serve(sys.stdin, sys.stdout)
+    with os.fdopen(int(sys.argv[1])) as truth, os.fdopen(int(sys.argv[2]), "w") as audit:
+        serve(truth, sys.stdin, sys.stdout, audit)

@@ -44,7 +44,8 @@ Request. Formally verify `specification`, `check` and `parse` in `young_manifest
 3. **Arithmetic safety.** No overflow or panic for any `u32`/`i32` input, and `parse` rejects every line that is not 25 decimal integers in range.
 4. **Termination** of every public function.
 5. **Coverage labels.** `protocol = 1` exactly when the reviewed compiler was consulted and accepted; `2` exactly for operations outside it.
-6. **Refinement, open.** The Python manifest compiler (`agents/manifest.py`) emits the fields in this order with no float leakage. This needs a bridge argument, or stays unresolved.
+6. **Structural validation is outside Rust.** The full position list, shutter, schema and orchestration fields are checked in Python (`agents/manifest.validate_manifest`). Rust sees only the position count and max |x|. Moving the full manifest into the Rust line protocol is a Run 4 option.
+7. **Refinement, open.** The Python manifest compiler (`agents/manifest.py`) emits the fields in this order with no float leakage. This needs a bridge argument, or stays unresolved.
 
 Declared approximation applicability (far field, window) is a model-validity predicate, not hardware safety.
 
@@ -52,7 +53,8 @@ Declared approximation applicability (far field, window) is a model-validity pre
 
 Obligations for the instrument boundary, currently `benchmarks/world.py` in Python:
 
-- every execution is preceded by `check` on the **same** live snapshot (same-snapshot authorisation);
+- every execution is preceded by `validate_manifest` and `check` on the **same** live snapshot (same-snapshot authorisation), and by `authorise_execution(…, "simulation")`;
+- physical execution is refused unless the design is formally covered and an independent physical authority exists (none does);
 - a refused manifest produces no observation and does not increase `spent`;
 - `spent` increases by exactly the batch size of each admitted manifest (exactly-once accounting, assuming a single-threaded host);
 - polariser and analyser modes, exposure and power budgets fail closed;
