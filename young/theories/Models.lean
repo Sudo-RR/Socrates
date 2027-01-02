@@ -29,7 +29,7 @@ theorem narrow (d k : ℝ) :
       continuous_const
   have eq : finiteWave 0 d k = point d k := by
     simp [finiteWave, partialWave, incoherent, point, Real.sinc_zero]
-    <;> ring
+    ring
   rw [← eq]
   exact h.tendsto 0
 
@@ -57,7 +57,6 @@ def paths (n : ℕ) (a k v : ℝ) (phase : Fin n → ℝ) :=
 theorem one_path (a k v : ℝ) (phase : Fin 1 → ℝ) :
     paths 1 a k v phase = Real.sinc (a*k)^2 := by
   simp [paths, Real.cos_sq_add_sin_sq]
-  <;> ring
 
 /-- Ideal linear Jones projection onto a unit axis. -/
 def project (axis field : ℝ × ℝ) :=
@@ -73,7 +72,7 @@ theorem diagonal (s phase : ℝ) :
     channel (project (s,s) (1,0)) (project (s,s) (0,1)) phase =
     2*s^2*(1 + Real.cos phase) := by
   simp [channel, project]
-  <;> ring
+  ring
 
 /-- Conditional single-event law over a finite set of bins. -/
 def eventProbability {n : ℕ} (w : Fin n → ℝ) (i : Fin n) :=
@@ -82,7 +81,8 @@ def eventProbability {n : ℕ} (w : Fin n → ℝ) (i : Fin n) :=
 theorem normalised {n : ℕ} (w : Fin n → ℝ) (h : (∑ j, w j) ≠ 0) :
     (∑ i, eventProbability w i) = 1 := by
   unfold eventProbability
-  rw [← Finset.sum_div, div_self h]
+  simp only [div_eq_mul_inv, ← Finset.sum_mul]
+  exact mul_inv_cancel₀ h
 
 #print axioms narrow
 #print axioms visibility_zero
