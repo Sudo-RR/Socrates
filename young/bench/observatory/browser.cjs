@@ -88,42 +88,50 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.locator('a[href^="physical-lab"]').count(), 12);
     await p.keyboard.press("Escape");
     await p.click("[data-open=discovery]");
-    await p.selectOption("#chapter", {index: 6});
-    assert.equal(await p.inputValue("#step"), "6");
-    assert(await p.isVisible("#reading svg"));
     const slide = async (id, value) =>
       p.locator(id).evaluate((node, v) => {
         node.value = v;
         node.dispatchEvent(new Event("input"));
       }, value);
-    for (const backend of ["analytical", "shot-read"]) {
-      await p.selectOption("#backend", backend);
-      const run = data.discovery.events.find((e) => e.id === backend).data
-        .results;
-      await slide("#step", 0);
-      for (const [index, row] of run.landscape.evaluations.entries()) {
-        await slide("#item", index);
-        assert((await p.innerText("#reading")).includes(row.status));
-        if (row.reason)
-          assert(!(await p.innerText("#reading")).includes("bits per"));
+    const events = data.discovery.events;
+    const runs = {};
+    for (const e of events) {
+      const [s, b] = e.id.split("/");
+      ((runs[s] ??= {})[b] ??= []).push(e);
+    }
+    assert(Object.keys(runs).length >= 10);
+    for (const [scenario, backends] of Object.entries(runs)) {
+      await p.selectOption("#chapter", scenario);
+      for (const [backend, run] of Object.entries(backends)) {
+        await p.selectOption("#backend", backend);
+        for (const [i, e] of run.entries()) {
+          await slide("#step", i);
+          const shown = JSON.parse(await p.textContent("#provenance"));
+          assert.equal(shown.id, e.id);
+          assert.equal(shown.sha256, e.sha256);
+          if (e.kind === "Observation")
+            assert.equal(await p.locator("#reading circle").count(), e.data.values.length);
+          if (e.kind === "Decision" && e.data.status === "rejected")
+            assert.match(await p.innerText("#reading"), new RegExp(e.data.reasons[0]));
+          if (e.id.endsWith("/evaluator"))
+            assert.match(await p.innerText("#frame"), /revealed after the run/);
+        }
+        // Replay is deterministic: revisiting an entry shows the same record.
+        await slide("#step", 0);
+        const first = await p.textContent("#provenance");
+        await slide("#step", run.length - 1);
+        await slide("#step", 0);
+        assert.equal(await p.textContent("#provenance"), first);
       }
-      for (let step = 1; step <= 6; step++) {
-        await slide("#step", step);
-        if (step <= 2) {
-          assert.equal(await p.locator("#reading circle").count(), 8);
-          const plan = JSON.parse(await p.textContent("#provenance")).plan;
-          assert.deepEqual(plan, run.comparisons[step - 1].plan);
-        }
-        if (step === 3) {
-          assert.match(await p.innerText("#reading"), /undersampled/);
-          assert.equal(await p.locator("#reading svg").count(), 0);
-        }
-        if (step === 6) {
-          await p.focus("#item");
-          await p.keyboard.press("End");
-          assert.match(await p.innerText("#reading"), /3 remaining/);
-        }
-      }
+    }
+    await p.selectOption("#chapter", "S5-polarisation");
+    const pruning = runs["S5-polarisation"]["shot-read"].findIndex((e) => e.id.includes("/pruning/"));
+    if (pruning >= 0) {
+      await slide("#step", pruning);
+      assert(await p.isVisible("#reading svg"));
+      await p.focus("#item");
+      await p.keyboard.press("End");
+      assert.match(await p.innerText("#itemtext"), /kept|rejected/);
     }
     await p.keyboard.press("Escape");
     await p.click("[data-open=rehearse]");

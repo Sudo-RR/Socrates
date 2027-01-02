@@ -24,5 +24,8 @@ LiveState defaults to unknown. No record permits hardware operation.
 | State | Require authenticated fresh calibration and alignment evidence before execution. Missing evidence stays unknown. |
 | Refinement | Compare unit conversions and integration error with independent fixtures and connect the executable formula to checked declarations. |
 
-The existing Rust policy and formal evidence remain unchanged. These proposals
+`young_manifest` now implements the geometry, propagation-domain, sampling and
+window checks for N = 1–3 and the polarisation modes as an **unverified**
+extension that delegates to the reviewed crates. Its obligations are drafted in
+`ARISTOTLE_RUNS.md` (not submitted). The existing Rust policy and formal evidence remain unchanged. These proposals
 do not extend the authority of any previously verified contract.

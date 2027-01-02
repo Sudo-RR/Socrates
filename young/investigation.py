@@ -83,13 +83,16 @@ class Handover(NamedTuple):
     packet_id: str
 
 
-class Backend(Protocol):
-    def simulate(self, apparatus: Apparatus, detector: Detector,
-                 protocol: ProtocolSpec, seed: int) -> Observation: ...
+class Instrument(Protocol):
+    """What an agent may touch: declared capabilities and manifest execution.
+    Implemented by agents.instrument.Instrument over benchmarks/world.py."""
+    def capabilities(self) -> dict: ...
+    def execute(self, manifest: dict) -> dict: ...
 
 
 class Agent(Protocol):
-    def propose(self, trace: bytes) -> Proposal: ...
+    """Implemented by agents.scientist.Scientist; journals into a Journal."""
+    def run(self) -> dict: ...
 
 
 SCHEMA = {t.__name__: t for t in (

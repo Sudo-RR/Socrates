@@ -65,7 +65,7 @@ def study(rust=True):
 def build(rust=True):
     data = study(rust)
     archive = (YOUNG/"benchmarks/replay_trace.json").read_bytes()
-    if hashlib.sha256(archive).hexdigest() != "8df909f84963a872e5f50da0bbb61c28c0e709e00e8da303daa5a15aa55e1516":
+    if hashlib.sha256(archive).hexdigest() != "8b785c5d319f46fefbcbacd744860eb22c5679fc917ca99d0a12d3afc69c4ff6":
         raise ValueError("unexpected investigation archive")
     data["discovery"] = json.loads(archive)
     script = subprocess.check_output(['node_modules/.bin/esbuild', 'observatory/main.js',

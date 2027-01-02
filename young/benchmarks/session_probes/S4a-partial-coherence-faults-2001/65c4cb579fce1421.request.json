@@ -1,0 +1,51 @@
+{
+ "instructions": "You are writing a data-analysis probe for a simulated optics bench.\nReturn ONE python code block and nothing else of substance.\nThe code runs in a sandbox with only `np` (numpy), `math` and a read-only dict `data`:\n  data[\"x\"]   pixel centres in micrometres (1-D array)\n  data[\"y\"]   detector counts in ADU at those pixels\n  data[\"dark\"] ADU readings with the shutter closed (may be empty)\n  data[\"meta\"] wavelength_nm, distance_mm, separation_um, slit_um, pitch_um, exposure_ms\nNo imports, no files, no underscores in names. Assign a dict to `result` with:\n  \"observables\": up to 20 named finite numbers you measured (FFT peaks, envelope\n      zeros, contrast, residual structure...),\n  \"proposals\": a list of candidate intensity factors, each a dict\n      {\"function\": \"cos\"|\"sinc2\"|\"gauss\", \"multiple\": 1-4, \"length\": \"a\"|\"d\",\n        \"role\": \"term\"|\"envelope\"}\n      meaning function(multiple * length * k) with k = pi*x/(wavelength_nm*distance_mm).\nPropose only what the data support. Summary of the current best theory: ballistic plateau\nMetadata: {\"wavelength_nm\": 497, \"distance_mm\": 1674, \"separation_um\": 219, \"slit_um\": 48, \"pitch_um\": 100, \"exposure_ms\": 1}\nData length: 12 pixels. First pixels: [[-36649.0, -0.0], [-35266.0, 6.0], [-33883.0, 12.0], [-32500.0, 8.0], [-18670.0, 4.0], [-17287.0, 6.0], [17287.0, 8.0], [18670.0, 7.0]]",
+ "data": {
+  "x": [
+   -36649.0,
+   -35266.0,
+   -33883.0,
+   -32500.0,
+   -18670.0,
+   -17287.0,
+   17287.0,
+   18670.0,
+   32500.0,
+   33883.0,
+   35266.0,
+   36649.0
+  ],
+  "y": [
+   -0.0,
+   6.0,
+   12.0,
+   8.0,
+   4.0,
+   6.0,
+   8.0,
+   7.0,
+   4.0,
+   2.0,
+   8.0,
+   7.0
+  ],
+  "dark": [
+   47.0,
+   82.0,
+   64.0,
+   54.0,
+   62.0,
+   52.0,
+   62.0,
+   58.0
+  ],
+  "meta": {
+   "wavelength_nm": 497,
+   "distance_mm": 1674,
+   "separation_um": 219,
+   "slit_um": 48,
+   "pitch_um": 100,
+   "exposure_ms": 1
+  }
+ }
+}

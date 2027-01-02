@@ -1,0 +1,23 @@
+[package]
+name = "young_manifest"
+version = "0.1.0"
+edition = "2021"
+description = "Trusted checker for untrusted Young experiment manifests (unverified extension, Run 4/5 candidate)"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "young_manifest"
+path = "src/main.rs"
+
+[dependencies]
+young_protocol = { path = "../young_protocol" }
+young_execution = { path = "../young_execution" }
+
+[profile.dev]
+overflow-checks = true
+
+[profile.release]
+overflow-checks = true

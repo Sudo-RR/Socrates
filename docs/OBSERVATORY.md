@@ -6,7 +6,7 @@ Open the **young-lab** artifact from the [Bench workflow](https://github.com/Sud
 
 Start with the partial-coherence profile (case 02, V = 0.5). Choose a miniature curve to change the bench, synthetic detector, comparison and review together. Each miniature uses the same 600 linear pixel means as the expanded plot. The orbit and Investigation records reach all 25 cases. A blocked or unresolved case withholds the prediction.
 
-The striped design bars are excluded geometries. Solid bars show RMS separation relative to the best admissible pair for the named rival. The separate discovery panel reports the archived noisy search and its information utility per cost. Changing the campaign does not re-run discovery. In Discovery replay, jump to posterior comparisons, the guard revision, the recorded probe and Elo, detector calibration or polarisation pruning. The critic on the home screen gives case-specific review prompts. No model service runs in the browser.
+The striped design bars are excluded geometries. Solid bars show RMS separation relative to the best admissible pair for the named rival. The separate discovery panel replays the archived closed-loop journal, not the bench. Choose an investigation (S1–S5 or a control) and a backend, then step through every journal entry in order. Each step is a hypothesis, a design search (scrub every candidate and its guard verdict), a critic objection, a Rust decision, an observation, a generated probe with its source, an Elo round, a posterior, pruning, or the stopping rule. The evaluator's disclosure of the hidden truth comes last and is labelled as revealed after the run. The provenance panel shows each entry's parents and digest. Changing the campaign does not re-run discovery. No model service runs in the browser, and the replayed probe is a template, not a live model.
 
 The rendered Studio plate is a fixed illustration of case 00. It was generated from the Observatory scene exported through Three.js GLTFExporter and rendered in Blender 4.3 Cycles with area lighting. Component sizes, rays and aperture spacing are schematic. Use the interactive bench for the selected setup and the linear graph for numerical comparisons.
 
@@ -41,7 +41,7 @@ node observatory/browser.cjs
 | [Socratic agents for autonomous scientific discovery](https://arxiv.org/abs/2606.26722) | Assumption probes, discriminating tests, inconclusive and all-rejected outcomes | Curated criticism |
 | [Experiment-as-Code Labs](https://arxiv.org/abs/2605.04375) | Declarative designs, [Rust compile, guard and dispatch](../young/sweep/src/main.rs) | Virtual single station |
 
-The additional contribution is a common review record linking these operations to conditional Lean claims, checked configuration decisions and the boundary of independent observation. No autonomous theory generator, longitudinal field solver or empirical discovery is claimed.
+The closed discovery loop and all nine source papers are mapped in [CLAIMS.md](CLAIMS.md). No longitudinal field solver, live agent run or empirical discovery is claimed.
 
 ## Release review
 

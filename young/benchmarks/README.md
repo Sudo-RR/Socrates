@@ -1,24 +1,95 @@
-## Reproduction
+# Closed-loop discovery benchmark
 
-From young/ with Python 3.12.16, Linux x86-64, libseccomp and requirements.txt,
-run the following in a clean output directory. The commit identifies the source
-used before the artifact commit. Keep the pin independently.
+One offline command replays the full loop. Each investigation starts a separate
+instrument process (`world.py`) that holds the hidden truth and faults and
+re-checks every manifest with the Rust guard. The agent (`agents/scientist.py`)
+gets the instrument pipe and the public rival theories, never the truth.
+
+The loop:
+
+1. Generate hypotheses.
+2. The critic reviews the population.
+3. Search designs under the guard and score them by expected information per unit cost.
+4. The critic audits the chosen experiment, which is revised or stopped.
+5. Compile the manifest.
+6. Rust admission.
+7. ADU observation.
+8. Sandboxed probe.
+9. Bayesian update.
+10. Repeat, or stop by the rule in `PROTOCOL.md`.
+
+## Reproduce
+
+From `young/`, with Python 3.12, `requirements.txt`, libseccomp and Cargo:
 
 ```sh
-python benchmarks/run_full_demo.py --commit 7b3003e1af9dcfb9fd4288c82f8d4195b5c8cd43 --evaluate
-python benchmarks/run_full_demo.py --verify 65881dbb9dfa5f5f34c29d9ae4c3ac897c505540da4d21f78e30e3bafc0d5e64
+(cd young_manifest && cargo build --release --locked --offline)
+python benchmarks/run_full_demo.py --commit <source sha> --out /tmp/trace   # replay trace
+python benchmarks/run_full_demo.py --out benchmarks --verify "$(cat benchmarks/replay_trace.pin)"
+python benchmarks/run_full_demo.py --evaluate S1-particle-wave --seeds 0:30 --out /tmp/dev
 ```
 
-The declaration above the reproduction section is hashed in the original
-trace. For byte reproduction use the exact source commit, including this
-file at that revision. The trace stores a representative synthetic run.
-evaluation.json aggregates the separate held-out comparisons. The information,
-random and RMS policies tie on both pairwise tests. No superiority is established.
-Noisy partial visibility and evolutionary selection scored 26/30 with four
-inconclusive trials. The two-expression fixed baseline rejected every partial
-case. Random mutation scored 19/30 with five confident errors. These controls
-fail the target. The binning check uses an independently supplied synthetic pitch
-standard. Graph optimisation and the virtual guard are deterministic fixtures,
-not repeated independent experiments. The simulator itself supplies the finite
-wave truth in the pairwise trials. An empirical conclusion requires independent
-data. No Rust guard extension, formal solver refinement or live probe is claimed.
+Held-out evaluation (seeds 1000–1029, every scenario, both backends, plus
+baselines) runs only on GitHub Actions in `.github/workflows/discovery-eval.yml`.
+It refuses to start if `PROTOCOL.md` differs from its pinned hash.
+`replay_trace.json` holds one representative seed (42) per scenario and backend.
+Its head is pinned in `replay_trace.pin`, and the Observatory build pins the file
+hash separately.
+
+Live probe and critic modes need `SOCRATES_LIVE=1` and the user's own Anthropic
+credentials (`ant auth login`, or set `ANTHROPIC_API_KEY`). They are capped by
+`SOCRATES_LIVE_MAX_CALLS`, recorded in the journal, and never used by the
+replay or the evaluation.
+
+## Results
+
+See `evaluation.json` and the table below, copied from the CI run named in the
+commit that added them. The targets are engineering gates, not measured claims.
+Failed gates stay reported.
+
+### v2 held-out run: seeds 1000–1029, commit 52c464c, Actions run 53314131993 (now inspected)
+
+Review of these results guided the v3 changes, so seeds 1000–1029 are no longer
+untouched. The v3 protocol is evaluated on seeds 3000–3029; see below once that run
+completes.
+
+`PROTOCOL.md` hash `c0029f83…` matched. An earlier run of the same protocol
+crashed in S2, S4a and S5 on a journal rounding bug. It was fixed in 52c464c
+(bookkeeping only) and the whole evaluation was rerun. No setting changed.
+
+Agent, correct / wrong / inconclusive / all rejected out of 30 (Wilson 95% for correct):
+
+| Scenario | Analytical | Noisy | Detector diagnosis |
+|---|---|---|---|
+| S1 particle vs wave | 30/0/0/0 | 29/0/1/0 [0.83, 0.99] | – |
+| S2 point vs finite | 30/0/0/0 | 30/0/0/0 | – |
+| S3 undersampled start refused | 30/0/0/0 | 29/0/1/0 | – |
+| S4a partial coherence + faults | 29/**1**/0/0 | 28/0/0/2 [0.79, 0.98] | 29/30, 29/30 |
+| S4b pure detector fault | 29/**1**/0/0 | 29/**1**/0/0 | 19/19, 18/19 |
+| S5 polarisation response | 30/0/0/0 | 30/0/0/0 | – |
+| C1 null (not supported) | 30 | 30 | – |
+| C2 out of grammar (all rejected) | 26 (4 inconclusive) | 25 (5 inconclusive) | – |
+| C3 equivalent rivals | 30 | 30 | – |
+| C4 insufficient data | 30 | 30 | – |
+
+Every agent gate passes: ≥ 80% correct, ≤ 5% wrong, diagnosis ≥ 80%, and zero
+instrument refusals (no executed manifest bypassed the guard).
+
+Baselines, noisy backend, correct / wrong / inconclusive / all rejected:
+
+| Scenario | RMS | Random | Fixed library | No critic |
+|---|---|---|---|---|
+| S1 | 30/0/0/0 | 0/0/30/0 | 27/0/0/3 | 29/0/1/0 |
+| S2 | 28/0/1/1 | 3/0/27/0 | 25/0/0/5 | 28/0/2/0 |
+| S4a | 26/0/4/0 | 1/0/29/0 | 0/**11**/0/19 | 18/**9**/3/0 |
+| S4b | 24/0/6/0 | 4/0/24/2 | 29/1/0/0 | 18/**8**/4/0 |
+| S5 | 30/0/0/0 | 9/0/20/1 | 22/2/0/6 | 30/0/0/0 |
+
+What this supports, and what it does not:
+
+- The critic and evolution matter where the measurement model is confounded. On S4a and S4b, disabling the critic gives 9 and 8 confident errors, and the fixed library gives 11 on S4a.
+- RMS design selection is a strong baseline on these easy two-hypothesis questions. It ties the agent on S1 and S5, and falls behind only on the fault scenarios (26 vs 28–29 on S4a, 24 vs 29 on S4b). Expected-information design is not shown superior in general.
+- C3 is scored correct because every run ended *inconclusive* with zero observations: no admissible design separates the rivals, so the search found nothing informative and the agent stopped. Equivalence was never formally confirmed, because the rule needs a targeted pair search after data.
+- C2 produced no false discovery, but 9 of 60 runs ran out of budget (inconclusive) instead of rejecting every candidate.
+- "Rejected candidates" counts search proposals the Rust guard refused. Most fail the far-field and detector-coverage contracts.
+- Both backends share one field law. None of this is evidence about nature.

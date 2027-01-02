@@ -222,3 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 /young/bench/socrates.html
+
+# Private Socrates research skills (local only)
+/socrates-research-skills (1)/
+/.claude/skills/
+/Socrates_YDSE_Implementation_Spec (1).md

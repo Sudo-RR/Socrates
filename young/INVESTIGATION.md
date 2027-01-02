@@ -24,3 +24,9 @@ predictions. Use Journal.current for active views.
 Origin is a declaration only. Proof references do not establish proof validity.
 The trace grants no physical authority. Pass an independently retained packet
 ID to import_packet and keep using handover.score for legacy review.
+
+`Instrument` and `Agent` in investigation.py describe the closed loop:
+agents.instrument.Instrument (capabilities, execute) and
+agents.scientist.Scientist (run), which journals theories, searches,
+critiques, guard decisions, observations, probes, posteriors and assessments
+with parent links into one Journal. benchmarks/run_full_demo.py exports them.
