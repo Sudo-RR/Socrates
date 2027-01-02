@@ -20,6 +20,14 @@ const { chromium } = require("playwright-core"),
     await p.goto("file://" + process.cwd() + "/socrates.html");
     await p.locator("#stage canvas").waitFor();
     const data = await p.evaluate(() => window.CAMPAIGN);
+    const latencies = await p.evaluate(() =>
+      [...document.querySelectorAll("[data-case]")].map((node) => {
+        const start = performance.now();
+        node.click();
+        return performance.now() - start;
+      }),
+    );
+    console.log("Max synchronous selection ms", Math.max(...latencies));
     for (const c of data.candidates) {
       await p.locator('[data-case="' + c.id + '"]').click();
       assert.equal(await p.locator("#empty-graph").isVisible(), !c.prediction);
@@ -49,12 +57,60 @@ const { chromium } = require("playwright-core"),
     await p.click("[data-open=platform]");
     assert.equal(await p.locator('a[href^="physical-lab"]').count(), 12);
     await p.keyboard.press("Escape");
+    await p.click("[data-open=discovery]");
+    const slide = async (id, value) =>
+      p.locator(id).evaluate((node, v) => {
+        node.value = v;
+        node.dispatchEvent(new Event("input"));
+      }, value);
+    for (const backend of ["analytical", "shot-read"]) {
+      await p.selectOption("#backend", backend);
+      const run = data.discovery.events.find((e) => e.id === backend).data
+        .results;
+      await slide("#step", 0);
+      for (const [index, row] of run.landscape.evaluations.entries()) {
+        await slide("#item", index);
+        assert((await p.innerText("#reading")).includes(row.status));
+        if (row.reason)
+          assert(!(await p.innerText("#reading")).includes("bits per"));
+      }
+      for (let step = 1; step <= 6; step++) {
+        await slide("#step", step);
+        if (step <= 2) {
+          assert.equal(await p.locator("#reading circle").count(), 8);
+          const plan = JSON.parse(await p.textContent("#provenance")).plan;
+          assert.deepEqual(plan, run.comparisons[step - 1].plan);
+        }
+        if (step === 3) {
+          assert.match(await p.innerText("#reading"), /undersampled/);
+          assert.equal(await p.locator("#reading svg").count(), 0);
+        }
+        if (step === 6) {
+          await p.focus("#item");
+          await p.keyboard.press("End");
+          assert.match(await p.innerText("#reading"), /3 remaining/);
+        }
+      }
+    }
+    await p.keyboard.press("Escape");
+    await p.click("[data-open=rehearse]");
+    assert.match(await p.innerText("#frozenSummary"), /750 mm/);
+    await p.keyboard.press("Escape");
+    await p.emulateMedia({ reducedMotion: "reduce" });
     await p.setViewportSize({ width: 390, height: 844 });
     assert(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await p.click("[data-open=discovery]");
+    await slide("#step", 4);
+    assert(
+      await p
+        .locator(".dialog")
+        .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+    );
+    await p.keyboard.press("Escape");
     if (data.verification.includes("Rust")) {
       await p.click('[data-case="0"]');
       await p.click('[data-open="operations"]');

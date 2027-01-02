@@ -64,6 +64,10 @@ def study(rust=True):
 
 def build(rust=True):
     data = study(rust)
+    archive = (YOUNG/"benchmarks/replay_trace.json").read_bytes()
+    if hashlib.sha256(archive).hexdigest() != "8df909f84963a872e5f50da0bbb61c28c0e709e00e8da303daa5a15aa55e1516":
+        raise ValueError("unexpected investigation archive")
+    data["discovery"] = json.loads(archive)
     script = subprocess.check_output(['node_modules/.bin/esbuild', 'observatory/main.js',
         '--bundle', '--minify', '--format=iife'], cwd=BENCH, text=True)
     fonts = (BENCH/'bench.css').read_text().split(':root', 1)[0]

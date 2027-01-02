@@ -1,3 +1,4 @@
+import { replayFrame, wireReplay } from "./replay.mjs";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -1164,7 +1165,10 @@ function openModal(kind) {
     n = narrative(c),
     contents = "";
   $("dialog-label").textContent = "Socrates / " + kind;
-  if (extra(kind)) {
+  if (kind === "discovery") {
+    $("dialog-title").textContent = "How did the evidence change?";
+    contents = replayFrame;
+  } else if (extra(kind)) {
     const [title, render] = extra(kind);
     $("dialog-title").textContent = title;
     contents = render();
@@ -1218,6 +1222,7 @@ function openModal(kind) {
   }
   $("dialog-content").innerHTML = contents;
   wireExtra(kind);
+  if (kind === "discovery") wireReplay(data.discovery);
   $("modal").hidden = false;
   $("close").focus();
   if (kind === "hypotheses")
@@ -1294,7 +1299,7 @@ $("modal").onclick = (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("modal").hidden) closeModal();
   if (e.key === "Tab" && !$("modal").hidden) {
-    let f = [...$("modal").querySelectorAll("button,a")],
+    let f = [...$("modal").querySelectorAll("button,a,input,select,summary")],
       first = f[0],
       last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) {
