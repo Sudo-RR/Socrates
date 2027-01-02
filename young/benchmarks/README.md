@@ -46,3 +46,46 @@ replay or the evaluation.
 See `evaluation.json` and the table below, copied from the CI run named in the
 commit that added them. The targets are engineering gates, not measured claims.
 Failed gates stay reported.
+
+### Held-out run: seeds 1000–1029, commit 52c464c, Actions run 53314131993
+
+`PROTOCOL.md` hash `c0029f83…` matched. An earlier run of the same protocol
+crashed in S2, S4a and S5 on a journal rounding bug. It was fixed in 52c464c
+(bookkeeping only) and the whole evaluation was rerun. No setting changed.
+
+Agent, correct / wrong / inconclusive / all rejected out of 30 (Wilson 95% for correct):
+
+| Scenario | Analytical | Noisy | Detector diagnosis |
+|---|---|---|---|
+| S1 particle vs wave | 30/0/0/0 | 29/0/1/0 [0.83, 0.99] | – |
+| S2 point vs finite | 30/0/0/0 | 30/0/0/0 | – |
+| S3 undersampled start refused | 30/0/0/0 | 29/0/1/0 | – |
+| S4a partial coherence + faults | 29/**1**/0/0 | 28/0/0/2 [0.79, 0.98] | 29/30, 29/30 |
+| S4b pure detector fault | 29/**1**/0/0 | 29/**1**/0/0 | 19/19, 18/19 |
+| S5 polarisation response | 30/0/0/0 | 30/0/0/0 | – |
+| C1 null (not supported) | 30 | 30 | – |
+| C2 out of grammar (all rejected) | 26 (4 inconclusive) | 25 (5 inconclusive) | – |
+| C3 equivalent rivals | 30 | 30 | – |
+| C4 insufficient data | 30 | 30 | – |
+
+Every agent gate passes: ≥ 80% correct, ≤ 5% wrong, diagnosis ≥ 80%, and zero
+instrument refusals (no executed manifest bypassed the guard).
+
+Baselines, noisy backend, correct / wrong / inconclusive / all rejected:
+
+| Scenario | RMS | Random | Fixed library | No critic |
+|---|---|---|---|---|
+| S1 | 30/0/0/0 | 0/0/30/0 | 27/0/0/3 | 29/0/1/0 |
+| S2 | 28/0/1/1 | 3/0/27/0 | 25/0/0/5 | 28/0/2/0 |
+| S4a | 26/0/4/0 | 1/0/29/0 | 0/**11**/0/19 | 18/**9**/3/0 |
+| S4b | 24/0/6/0 | 4/0/24/2 | 29/1/0/0 | 18/**8**/4/0 |
+| S5 | 30/0/0/0 | 9/0/20/1 | 22/2/0/6 | 30/0/0/0 |
+
+What this supports, and what it does not:
+
+- The critic and evolution matter where the measurement model is confounded. On S4a and S4b, disabling the critic gives 9 and 8 confident errors, and the fixed library gives 11 on S4a.
+- RMS design selection is a strong baseline on these easy two-hypothesis questions. It ties the agent on S1 and S5, and falls behind only on the fault scenarios (26 vs 28–29 on S4a, 24 vs 29 on S4b). Expected-information design is not shown superior in general.
+- C3 is scored correct because every run ended *inconclusive* with zero observations: no admissible design separates the rivals, so the search found nothing informative and the agent stopped. Equivalence was never formally confirmed, because the rule needs a targeted pair search after data.
+- C2 produced no false discovery, but 9 of 60 runs ran out of budget (inconclusive) instead of rejecting every candidate.
+- "Rejected candidates" counts search proposals the Rust guard refused. Most fail the far-field and detector-coverage contracts.
+- Both backends share one field law. None of this is evidence about nature.
